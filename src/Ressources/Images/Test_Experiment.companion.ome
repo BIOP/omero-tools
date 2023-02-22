@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="768353b4-baeb-4864-8325-529d721019fb" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2010-06 http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd">
+    <Plate ColumnNamingConvention="number" Columns="12" ID="Plate:0" Name="Experiment:0" RowNamingConvention="letter" Rows="8">
+        <Well Column="2" ID="Well:0_2" Row="0">
+            <WellSample ID="WellSample:0_2" Index="0">
+                <ImageRef ID="Image:0"/>
+            </WellSample>
+        </Well>
+        <Well Column="0" ID="Well:2_0" Row="2">
+            <WellSample ID="WellSample:2_0" Index="1">
+                <ImageRef ID="Image:1"/>
+            </WellSample>
+        </Well>
+        <Well Column="10" ID="Well:4_10" Row="4">
+            <WellSample ID="WellSample:4_10" Index="2">
+                <ImageRef ID="Image:2"/>
+            </WellSample>
+        </Well>
+    </Plate>
+    <Instrument ID="Instrument:0">
+        <Laser ID="LightSource:0" Model="ReallyBrightLaser!" Power="1000.0" PowerUnit="mW" Type="Dye">
+            <Pump ID="LightSource:1"/>
+        </Laser>
+        <Laser ID="LightSource:1" Model="ReallyBrightPump!" Power="100.0" PowerUnit="mW" Type="Dye"/>
+        <Arc ID="LightSource:2" Model="ReallyBrightArc!" Power="500.0" PowerUnit="mW" Type="HgXe"/>
+        <Filament ID="LightSource:3" Model="ReallyBrightFilament!" Power="200.0" PowerUnit="mW" Type="Halogen"/>
+        <LightEmittingDiode ID="LightSource:4" Model="ReallyBrightLED!" Power="10.0" PowerUnit="mW"/>
+        <Detector ID="Detector:0" Model="ReallySensitive!"/>
+        <Objective ID="Objective:0" Model="ReallyClear!"/>
+        <FilterSet ID="FilterSet:0" LotNumber="RandomLot">
+            <ExcitationFilterRef ID="Filter:1"/>
+            <DichroicRef ID="Dichroic:0"/>
+            <EmissionFilterRef ID="Filter:0"/>
+        </FilterSet>
+        <Filter ID="Filter:0" Type="LongPass"/>
+        <Filter ID="Filter:1" Type="NeutralDensity"/>
+        <Dichroic ID="Dichroic:0" SerialNumber="0123456789"/>
+    </Instrument>
+    <Image ID="Image:0" Name="A03_Edu-_RFP-_(1)">
+        <InstrumentRef ID="Instrument:0"/>
+        <ObjectiveSettings ID="Objective:0"/>
+        <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel Color="-1" ID="Channel:0">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <Channel Color="-1" ID="Channel:1">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <Channel Color="-1" ID="Channel:2">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
+                <UUID FileName="A03_Edu-_RFP-_(1).tif">8272d47b-03cb-49aa-a75a-9bcd12b1039e</UUID>
+            </TiffData>
+        </Pixels>
+        <AnnotationRef ID="ImageTagAnnotation:0"/>
+        <AnnotationRef ID="ImageKeyValueAnnotation:0"/>
+        <AnnotationRef ID="ImageCommentAnnotation:0"/>
+    </Image>
+    <Image ID="Image:1" Name="C01_Edu-_RFP-_(2)">
+        <InstrumentRef ID="Instrument:0"/>
+        <ObjectiveSettings ID="Objective:0"/>
+        <Pixels DimensionOrder="XYCZT" ID="Pixels:1" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel Color="-1" ID="Channel:0">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <Channel Color="-1" ID="Channel:1">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <Channel Color="-1" ID="Channel:2">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
+                <UUID FileName="C01_Edu-_RFP-_(2).tif">00e6fac1-e37c-480a-9f61-29a487aeb283</UUID>
+            </TiffData>
+        </Pixels>
+        <AnnotationRef ID="ImageTagAnnotation:1"/>
+        <AnnotationRef ID="ImageKeyValueAnnotation:1"/>
+        <AnnotationRef ID="ImageCommentAnnotation:1"/>
+    </Image>
+    <Image ID="Image:2" Name="E11_Edu-_RFP-_(3)">
+        <InstrumentRef ID="Instrument:0"/>
+        <ObjectiveSettings ID="Objective:0"/>
+        <Pixels DimensionOrder="XYCZT" ID="Pixels:2" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel Color="-1" ID="Channel:0">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <Channel Color="-1" ID="Channel:1">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <Channel Color="-1" ID="Channel:2">
+                <LightSourceSettings ID="LightSource:0"/>
+                <LightPath>
+                    <ExcitationFilterRef ID="Filter:1"/>
+                    <EmissionFilterRef ID="Filter:0"/>
+                </LightPath>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
+                <UUID FileName="E11_Edu-_RFP-_(3).tif">35b2257d-1552-4212-8a14-57fce9c4ce7c</UUID>
+            </TiffData>
+        </Pixels>
+        <AnnotationRef ID="ImageTagAnnotation:2"/>
+        <AnnotationRef ID="ImageKeyValueAnnotation:2"/>
+        <AnnotationRef ID="ImageCommentAnnotation:2"/>
+    </Image>
+    <StructuredAnnotations>
+        <CommentAnnotation ID="ImageCommentAnnotation:0">
+            <Value>Image:0 annotation.</Value>
+        </CommentAnnotation>
+        <CommentAnnotation ID="ImageCommentAnnotation:1">
+            <Value>Image:1 annotation.</Value>
+        </CommentAnnotation>
+        <CommentAnnotation ID="ImageCommentAnnotation:2">
+            <Value>Image:2 annotation.</Value>
+        </CommentAnnotation>
+        <TagAnnotation ID="ImageTagAnnotation:0">
+            <Value>tag0</Value>
+        </TagAnnotation>
+        <TagAnnotation ID="ImageTagAnnotation:1">
+            <Value>tag0</Value>
+        </TagAnnotation>
+        <TagAnnotation ID="ImageTagAnnotation:2">
+            <Value>tag0</Value>
+        </TagAnnotation>
+        <MapAnnotation ID="ImageKeyValueAnnotation:0" Namespace="openmicroscopy.org/omero/client/mapAnnotation">
+            <Value>
+                <M K="type">DrugCondition</M>
+                <M K="displayName">Drug0</M>
+                <M K="colorArgb">-1490880</M>
+                <M K="globalKey1">val1</M>
+                <M K="globalKey2">val2</M>
+            </Value>
+        </MapAnnotation>
+        <MapAnnotation ID="ImageKeyValueAnnotation:1" Namespace="openmicroscopy.org/omero/client/mapAnnotation">
+            <Value>
+                <M K="type">DrugCondition</M>
+                <M K="displayName">Drug0</M>
+                <M K="colorArgb">-1490880</M>
+                <M K="globalKey1">val1</M>
+                <M K="globalKey2">val2</M>
+            </Value>
+        </MapAnnotation>
+        <MapAnnotation ID="ImageKeyValueAnnotation:2" Namespace="openmicroscopy.org/omero/client/mapAnnotation">
+            <Value>
+                <M K="type">DrugCondition</M>
+                <M K="displayName">Drug3</M>
+                <M K="colorArgb">-12523031</M>
+                <M K="globalKey1">val1</M>
+                <M K="globalKey2">val2</M>
+            </Value>
+        </MapAnnotation>
+    </StructuredAnnotations>
+</OME>
