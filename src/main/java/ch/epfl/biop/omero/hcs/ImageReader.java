@@ -17,6 +17,7 @@ import ome.xml.model.primitives.Color;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
@@ -104,6 +105,7 @@ public class ImageReader {
             PLATECOUNT = SIZE_C * SIZE_T * SIZE_Z;
 
             IMetadata omexmlMetadata = (IMetadata) reader.getMetadataStore();
+            omexmlMetadata.getChannelName(0, 0);
             PIXEL_TYPE = omexmlMetadata.getPixelsType(0);
             DIMENSION_ORDER = DimensionOrder.valueOf(reader.getDimensionOrder());
             pixelSizeX = omexmlMetadata.getPixelsPhysicalSizeX(0);
@@ -134,10 +136,30 @@ public class ImageReader {
             e.printStackTrace();
         }
 
+
+        // open BioFormats reader and extract metadata
+        List<String> channels = new ArrayList<>();
+        if(channels.isEmpty()) {
+            try (IFormatReader reader = getNewReader(childrenList.get(0).getAbsolutePath())) {
+                IMetadata omexmlMetadata = (IMetadata) reader.getMetadataStore();
+
+                int nChannels = omexmlMetadata.getChannelCount(0);
+                for (int i = 0; i < nChannels; i++)
+                    channels.add(omexmlMetadata.getChannelName(0, i));
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // remove .bfmemo files, generated when opening the reader
+            File[] bfmemo = parent.listFiles();
+            if (bfmemo != null && bfmemo.length > 0)
+                Arrays.stream(bfmemo).filter(e -> e.getName().contains(".bfmemo")).collect(Collectors.toList()).forEach(File::delete);
+        }
+
         // remove .bfmemo files, generated when opening the reader
         File[] bfmemo = parent.listFiles();
-        if(bfmemo != null && bfmemo.length > 0)
-            Arrays.stream(bfmemo).filter(e->e.getName().contains(".bfmemo")).collect(Collectors.toList()).forEach(File::delete);
+        if (bfmemo != null && bfmemo.length > 0)
+            Arrays.stream(bfmemo).filter(e -> e.getName().contains(".bfmemo")).collect(Collectors.toList()).forEach(File::delete);
 
         // filter image names
         return childrenList.stream().sorted(Comparator.naturalOrder()).map(File::getName).collect(Collectors.toList());

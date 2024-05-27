@@ -114,6 +114,7 @@ import ome.xml.model.MapAnnotation;
 import ome.xml.model.MapPair;
 import ome.xml.model.Objective;
 import ome.xml.model.ObjectiveSettings;
+import ome.xml.model.PlateAcquisition;
 import ome.xml.model.TagAnnotation;
 import ome.xml.model.TiffData;
 import ome.xml.model.UUID;
@@ -121,6 +122,8 @@ import ome.xml.model.enums.ArcType;
 import ome.xml.model.enums.FilamentType;
 import ome.xml.model.enums.FilterType;
 import ome.xml.model.enums.LaserType;
+import ome.xml.model.primitives.Timestamp;
+import org.joda.time.DateTime;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -158,10 +161,10 @@ import ome.xml.model.primitives.PositiveInteger;
 public class CompanionFileGenerator {
 
     /** Path to images */
-    private static final String parentFolder = "src/Ressources/Images";
+    private static final String parentFolder = "src/main/resources/Images";
 
     /** Path to plate map xml file */
-    private static final String xmlExamplePath = "src/Ressources/xmlExample.xml";
+    private static final String xmlExamplePath = "src/main/resources/xmlExample.xml";
 
     /** name of the file */
     private static  final String xmlName = "Test_Experiment";
@@ -194,6 +197,10 @@ public class CompanionFileGenerator {
     /** Plate details and conventions */
     private static final String PLATE_ID = "Plate:0";
     private static final String PLATE_NAME = "Experiment:0";
+    private static final String PLATE_ACQUISITION_ID_1 = "PlateAcquisition:0";
+    private static final String PLATE_ACQUISITION_NAME_1 = "TimePoint:0";
+    private static final String PLATE_ACQUISITION_ID_2 = "PlateAcquisition:1";
+    private static final String PLATE_ACQUISITION_NAME_2 = "TimePoint:1";
     private static final PositiveInteger WELL_ROWS = new PositiveInteger(8);
     private static final PositiveInteger WELL_COLS = new PositiveInteger(12);
     private static final NamingConvention WELL_ROW = NamingConvention.LETTER;
@@ -551,6 +558,17 @@ public class CompanionFileGenerator {
     }
 
 
+    private PlateAcquisition makePlateAcquisition(Plate plate, String plateId, String plateName){
+        PlateAcquisition plateAcquisition = new PlateAcquisition();
+        plateAcquisition.setPlate(plate);
+        plateAcquisition.setID(plateId);
+        plateAcquisition.setName(plateName);
+        //plateAcquisition.setEndTime(new Timestamp(new DateTime(2024,5,27,15,2,0)));
+        //plateAcquisition.setStartTime(new Timestamp(new DateTime(2024,5,27,15,2,0)));
+        return plateAcquisition;
+    }
+
+
     /**
      * create a Plate xml-element, populated with wells and their attributes
      * @param imagesName
@@ -567,6 +585,8 @@ public class CompanionFileGenerator {
         plate.setColumnNamingConvention(WELL_COL);
 
         int wellSampleIndex = 0;
+        Map<String, PlateAcquisition> plateAcquisitionMap = new HashMap<>();
+        Map<String, Well> wellMap = new HashMap<>();
 
         // for each image (one image per well)
         for (String name : imagesName) {
@@ -575,25 +595,55 @@ public class CompanionFileGenerator {
             int row = convertLetterToNumber(wellNumber[0].substring(0, 1));
             int col = Integer.parseInt(wellNumber[0].substring(1)) - 1;
 
+            // get the current plate acquisition
+            String currentRun = wellNumber[1];
+            PlateAcquisition plateAcquisition;
+            if(plateAcquisitionMap.containsKey(currentRun)){
+                plateAcquisition = plateAcquisitionMap.get(currentRun);
+            }else{
+                // create a new plate acquisition
+                plateAcquisition = makePlateAcquisition(plate, currentRun, currentRun);
+                plateAcquisitionMap.put(currentRun, plateAcquisition);
+
+                // link the plate acquisition to the current plate
+                plate.addPlateAcquisition(plateAcquisition);
+            }
+
             // row and col should correspond to a real well
             if(row >= 0 && col >= 0 && col < 12) {
                 // Create <Well/> under <Plate/>
-                Well well = new Well();
-                well.setID(String.format("Well:%d_%d", row, col));
-                well.setRow(new NonNegativeInteger(row));
-                well.setColumn(new NonNegativeInteger(col));
+                Well well;
+                String wellId = String.format("Well:%d_%d", row, col);
 
-                // Create <WellSample/> under <Well/>
+                // get the current well
+                if(wellMap.containsKey(wellId)){
+                    well = wellMap.get(wellId);
+                }else{
+                    // create a new well
+                    well = new Well();
+                    well.setID(wellId);
+                    well.setRow(new NonNegativeInteger(row));
+                    well.setColumn(new NonNegativeInteger(col));
+                    wellMap.put(wellId, well);
+
+                    // link the well to the current plate
+                    plate.addWell(well);
+                }
+
+                // Create <WellSample/>
                 WellSample sample = new WellSample();
-                sample.setID(String.format("WellSample:%d_%d", row, col));
+                sample.setID(String.format("WellSample:%d_%d_%s", row, col, currentRun));
                 sample.setIndex(new NonNegativeInteger(wellSampleIndex));
+
+                // link the wellSample to the current image
                 sample.linkImage(ome.getImage(wellSampleIndex));
+
+                // link the well sample to the plate acquisition
+                sample.linkPlateAcquisition(plateAcquisition);
+                plateAcquisition.linkWellSample(sample);
 
                 // Put <WellSample/> under <Well/>
                 well.addWellSample(sample);
-
-                // Put <Well/> under <Plate/>
-                plate.addWell(well);
             }
             wellSampleIndex++;
         }

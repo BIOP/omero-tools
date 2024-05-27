@@ -195,6 +195,10 @@
 			<groupId>org.openmicroscopy</groupId>
 			<artifactId>omero-model</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>ome</groupId>
+			<artifactId>bio-formats_plugins</artifactId>
+		</dependency>
 
 		<!-- other dependencies -->
 
