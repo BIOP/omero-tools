@@ -1,4 +1,4 @@
-package ch.epfl.biop.omero.hcs;
+package ch.epfl.biop.ome.companion;
 
 import ij.CompositeImage;
 import ij.IJ;

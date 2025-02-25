@@ -1,4 +1,4 @@
-package ch.epfl.biop.omero.hcs;
+package ch.epfl.biop.ome.companion;
 
 /*
  * #%L
@@ -122,8 +122,6 @@ import ome.xml.model.enums.ArcType;
 import ome.xml.model.enums.FilamentType;
 import ome.xml.model.enums.FilterType;
 import ome.xml.model.enums.LaserType;
-import ome.xml.model.primitives.Timestamp;
-import org.joda.time.DateTime;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
