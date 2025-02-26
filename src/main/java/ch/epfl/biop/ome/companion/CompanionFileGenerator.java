@@ -84,6 +84,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -117,7 +119,6 @@ import ome.xml.model.ObjectiveSettings;
 import ome.xml.model.PlateAcquisition;
 import ome.xml.model.TagAnnotation;
 import ome.xml.model.TiffData;
-import ome.xml.model.UUID;
 import ome.xml.model.enums.ArcType;
 import ome.xml.model.enums.FilamentType;
 import ome.xml.model.enums.FilterType;
@@ -143,18 +144,6 @@ import ome.xml.model.primitives.PositiveInteger;
  * with ONLY one image per well. This .companion.ome file can be directly uploaded on OMERO via
  * OMERO.insight software, with screen import option.
  *
- * To make the script run
- *  1. Create a parent folder
- *  2. Add all your images inside the parent (max. 96 because 1 image per well)
- *  3. Each image must be .tif or .tiff images
- *  4. Each image must have the same characteristics (XYCZT)
- *  5. Each image have to be formatted like : Z00_name with :
- *      - Z : row of well position (A->H)
- *      - 00 : column of the well position (01->12)
- *      - name : whatever name you want
- *      - Do NOT FORGET the "_" between well position and name
- *  6. You can add an XML file in the parent folder as well and parse it to get key-values
- *      => BE CAREFUL : You need to modify {@link XMLParser} class according to the structure of the .xml file.
  */
 public class CompanionFileGenerator {
 
@@ -170,74 +159,6 @@ public class CompanionFileGenerator {
     /** Annotations declaration & namespace */
     private static final String GENERAL_MAPANNOTATION_NAMESPACE = "openmicroscopy.org/omero/client/mapAnnotation";
     private StructuredAnnotations annotations;
-    private static final List<MapPair> globalKeyValues = new ArrayList<MapPair>(){{
-        add(new MapPair("globalKey1", "val1"));
-        add(new MapPair("globalKey2", "val2"));
-    }};
-
-    private static Map<String, List<MapPair>> keyValuesPerWell = new HashMap<String, List<MapPair>>(){{
-        put("A3",new ArrayList<MapPair>(){{
-            add(new MapPair("wellA3Key1", "val1"));
-            add(new MapPair("wellA3Key2", "val2"));
-        }});
-        put("C1",new ArrayList<MapPair>(){{
-            add(new MapPair("wellC1Key1", "val1"));
-            add(new MapPair("wellC1Key2", "val2"));
-        }});
-        put("E11",new ArrayList<MapPair>(){{
-            add(new MapPair("wellE11Key1", "val1"));
-            add(new MapPair("wellE11Key2", "val2"));
-        }});
-    }};
-
-    private static final String tagValue = "tag0";
-
-    /** Plate details and conventions */
-    private static final String PLATE_ID = "Plate:0";
-    private static final String PLATE_NAME = "Experiment:0";
-    private static final String PLATE_ACQUISITION_ID_1 = "PlateAcquisition:0";
-    private static final String PLATE_ACQUISITION_NAME_1 = "TimePoint:0";
-    private static final String PLATE_ACQUISITION_ID_2 = "PlateAcquisition:1";
-    private static final String PLATE_ACQUISITION_NAME_2 = "TimePoint:1";
-    private static final PositiveInteger WELL_ROWS = new PositiveInteger(8);
-    private static final PositiveInteger WELL_COLS = new PositiveInteger(12);
-    private static final NamingConvention WELL_ROW = NamingConvention.LETTER;
-    private static final NamingConvention WELL_COL = NamingConvention.NUMBER;
-
-    /** Instrument details and conventions */
-    private static final String INSTRUMENT_ID = "Instrument:0";
-    private static final String DETECTOR_ID = "Detector:0";
-    private static final String LIGHTSOURCE_LASER_ID = "LightSource:0";
-    private static final String LIGHTSOURCE_PUMP_ID = "LightSource:1";
-    private static final String LIGHTSOURCE_ARC_ID = "LightSource:2";
-    private static final String LIGHTSOURCE_FILAMENT_ID = "LightSource:3";
-    private static final String LIGHTSOURCE_LED_ID = "LightSource:4";
-    private static final String DICHROIC_ID = "Dichroic:0";
-    private static final String FILTERSET_ID = "FilterSet:0";
-    private static final String EM_FILTER_ID = "Filter:0";
-    private static final String EX_FILTER_ID = "Filter:1";
-    private static final String OBJECTIVE_ID = "Objective:0";
-    private static final String OTF_ID = "OTF:0";
-    private static final String DETECTOR_MODEL = "ReallySensitive!";
-    private static final String LIGHTSOURCE_LASER_MODEL = "ReallyBrightLaser!";
-    private static final String LIGHTSOURCE_PUMP_MODEL = "ReallyBrightPump!";
-    private static final String LIGHTSOURCE_ARC_MODEL = "ReallyBrightArc!";
-    private static final String LIGHTSOURCE_FILAMENT_MODEL = "ReallyBrightFilament!";
-    private static final String LIGHTSOURCE_LED_MODEL = "ReallyBrightLED!";
-    private static final String OBJECTIVE_MODEL = "ReallyClear!";
-    private static final String DICHROIC_SN = "0123456789";
-    private static final String FILTERSET_LOT = "RandomLot";
-    private static final FilterType EM_FILTER_TYPE = FilterType.LONGPASS;
-    private static final FilterType EX_FILTER_TYPE = FilterType.NEUTRALDENSITY;
-    private static final PixelType OTF_PIXELTYPE = PixelType.FLOAT;
-    private static final Double LIGHTSOURCE_LASER_POWER = 1000.0;
-    private static final Double LIGHTSOURCE_PUMP_POWER = 100.0;
-    private static final Double LIGHTSOURCE_ARC_POWER = 500.0;
-    private static final Double LIGHTSOURCE_FILAMENT_POWER = 200.0;
-    private static final Double LIGHTSOURCE_LED_POWER = 10.0;
-    private static final LaserType LASER_TYPE = LaserType.DYE;
-    private static final ArcType ARC_TYPE = ArcType.HGXE;
-    private static final FilamentType FILAMENT_TYPE = FilamentType.HALOGEN;
 
     /** OME-XML Metadata */
     private OME ome;
@@ -251,9 +172,59 @@ public class CompanionFileGenerator {
     /** XML schema location. */
     private static final String SCHEMA_LOCATION = "http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd";
 
+    Map<Integer, Plate> plateMap = new HashMap<>();
+    Map<Integer, PlateAcquisition> plateAcquisitionMap = new HashMap<>();
+    Map<Integer, Well> wellMap = new HashMap<>();
+    Map<Integer, Image> imageMap = new HashMap<>();
+    Map<Integer, Instrument> instrumentMap = new HashMap<>();
+    Map<Integer, Integer> plateAcquisitionPlateMap = new HashMap<>();
+    Map<Integer, Integer> imagePlateAcquisitionMap = new HashMap<>();
+    Map<Integer, Integer> imageWellMap = new HashMap<>();
+    Map<Integer, Integer> imageInstrumentMap = new HashMap<>();
+    Map<Integer, List<MapAnnotation>> imageKVPsMap = new HashMap<>();
+    Map<Integer, List<TagAnnotation>> imageTagsMap = new HashMap<>();
+    Map<Integer, List<Integer>> plateWellMap = new HashMap<>();
 
-    public static void main(String[] args) throws Exception {
+
+   /* public static void main(String[] args) throws Exception {
         buildCompanionFromImageFolder(parentFolder, xmlName);
+    }*/
+
+    public int addPlate(Plate plate){
+        int id = Math.abs(new Random().nextInt());
+        plate.setID(String.valueOf(id));
+        plateMap.put(id, plate);
+        return id;
+    }
+
+    public int addWell(Well well){
+        int id = Math.abs(new Random().nextInt());
+        well.setID(String.valueOf(id));
+        wellMap.put(id, well);
+        return id;
+    }
+
+    public int createPlateAcquisition(String plateAcquisitionName, int plateId){
+        int id = Math.abs(new Random().nextInt());
+        PlateAcquisition plateAcquisition = new PlateAcquisition();
+        plateAcquisition.setID(String.valueOf(id));
+        plateAcquisition.setName(plateAcquisitionName);
+        plateAcquisitionMap.put(id, plateAcquisition);
+        plateAcquisitionPlateMap.put(id, plateId);
+        return id;
+    }
+
+    public int addImage(Image image, int wellId, int plateAcquisitionId, List<MapAnnotation> keyValues, List<TagAnnotation> tags){
+        int id = Math.abs(new Random().nextInt());
+        image.setID(String.valueOf(id));
+        imageMap.put(id, image);
+        imageWellMap.put(id, wellId);
+        imagePlateAcquisitionMap.put(id, plateAcquisitionId);
+        if(keyValues != null && !keyValues.isEmpty())
+            imageKVPsMap.put(id, keyValues);
+        if(tags != null && !tags.isEmpty())
+            imageTagsMap.put(id, tags);
+        return id;
     }
 
     /**
@@ -262,15 +233,10 @@ public class CompanionFileGenerator {
      * @param parentPath
      * @throws Exception
      */
-    public static void buildCompanionFromImageFolder(String parentPath, String filename) throws Exception{
-        // get the list of image names
-        ImageReader imageReader = new ImageReader();
-        List<String> imagesName = imageReader.readImages(parentPath);
-
-        keyValuesPerWell = XMLParser.parseXML(xmlExamplePath);
+    public void buildCompanionFromImageFolder(String parentPath, String filename) throws Exception{
 
         // generate OME-XML metadata file
-        CompanionFileGenerator mock = new CompanionFileGenerator(true, imagesName, imageReader);
+       build();
 
         // create xml document
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -278,7 +244,7 @@ public class CompanionFileGenerator {
         Document document = parser.newDocument();
 
         // Produce a valid OME DOM element hierarchy
-        Element root = mock.ome.asXMLElement(document);
+        Element root = this.ome.asXMLElement(document);
         CompanionFileGenerator.postProcess(root, document);
 
         // Produce string XML
@@ -290,35 +256,39 @@ public class CompanionFileGenerator {
     }
 
 
+    public CompanionFileGenerator(){
+
+    }
     /**
      * create the full XML metadata (plate, images, channels, annotations....)
      *
-     * @param imagesName
      */
-    private CompanionFileGenerator(boolean makeLightSources, List<String> imagesName, ImageReader imageReader) {
+    private void build() {
         // create a new OME-XML metadata instance
         ome = new OME();
 
         // create a new structured annotation node (for key-values, tags...)
         annotations = new StructuredAnnotations();
 
-        ome.addInstrument(makeInstrument(makeLightSources));
+       // ome.addInstrument(makeInstrument(makeLightSources));
 
-        for (int i = 0; i < imagesName.size(); i++) {
-            // get well position from image name
-            String imageName = imagesName.get(i);
-            String well = imageName.split("_")[0];
-            well = well.substring(0,1) + Integer.parseInt(well.substring(1));
+        for (int imageId : imageMap.keySet()) {
+            Image image = imageMap.get(imageId);
 
-            // get KVP corresponding to teh current well
-            List<MapPair> keyValues = keyValuesPerWell.get(well);
-            keyValues.addAll(globalKeyValues);
+            List<MapAnnotation> kvps = new ArrayList<>();
+            if(imageKVPsMap.containsKey(imageId))
+                kvps = imageKVPsMap.get(imageId);
+
+            List<TagAnnotation> tags = new ArrayList<>();
+            if(imageTagsMap.containsKey(imageId))
+                tags = imageTagsMap.get(imageId);
 
             // create an Image node in the ome-xml
-            ome.addImage(makeImage(i, imageName, keyValues, imageReader));
+            ome.addImage(makeImage(image, kvps, tags));
         }
         // create Plate node
-        ome.addPlate(makePlate(imagesName));
+        for(int plateId:plateMap.keySet())
+            ome.addPlate(makePlate(plateMap.get(plateId), plateId));
 
         // add annotation nodes
         ome.setStructuredAnnotations(annotations);
@@ -327,323 +297,73 @@ public class CompanionFileGenerator {
     /**
      * create an image xml-element, populated with annotations, channel, pixels and path elements
      *
-     * @param index image ID
-     * @param imageName
      * @return an image xml-element
      */
-    private Image makeImage(int index, String imageName, List<MapPair> keyValues, ImageReader imageReader) {
-        // <Instrument/> for later linking, etc.
-        Instrument instrument = ome.getInstrument(0);
-
-        // Create <Image/>
-        Image image = new Image();
-        image.setID("Image:" + index);
-        image.setName(imageName.split("\\.")[0]);
-
-        // Create <TagAnnotations/> for tags
-        TagAnnotation tagAnnotation = new TagAnnotation();
-        tagAnnotation.setID("ImageTagAnnotation:" + index);
-        tagAnnotation.setValue(tagValue);
-        annotations.addTagAnnotation(tagAnnotation);
-        image.linkAnnotation(tagAnnotation);
-
-        // Create <MapAnnotations/> for key-values
-        MapAnnotation mapAnnotation = new MapAnnotation();
-        mapAnnotation.setID("ImageKeyValueAnnotation:" + index);
-        mapAnnotation.setNamespace(GENERAL_MAPANNOTATION_NAMESPACE);
-        mapAnnotation.setValue(keyValues);
-        annotations.addMapAnnotation(mapAnnotation); // add the KeyValues to the general structured annotation element
-        image.linkAnnotation(mapAnnotation);
-
-        // Create <CommentAnnotations/> for comments
-        CommentAnnotation commentAnnotation = new CommentAnnotation();
-        commentAnnotation.setID("ImageCommentAnnotation:" + index);
-        commentAnnotation.setValue("Image:" + index + " annotation.");
-        annotations.addCommentAnnotation(commentAnnotation);
-        image.linkAnnotation(commentAnnotation);
-
-
-        /* DOES NOT WORK : companion.ome file is generated but the file does not appear on OMERO.
-
-        // Create <FileAnnotations/> to attach files
-        try {
-            FileAnnotation fileAnnotation = new FileAnnotation();
-            fileAnnotation.setID("ImageFileAnnotation:" + index);
-            //fileAnnotation.setNamespace(GENERAL_ANNOTATION_NAMESPACE);
-
-            BinaryFile binaryFile = new BinaryFile();
-            binaryFile.setFileName("xmlExample");
-            File file = new File(fileAnnotationPath);
-
-            FileInputStream fl = new FileInputStream(file);
-            byte[] arr = new byte[(int) file.length()];
-            fl.read(arr);
-            fl.close();
-            BinData binData = new BinData();
-            binData.setBase64Binary(arr);
-            binData.setLength(new NonNegativeLong((long)arr.length));
-            binData.setBigEndian(true);
-            binaryFile.setBinData(binData);
-            binaryFile.setSize(new NonNegativeLong(file.length()));
-
-            fileAnnotation.setBinaryFile(binaryFile);
-            annotations.addFileAnnotation(fileAnnotation);
-            image.linkAnnotation(fileAnnotation);
-        }catch(Exception e){
-            e.printStackTrace();
-        }
-        */
-
-        // Create <Pixels/>
-        Pixels pixels = new Pixels();
-        pixels.setID("Pixels:" + index);
-        pixels.setSizeX(new PositiveInteger(imageReader.getSizeX()));
-        pixels.setSizeY(new PositiveInteger(imageReader.getSizeY()));
-        pixels.setSizeZ(new PositiveInteger(imageReader.getSizeZ()));
-        pixels.setSizeC(new PositiveInteger(imageReader.getSizeC()));
-        pixels.setSizeT(new PositiveInteger(imageReader.getSizeT()));
-        pixels.setDimensionOrder(imageReader.getDimensionOrder());
-        pixels.setType(imageReader.getPixelType());
-        pixels.setPhysicalSizeX(imageReader.getPixelSizeX());
-        pixels.setPhysicalSizeY(imageReader.getPixelSizeY());
-
-        // Create <TiffData/> under <Pixels/>
-        TiffData tiffData = new TiffData();
-        tiffData.setFirstC(new NonNegativeInteger(0));
-        tiffData.setFirstT(new NonNegativeInteger(0));
-        tiffData.setFirstZ(new NonNegativeInteger(0));
-        tiffData.setPlaneCount(new NonNegativeInteger(imageReader.getPlateCount()));
-
-        // Create <UUID/> under <TiffData/>
-        UUID uuid = new UUID();
-        uuid.setFileName(imageName);
-        uuid.setValue(java.util.UUID.randomUUID().toString());
-        tiffData.setUUID(uuid);
-
-        // Put <TiffData/> under <Pixels/>
-        pixels.addTiffData(tiffData);
-
-        // Create <Channel/> under <Pixels/>
-        for (int i = 0; i < imageReader.getSizeC(); i++) {
-            Channel channel = new Channel();
-            channel.setID("Channel:" + i);
-            channel.setColor((imageReader.getChannelColors()[i]));
-
-            // Create <LightSourceSettings/> and link to <Channel/>
-            LightSourceSettings settings = new LightSourceSettings();
-            settings.setID(LIGHTSOURCE_LASER_ID);
-            channel.setLightSourceSettings(settings);
-
-            // Create <LightPath/> and link to <Channel/>
-            LightPath lightPath = new LightPath();
-            lightPath.linkEmissionFilter(instrument.getFilter(0));
-            lightPath.linkExcitationFilter(instrument.getFilter(1));
-            channel.setLightPath(lightPath);
-
-            pixels.addChannel(channel);
+    private Image makeImage(Image image, List<MapAnnotation> keyValues, List<TagAnnotation> tags) {
+        for(TagAnnotation tagAnnotation: tags) {
+            annotations.addTagAnnotation(tagAnnotation);
+            image.linkAnnotation(tagAnnotation);
         }
 
-        // Put <Pixels/> under <Image/>
-        image.setPixels(pixels);
-
-        // Link <Instrument/> to <Image/>
-        image.linkInstrument(instrument);
-
-        // Create <ObjectiveSettings/> and link to <Image/>
-        ObjectiveSettings settings = new ObjectiveSettings();
-        settings.setID(OBJECTIVE_ID);
-        image.setObjectiveSettings(settings);
+        for(MapAnnotation mapAnnotation: keyValues) {
+            annotations.addMapAnnotation(mapAnnotation); // add the KeyValues to the general structured annotation element
+            image.linkAnnotation(mapAnnotation);
+        }
 
         return image;
-    }
-
-    /**
-     * create an instrument xml-element, populated with detectors, light sources, filters and objectives elements
-     *
-     * @param makeLightSources
-     * @return an instrument xml-element
-     */
-    private Instrument makeInstrument(boolean makeLightSources) {
-        // Create <Instrument/>
-        Instrument instrument = new Instrument();
-        instrument.setID(INSTRUMENT_ID);
-
-        // Create <Detector/> under <Instrument/>
-        Detector detector = new Detector();
-        detector.setID(DETECTOR_ID);
-        detector.setModel(DETECTOR_MODEL);
-        instrument.addDetector(detector);
-
-        if (makeLightSources) {
-            // Create <Laser/> under <Instrument/>
-            Laser laser = new Laser();
-            laser.setID(LIGHTSOURCE_LASER_ID);
-            laser.setModel(LIGHTSOURCE_LASER_MODEL);
-            laser.setType(LASER_TYPE);
-            laser.setPower(new Power(LIGHTSOURCE_LASER_POWER, UNITS.MILLIWATT));
-
-            // with a <Pump/>
-            Laser laserPump = new Laser();
-            laserPump.setID(LIGHTSOURCE_PUMP_ID);
-            laserPump.setModel(LIGHTSOURCE_PUMP_MODEL);
-            laserPump.setType(LASER_TYPE);
-            laserPump.setPower(new Power(LIGHTSOURCE_PUMP_POWER, UNITS.MILLIWATT));
-
-            laser.linkPump(laserPump);
-
-            instrument.addLightSource(laser);
-            instrument.addLightSource(laserPump);
-
-            // Create <Arc/> under <Instrument/>
-            Arc arc = new Arc();
-            arc.setID(LIGHTSOURCE_ARC_ID);
-            arc.setModel(LIGHTSOURCE_ARC_MODEL);
-            arc.setType(ARC_TYPE);
-            arc.setPower(new Power(LIGHTSOURCE_ARC_POWER, UNITS.MILLIWATT));
-            instrument.addLightSource(arc);
-
-            // Create <Filament/> under <Instrument/>
-            Filament filament = new Filament();
-            filament.setID(LIGHTSOURCE_FILAMENT_ID);
-            filament.setModel(LIGHTSOURCE_FILAMENT_MODEL);
-            filament.setType(FILAMENT_TYPE);
-            filament.setPower(new Power(LIGHTSOURCE_FILAMENT_POWER, UNITS.MILLIWATT));
-            instrument.addLightSource(filament);
-
-            // Create <LightEmittingDiode/> under <Instrument/>
-            LightEmittingDiode led = new LightEmittingDiode();
-            led.setID(LIGHTSOURCE_LED_ID);
-            led.setModel(LIGHTSOURCE_LED_MODEL);
-            led.setPower(new Power(LIGHTSOURCE_LED_POWER, UNITS.MILLIWATT));
-            instrument.addLightSource(led);
-        }
-
-        // Create <Dichroic/> under <Instrument/>
-        Dichroic dichroic = new Dichroic();
-        dichroic.setID(DICHROIC_ID);
-        dichroic.setSerialNumber(DICHROIC_SN);
-
-        // Create <FilterSet/> under <Dichroic/>
-        FilterSet filterSet = new FilterSet();
-        filterSet.setID(FILTERSET_ID);
-        filterSet.setLotNumber(FILTERSET_LOT);
-        filterSet.linkDichroic(dichroic);
-
-        Filter emFilter = new Filter();
-        Filter exFilter = new Filter();
-
-        // Create <Objective/> under <Instrument/>
-        Objective objective = new Objective();
-        objective.setID(OBJECTIVE_ID);
-        objective.setModel(OBJECTIVE_MODEL);
-
-        emFilter.setID(EM_FILTER_ID);
-        emFilter.setType(EM_FILTER_TYPE);
-        exFilter.setID(EX_FILTER_ID);
-        exFilter.setType(EX_FILTER_TYPE);
-
-        instrument.addFilter(emFilter);
-        instrument.addFilter(exFilter);
-        instrument.addObjective(objective);
-
-        filterSet.linkEmissionFilter(emFilter);
-        filterSet.linkExcitationFilter(exFilter);
-        filterSet.linkDichroic(dichroic);
-        instrument.addFilterSet(filterSet);
-        instrument.addDichroic(dichroic);
-
-        return instrument;
-    }
-
-
-    private PlateAcquisition makePlateAcquisition(Plate plate, String plateId, String plateName){
-        PlateAcquisition plateAcquisition = new PlateAcquisition();
-        plateAcquisition.setPlate(plate);
-        plateAcquisition.setID(plateId);
-        plateAcquisition.setName(plateName);
-        //plateAcquisition.setEndTime(new Timestamp(new DateTime(2024,5,27,15,2,0)));
-        //plateAcquisition.setStartTime(new Timestamp(new DateTime(2024,5,27,15,2,0)));
-        return plateAcquisition;
     }
 
 
     /**
      * create a Plate xml-element, populated with wells and their attributes
-     * @param imagesName
      * @return Plate xml-element
      */
-    private Plate makePlate(List<String> imagesName) {
-        // Create <Plate/>
-        Plate plate = new Plate();
-        plate.setName(PLATE_NAME);
-        plate.setID(PLATE_ID);
-        plate.setRows(WELL_ROWS);
-        plate.setColumns(WELL_COLS);
-        plate.setRowNamingConvention(WELL_ROW);
-        plate.setColumnNamingConvention(WELL_COL);
-
-        int wellSampleIndex = 0;
-        Map<String, PlateAcquisition> plateAcquisitionMap = new HashMap<>();
-        Map<String, Well> wellMap = new HashMap<>();
+    private Plate makePlate(Plate plate, int plateId) {
 
         // for each image (one image per well)
-        for (String name : imagesName) {
-            // get well position from image name
-            String[] wellNumber = name.split("_");
-            int row = convertLetterToNumber(wellNumber[0].substring(0, 1));
-            int col = Integer.parseInt(wellNumber[0].substring(1)) - 1;
+        for (int imageId : imageMap.keySet()) {
+            int plateAcquisitionId = imagePlateAcquisitionMap.get(imageId);
 
-            // get the current plate acquisition
-            String currentRun = wellNumber[1];
-            PlateAcquisition plateAcquisition;
-            if(plateAcquisitionMap.containsKey(currentRun)){
-                plateAcquisition = plateAcquisitionMap.get(currentRun);
+            if(plateAcquisitionPlateMap.get(plateAcquisitionId) != plateId)
+                continue;
+
+            PlateAcquisition plateAcquisition = plateAcquisitionMap.get(plateAcquisitionId);
+
+            // link the plate acquisition to the current plate
+            plateAcquisition.setPlate(plate);
+            plate.addPlateAcquisition(plateAcquisition);
+
+            int wellId = imageWellMap.get(imageId);
+            Well well = wellMap.get(wellId);
+
+            if(!plateWellMap.containsKey(plateId)){
+                List<Integer> wellList = new ArrayList<>();
+                wellList.add(wellId);
+                plateWellMap.put(plateId, wellList);
+                plate.addWell(well);
             }else{
-                // create a new plate acquisition
-                plateAcquisition = makePlateAcquisition(plate, currentRun, currentRun);
-                plateAcquisitionMap.put(currentRun, plateAcquisition);
-
-                // link the plate acquisition to the current plate
-                plate.addPlateAcquisition(plateAcquisition);
-            }
-
-            // row and col should correspond to a real well
-            if(row >= 0 && col >= 0 && col < 12) {
-                // Create <Well/> under <Plate/>
-                Well well;
-                String wellId = String.format("Well:%d_%d", row, col);
-
-                // get the current well
-                if(wellMap.containsKey(wellId)){
-                    well = wellMap.get(wellId);
-                }else{
-                    // create a new well
-                    well = new Well();
-                    well.setID(wellId);
-                    well.setRow(new NonNegativeInteger(row));
-                    well.setColumn(new NonNegativeInteger(col));
-                    wellMap.put(wellId, well);
-
-                    // link the well to the current plate
+                List<Integer> wellList = plateWellMap.get(plateId);
+                if(!wellList.contains(wellId)){
+                    wellList.add(wellId);
+                    plateWellMap.put(plateId, wellList);
                     plate.addWell(well);
                 }
-
-                // Create <WellSample/>
-                WellSample sample = new WellSample();
-                sample.setID(String.format("WellSample:%d_%d_%s", row, col, currentRun));
-                sample.setIndex(new NonNegativeInteger(wellSampleIndex));
-
-                // link the wellSample to the current image
-                sample.linkImage(ome.getImage(wellSampleIndex));
-
-                // link the well sample to the plate acquisition
-                sample.linkPlateAcquisition(plateAcquisition);
-                plateAcquisition.linkWellSample(sample);
-
-                // Put <WellSample/> under <Well/>
-                well.addWellSample(sample);
             }
-            wellSampleIndex++;
+
+            // Create <WellSample/>
+            WellSample sample = new WellSample();
+            sample.setID("WS:" + imageId);
+            sample.setIndex(new NonNegativeInteger(imageId));
+
+            // link the wellSample to the current image
+            sample.linkImage(imageMap.get(imageId));
+
+            // link the well sample to the plate acquisition
+            sample.linkPlateAcquisition(plateAcquisition);
+            plateAcquisition.linkWellSample(sample);
+
+            // Put <WellSample/> under <Well/>
+            well.addWellSample(sample);
         }
         return plate;
     }
@@ -684,34 +404,5 @@ public class CompanionFileGenerator {
         root.setAttribute("xsi:schemaLocation", XML_NS + " " + SCHEMA_LOCATION);
         root.setAttribute("UUID", java.util.UUID.randomUUID().toString());
         document.appendChild(root);
-    }
-
-
-    /**
-     * convert alphanumeric well position to numeric position
-     *
-     * @param letter
-     * @return
-     */
-    private int convertLetterToNumber(String letter){
-        switch(letter){
-            case "A":
-                return 0;
-            case "B":
-                return 1;
-            case "C":
-                return 2;
-            case "D":
-                return 3;
-            case "E":
-                return 4;
-            case "F":
-                return 5;
-            case "G":
-                return 6;
-            case "H":
-                return 7;
-            default: return -1;
-        }
     }
 }

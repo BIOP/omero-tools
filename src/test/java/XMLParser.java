@@ -1,5 +1,3 @@
-package ch.epfl.biop.ome.companion;
-
 import ome.xml.model.MapPair;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
