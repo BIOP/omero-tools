@@ -22,6 +22,7 @@ import ome.xml.model.primitives.PositiveInteger;
 import ome.xml.model.primitives.Timestamp;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,7 +46,7 @@ public class ImageCompanion {
     private Length pixelSizeX;
     private Length pixelSizeY;
     private List<String> tags;
-    private List<Map<String, String>> kvps;
+    private Map<String, Map<String, String>> kvpsMapByNS;
     private Image image;
 
     /**
@@ -70,8 +71,6 @@ public class ImageCompanion {
      * @param stageLabel
      * @param lightSourceSettings
      * @param lightPath
-     * @param tags                  List of tags to link to the image
-     * @param kvps                  List of key-value pairs to link to the image
      */
     private ImageCompanion(String name,
                     String description,
@@ -90,9 +89,7 @@ public class ImageCompanion {
                     ObjectiveSettings objectiveSettings,
                     StageLabel stageLabel,
                     LightSourceSettings lightSourceSettings,
-                    LightPath lightPath,
-                    List<String> tags,
-                    List<Map<String, String>> kvps){
+                    LightPath lightPath){
 
         this.image = null;
         this.name = name;
@@ -113,9 +110,10 @@ public class ImageCompanion {
         this.stageLabel = stageLabel;
         this.lightSourceSettings = lightSourceSettings;
         this.lightPath = lightPath;
-        this.tags = tags;
-        this.kvps = kvps;
+        this.tags = new ArrayList<>();
+        this.kvpsMapByNS = new HashMap<>();
     }
+
 
     /**
      * ImageCompanion Constructor. This constructor is private as you need to use the Builder class
@@ -125,7 +123,10 @@ public class ImageCompanion {
      */
     private ImageCompanion(Image image){
         this.image = image;
+        this.tags = new ArrayList<>();
+        this.kvpsMapByNS = new HashMap<>();
     }
+
 
     /**
      * Transform the current imageCompanion into an Image object,
@@ -207,6 +208,7 @@ public class ImageCompanion {
         return image;
     }
 
+
     /**
      * Transform the tags into a list of TagAnnotation objects,
      * compatible with a companion.ome file
@@ -226,6 +228,7 @@ public class ImageCompanion {
         return tagAnnotationList;
     }
 
+
     /**
      * Transform the key-values into a list of MapAnnotation objects,
      * compatible with a companion.ome file
@@ -236,19 +239,54 @@ public class ImageCompanion {
         // Create <MapAnnotations/> for key-values
         List<MapAnnotation> mapAnnotationList = new ArrayList<>();
         int i = 0;
-        for(Map<String, String> kvpGroup : this.kvps) {
+        for(String namespace : this.kvpsMapByNS.keySet()) {
             List<MapPair> kvp = new ArrayList<>();
-            for(String kvpKey: kvpGroup.keySet()){
-                kvp.add(new MapPair(kvpKey, kvpGroup.get(kvpKey)));
+            Map<String, String> kvpByNS = this.kvpsMapByNS.get(namespace);
+            for(String kvpKey: kvpByNS.keySet()){
+                kvp.add(new MapPair(kvpKey, kvpByNS.get(kvpKey)));
             }
             MapAnnotation mapAnnotation = new MapAnnotation();
             mapAnnotation.setID("MapAnnotation:" + i++);
-         //   mapAnnotation.setNamespace(GENERAL_MAPANNOTATION_NAMESPACE);
+            mapAnnotation.setNamespace(namespace);
             mapAnnotation.setValue(kvp);
             mapAnnotationList.add(mapAnnotation);
         }
 
         return mapAnnotationList;
+    }
+
+
+    public void addTag(String tag) {
+        this.tags.add(tag);
+    }
+
+
+    public void addTags(List<String> tags) {
+        this.tags.addAll(tags);
+    }
+
+
+    public void addKVPs(Map<String, String> kvps, String namespace) {
+        if (this.kvpsMapByNS.containsKey(namespace)) {
+            Map<String, String> kvp = this.kvpsMapByNS.get(namespace);
+            kvp.putAll(kvps);
+            this.kvpsMapByNS.put(namespace, kvp);
+        }else{
+            this.kvpsMapByNS.put(namespace, kvps);
+        }
+    }
+
+
+    public void addKVP(String key, String value, String namespace) {
+        if (this.kvpsMapByNS.containsKey(namespace)) {
+            Map<String, String> kvp = this.kvpsMapByNS.get(namespace);
+            kvp.put(key, value);
+            this.kvpsMapByNS.put(namespace, kvp);
+        }else{
+            Map<String, String> kvp = new HashMap<>();
+            kvp.put(key, value);
+            this.kvpsMapByNS.put(namespace, kvp);
+        }
     }
 
 
@@ -304,8 +342,6 @@ public class ImageCompanion {
         private PixelType pixelType = null;
         private Length pixelSizeX = null;
         private Length pixelSizeY = null;
-        private List<String> tags = new ArrayList<>();
-        private List<Map<String, String>> kvps = new ArrayList<>();
 
 
         public Builder setName(String name) {
@@ -398,21 +434,6 @@ public class ImageCompanion {
             return this;
         }
 
-        public Builder addTag(String tag) {
-            this.tags.add(tag);
-            return this;
-        }
-
-        public Builder addTags(List<String> tags) {
-            this.tags.addAll(tags);
-            return this;
-        }
-
-        public Builder addKVPs(Map<String, String> kvps) {
-            this.kvps.add(kvps);
-            return this;
-        }
-
         public ImageCompanion setImage(Image image){
             return new ImageCompanion(image);
         }
@@ -435,9 +456,8 @@ public class ImageCompanion {
                     this.objectiveSettings,
                     this.stageLabel,
                     this.lightSourceSettings,
-                    this.lightPath,
-                    this.tags,
-                    this.kvps);
+                    this.lightPath
+            );
         }
     }
 }
