@@ -26,31 +26,15 @@ import java.util.List;
 import java.util.Map;
 
 public class ImageCompanion {
-    // Name property
     private String name;
-
-    // AcquisitionDate property
     private Timestamp acquisitionDate;
-
-    // Description property
     private String description;
-
-    // InstrumentRef reference
     private Instrument instrument;
-
-    // ObjectiveSettings property
     private ObjectiveSettings objectiveSettings;
-
-    // ImagingEnvironment property
     private ImagingEnvironment imagingEnvironment;
-
-    // StageLabel property
     private StageLabel stageLabel;
-
     private LightSourceSettings lightSourceSettings;
-
     private LightPath lightPath;
-
     private int sizeX;
     private int sizeY;
     private int sizeZ;
@@ -60,13 +44,35 @@ public class ImageCompanion {
     private PixelType pixelType;
     private Length pixelSizeX;
     private Length pixelSizeY;
-
     private List<String> tags;
     private List<Map<String, String>> kvps;
-
     private Image image;
 
-
+    /**
+     * ImageCompanion Constructor. This constructor is private as you need to use the Builder class
+     * to generate the ImageCompanion instance. {@link Builder}
+     *
+     * @param name                  name of the image
+     * @param description           description of the images
+     * @param sizeX                 image width
+     * @param sizeY                 image height
+     * @param sizeZ                 stack size
+     * @param sizeC                 nChannels
+     * @param sizeT                 nTimepoints
+     * @param dimensionOrder        The order of how XYCZT are saved for this image
+     * @param pixelType             bit depth
+     * @param pixelSizeX            Physical size x
+     * @param pixelSizeY            Physical size y
+     * @param acquisitionDate       TimeStamp of the acquisition date
+     * @param instrument
+     * @param imagingEnvironment
+     * @param objectiveSettings
+     * @param stageLabel
+     * @param lightSourceSettings
+     * @param lightPath
+     * @param tags                  List of tags to link to the image
+     * @param kvps                  List of key-value pairs to link to the image
+     */
     private ImageCompanion(String name,
                     String description,
                     int sizeX,
@@ -111,10 +117,22 @@ public class ImageCompanion {
         this.kvps = kvps;
     }
 
+    /**
+     * ImageCompanion Constructor. This constructor is private as you need to use the Builder class
+     * to generate the ImageCompanion instance. {@link Builder}
+     *
+     * @param image
+     */
     private ImageCompanion(Image image){
         this.image = image;
     }
 
+    /**
+     * Transform the current imageCompanion into an Image object,
+     * compatible with a companion.ome file
+     *
+     * @return
+     */
     public Image createImage(){
         Image image;
         if(this.image != null){
@@ -189,6 +207,12 @@ public class ImageCompanion {
         return image;
     }
 
+    /**
+     * Transform the tags into a list of TagAnnotation objects,
+     * compatible with a companion.ome file
+     *
+     * @return
+     */
     public List<TagAnnotation> createTagAnnotations(){
         // Create <TagAnnotations/> for tags
         List<TagAnnotation> tagAnnotationList = new ArrayList<>();
@@ -202,7 +226,13 @@ public class ImageCompanion {
         return tagAnnotationList;
     }
 
-    public List<MapAnnotation> createMapAnnotation(){
+    /**
+     * Transform the key-values into a list of MapAnnotation objects,
+     * compatible with a companion.ome file
+     *
+     * @return
+     */
+    public List<MapAnnotation> createMapAnnotations(){
         // Create <MapAnnotations/> for key-values
         List<MapAnnotation> mapAnnotationList = new ArrayList<>();
         int i = 0;
@@ -228,7 +258,7 @@ public class ImageCompanion {
      * If you're curious about the Builder Pattern, you can read Joshua Bloch's excellent <a href="https://www.pearson.com/us/higher-education/program/Bloch-Effective-Java-3rd-Edition/PGM1763855.html">Effective Java Book</a>
      * <p>
      * Use
-     * When creating a new OperettaManager object, call the Builder, add all the options and then call the {@link Builder#build()} method
+     * When creating a new ImageCompanion object, call the Builder, add all the options and then call the {@link Builder#build()} method
      * <pre>
      * {@code
      * ImageCompanion imageCompanion = new ImageCompanion.Builder()
@@ -256,32 +286,15 @@ public class ImageCompanion {
      *
      */
     public static class Builder{
-
-        // Name property
         private String name = "Image";
-
-        // AcquisitionDate property
         private Timestamp acquisitionDate = null;
-
-        // Description property
         private String description = null;
-
-        // InstrumentRef reference
         private Instrument instrument = null;
-
-        // ObjectiveSettings property
         private ObjectiveSettings objectiveSettings = null;
-
-        // ImagingEnvironment property
         private ImagingEnvironment imagingEnvironment = null;
-
         private LightSourceSettings lightSourceSettings = null;
-
         private LightPath lightPath = null;
-
-        // StageLabel property
         private StageLabel stageLabel = null;
-
         private int sizeX = -1;
         private int sizeY = -1;
         private int sizeZ = -1;
@@ -291,7 +304,6 @@ public class ImageCompanion {
         private PixelType pixelType = null;
         private Length pixelSizeX = null;
         private Length pixelSizeY = null;
-
         private List<String> tags = new ArrayList<>();
         private List<Map<String, String>> kvps = new ArrayList<>();
 

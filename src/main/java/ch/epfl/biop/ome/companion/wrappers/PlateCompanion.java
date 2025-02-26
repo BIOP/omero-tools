@@ -7,28 +7,26 @@ import ome.xml.model.primitives.PositiveInteger;
 
 
 public class PlateCompanion {
-
-    // Name property
     private String name;
-
-    // ColumnNamingConvention property
     private NamingConvention columnNamingConvention;
-
-    // RowNamingConvention property
     private NamingConvention rowNamingConvention;
-
-    // Rows property
     private int rows;
-
-    // Columns property
     private int columns;
-
-    // Description property
     private String description;
-
     private Plate plate;
 
 
+    /**
+     * PlateCompanion Constructor. This constructor is private as you need to use the Builder class
+     * to generate the PlateCompanion instance. {@link Builder}
+     *
+     * @param name
+     * @param columnNamingConvention
+     * @param rowNamingConvention
+     * @param rows
+     * @param columns
+     * @param description
+     */
     private PlateCompanion(String name,
                            NamingConvention columnNamingConvention,
                            NamingConvention rowNamingConvention,
@@ -46,10 +44,22 @@ public class PlateCompanion {
         this.description = description;
     }
 
+    /**
+     * PlateCompanion Constructor. This constructor is private as you need to use the Builder class
+     * to generate the PlateCompanion instance. {@link Builder}
+     *
+     * @param plate
+     */
     private PlateCompanion(Plate plate){
         this.plate = plate;
     }
 
+    /**
+     * Transform the current plateCompanion into a Plate object,
+     * compatible with a companion.ome file
+     *
+     * @return
+     */
     public Plate createPlate(){
         Plate plate;
         if(this.plate != null){
@@ -68,37 +78,51 @@ public class PlateCompanion {
         return plate;
     }
 
-
+    /**
+     * This Builder class handles creating {@link PlateCompanion} objects for you
+     * <p>
+     * If you're curious about the Builder Pattern, you can read Joshua Bloch's excellent <a href="https://www.pearson.com/us/higher-education/program/Bloch-Effective-Java-3rd-Edition/PGM1763855.html">Effective Java Book</a>
+     * <p>
+     * Use
+     * When creating a new PlateCompanion object, call the Builder, add all the options and then call the {@link Builder#build()} method
+     * <pre>
+     * {@code
+     * PlateCompanion plateCompanion = new PlateCompanion.Builder()
+     * 									    .setName( name )
+     * 									    .setNRows( 8 )
+     * 								        //  Other options here
+     * 									    .build();
+     * }
+     * </pre>
+     * Mandatory fields
+     * <p>
+     * <ul>
+     * <li> name </li>
+     * <li> columnNamingConvention </li>
+     * <li> rowNamingConvention </li>
+     * <li> rows </li>
+     * <li> columns </li>
+     * </ul>
+     * <p>
+     *
+     */
     public static class Builder{
         private String name = "Plate";
-
-        // ColumnNamingConvention property
         private NamingConvention columnNamingConvention = NamingConvention.NUMBER;
-
-        // RowNamingConvention property
         private NamingConvention rowNamingConvention = NamingConvention.LETTER;
-
-        // Rows property
         private int rows = 8;
-
-        // Columns property
         private int columns = 12;
-
-        // Description property
         private String description = null;
-
 
         public Builder setName(String name) {
             this.name = name;
             return this;
         }
 
-        // Property ColumnNamingConvention
         public Builder setColumnNamingConvention(NamingConvention columnNamingConvention) {
             this.columnNamingConvention = columnNamingConvention;
             return this;
         }
-
 
         public Builder setRowNamingConvention(NamingConvention rowNamingConvention) {
             this.rowNamingConvention = rowNamingConvention;
@@ -133,8 +157,5 @@ public class PlateCompanion {
                     this.description);
         }
     }
-
-
-
 }
 
