@@ -17,11 +17,9 @@ public class WellCompanion {
     private WellCompanion(int row,
                           int column){
 
-
         this.well = null;
         this.row = row;
         this.column = column;
-
     }
 
     private WellCompanion(Well well){
