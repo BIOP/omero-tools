@@ -282,12 +282,16 @@ public class CompanionFileGenerator {
      * @return an image xml-element
      */
     private Image makeImage(Image image, List<MapAnnotation> keyValues, List<TagAnnotation> tags) {
+        int currentSize = annotations.sizeOfTagAnnotationList();
         for(TagAnnotation tagAnnotation: tags) {
+            tagAnnotation.setID("TagAnnotation:"+currentSize++);
             annotations.addTagAnnotation(tagAnnotation);
             image.linkAnnotation(tagAnnotation);
         }
 
+        currentSize = annotations.sizeOfMapAnnotationList();
         for(MapAnnotation mapAnnotation: keyValues) {
+            mapAnnotation.setID("MapAnnotation:"+currentSize++);
             annotations.addMapAnnotation(mapAnnotation); // add the KeyValues to the general structured annotation element
             image.linkAnnotation(mapAnnotation);
         }
