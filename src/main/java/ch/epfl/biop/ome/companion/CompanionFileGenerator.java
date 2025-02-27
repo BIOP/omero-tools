@@ -77,7 +77,6 @@ package ch.epfl.biop.ome.companion;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
@@ -121,17 +120,6 @@ import ome.xml.model.primitives.NonNegativeInteger;
  */
 public class CompanionFileGenerator {
 
-    /** Path to images */
-    private static final String parentFolder = "src/main/resources/Images";
-
-    /** Path to plate map xml file */
-    private static final String xmlExamplePath = "src/main/resources/xmlExample.xml";
-
-    /** name of the file */
-    private static  final String xmlName = "Test_Experiment";
-
-    /** Annotations declaration & namespace */
-    private static final String GENERAL_MAPANNOTATION_NAMESPACE = "openmicroscopy.org/omero/client/mapAnnotation";
     private StructuredAnnotations annotations;
 
     /** OME-XML Metadata */
@@ -150,19 +138,17 @@ public class CompanionFileGenerator {
     Map<Integer, PlateAcquisition> plateAcquisitionMap = new HashMap<>();
     Map<Integer, Well> wellMap = new HashMap<>();
     Map<Integer, Image> imageMap = new HashMap<>();
-    Map<Integer, Instrument> instrumentMap = new HashMap<>();
-    Map<Integer, Integer> plateAcquisitionPlateMap = new HashMap<>();
+    Instrument instrument =null;
     Map<Integer, Integer> imagePlateAcquisitionMap = new HashMap<>();
     Map<Integer, Integer> imageWellMap = new HashMap<>();
-    Map<Integer, Integer> imageInstrumentMap = new HashMap<>();
     Map<Integer, List<MapAnnotation>> imageKVPsMap = new HashMap<>();
     Map<Integer, List<TagAnnotation>> imageTagsMap = new HashMap<>();
     Map<Integer, List<Integer>> plateWellMap = new HashMap<>();
 
 
-   /* public static void main(String[] args) throws Exception {
-        buildCompanionFromImageFolder(parentFolder, xmlName);
-    }*/
+    public CompanionFileGenerator(){
+
+    }
 
     public int setPlate(Plate plate){
         int id = Math.abs(new Random().nextInt());
@@ -208,6 +194,13 @@ public class CompanionFileGenerator {
         return id;
     }
 
+    public int setInstrument(Instrument instrument){
+        int id = Math.abs(new Random().nextInt());
+        instrument.setID(String.valueOf(id));
+        this.instrument = instrument;
+        return id;
+    }
+
     /**
      * read images & metadata, build a companion.ome file and save in the image folder.
      *
@@ -236,10 +229,6 @@ public class CompanionFileGenerator {
         }
     }
 
-
-    public CompanionFileGenerator(){
-
-    }
     /**
      * create the full XML metadata (plate, images, channels, annotations....)
      *
@@ -251,7 +240,8 @@ public class CompanionFileGenerator {
         // create a new structured annotation node (for key-values, tags...)
         annotations = new StructuredAnnotations();
 
-       // ome.addInstrument(makeInstrument(makeLightSources));
+        if(instrument != null)
+            ome.addInstrument(instrument);
 
         for (int imageId : imageMap.keySet()) {
             Image image = imageMap.get(imageId);
@@ -265,7 +255,7 @@ public class CompanionFileGenerator {
                 tags = imageTagsMap.get(imageId);
 
             // create an Image node in the ome-xml
-            ome.addImage(makeImage(image, kvps, tags));
+            ome.addImage(makeImage(image, instrument, kvps, tags));
         }
         // create Plate node
         if(finalPlate == null)
@@ -281,7 +271,7 @@ public class CompanionFileGenerator {
      *
      * @return an image xml-element
      */
-    private Image makeImage(Image image, List<MapAnnotation> keyValues, List<TagAnnotation> tags) {
+    private Image makeImage(Image image, Instrument instrument, List<MapAnnotation> keyValues, List<TagAnnotation> tags) {
         int currentSize = annotations.sizeOfTagAnnotationList();
         for(TagAnnotation tagAnnotation: tags) {
             tagAnnotation.setID("TagAnnotation:"+currentSize++);
@@ -295,6 +285,9 @@ public class CompanionFileGenerator {
             annotations.addMapAnnotation(mapAnnotation); // add the KeyValues to the general structured annotation element
             image.linkAnnotation(mapAnnotation);
         }
+
+        if(instrument != null)
+            image.linkInstrument(instrument);
 
         return image;
     }

@@ -12,6 +12,7 @@ import java.util.Map;
 public class CompanionGeneratorTest {
 
     private static final String parentFolderPath = "src/main/resources/images";
+    private static final String GENERAL_MAPANNOTATION_NAMESPACE = "openmicroscopy.org/omero/client/mapAnnotation";
     private static final String key1 = "experiment";
     private static final String value1 = "exp1";
     private static final List<String> tagList = new ArrayList<String>(){{
