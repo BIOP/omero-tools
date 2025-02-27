@@ -109,7 +109,7 @@ public class ImageReader {
             pixelSizeX = omexmlMetadata.getPixelsPhysicalSizeX(0);
             pixelSizeY = omexmlMetadata.getPixelsPhysicalSizeY(0);
 
-            Color[] channelColors = new Color[SIZE_C];
+           /* Color[] channelColors = new Color[SIZE_C];
 
             // read image with ImageJ to get the correct color for channels
             // TODO see why we cannot have access to channel color with bioformats
@@ -128,7 +128,7 @@ public class ImageReader {
                 }
             }
 
-            CHANNEL_COLORS = channelColors;
+            CHANNEL_COLORS = channelColors;*/
         }
         catch(Exception e){
             e.printStackTrace();
@@ -136,7 +136,7 @@ public class ImageReader {
 
 
         // open BioFormats reader and extract metadata
-        List<String> channels = new ArrayList<>();
+       /* List<String> channels = new ArrayList<>();
         if(channels.isEmpty()) {
             try (IFormatReader reader = getNewReader(childrenList.get(0).getAbsolutePath())) {
                 IMetadata omexmlMetadata = (IMetadata) reader.getMetadataStore();
@@ -152,7 +152,7 @@ public class ImageReader {
             File[] bfmemo = parent.listFiles();
             if (bfmemo != null && bfmemo.length > 0)
                 Arrays.stream(bfmemo).filter(e -> e.getName().contains(".bfmemo")).collect(Collectors.toList()).forEach(File::delete);
-        }
+        }*/
 
         // remove .bfmemo files, generated when opening the reader
         File[] bfmemo = parent.listFiles();

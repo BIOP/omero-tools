@@ -1,6 +1,7 @@
 package ch.epfl.biop.ome.companion.wrappers;
 
 import ome.xml.model.Well;
+import ome.xml.model.primitives.NonNegativeInteger;
 import ome.xml.model.primitives.PositiveInteger;
 
 public class WellCompanion {
@@ -45,8 +46,8 @@ public class WellCompanion {
             well = this.well;
         }else{
             well = new Well();
-            well.setRow(new PositiveInteger(this.row));
-            well.setColumn(new PositiveInteger(this.column));
+            well.setRow(new NonNegativeInteger(this.row));
+            well.setColumn(new NonNegativeInteger(this.column));
         }
 
         return well;

@@ -209,6 +209,12 @@ public class CompanionFileGenerator {
         PlateAcquisition plateAcquisition = new PlateAcquisition();
         plateAcquisition.setID(String.valueOf(id));
         plateAcquisition.setName(plateAcquisitionName);
+
+        // link the plate acquisition to the current plate
+        Plate plate = plateMap.get(plateId);
+        plateAcquisition.setPlate(plate);
+        plate.addPlateAcquisition(plateAcquisition);
+
         plateAcquisitionMap.put(id, plateAcquisition);
         plateAcquisitionPlateMap.put(id, plateId);
         return id;
@@ -328,10 +334,6 @@ public class CompanionFileGenerator {
                 continue;
 
             PlateAcquisition plateAcquisition = plateAcquisitionMap.get(plateAcquisitionId);
-
-            // link the plate acquisition to the current plate
-            plateAcquisition.setPlate(plate);
-            plate.addPlateAcquisition(plateAcquisition);
 
             int wellId = imageWellMap.get(imageId);
             Well well = wellMap.get(wellId);
