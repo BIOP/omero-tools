@@ -2,7 +2,6 @@ import ch.epfl.biop.ome.companion.CompanionFileGenerator;
 import ch.epfl.biop.ome.companion.wrappers.ImageCompanion;
 import ch.epfl.biop.ome.companion.wrappers.PlateCompanion;
 import ch.epfl.biop.ome.companion.wrappers.WellCompanion;
-import ome.xml.model.MapPair;
 import ome.xml.model.enums.NamingConvention;
 
 import java.util.ArrayList;
@@ -37,7 +36,7 @@ public class CompanionGeneratorTest {
                 .setColumnNamingConvention(NamingConvention.NUMBER)
                 .setRowNamingConvention(NamingConvention.LETTER)
                 .build();
-        int plateId = companionFileGenerator.addPlate(plateCompanion.createPlate());
+        int plateId = companionFileGenerator.setPlate(plateCompanion.createPlate());
 
         Map<String, Integer> plateAcquisitionMap = new HashMap<>();
         Map<String, Integer> wellMap = new HashMap<>();
@@ -56,7 +55,7 @@ public class CompanionGeneratorTest {
                 plateAcqusitionId = plateAcquisitionMap.get(currentRun);
             }else{
                 // create a new plate acquisition
-                plateAcqusitionId = companionFileGenerator.createPlateAcquisition(currentRun, plateId);
+                plateAcqusitionId = companionFileGenerator.createPlateAcquisition(currentRun);
                 plateAcquisitionMap.put(currentRun, plateAcqusitionId);
             }
 

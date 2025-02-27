@@ -1,113 +1,113 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="e1ce77de-a5d5-4e4d-a3b2-ff6155422882" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2010-06 http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd">
-    <Plate ColumnNamingConvention="letter" Columns="12" ID="1598607318" Name="Plate1" RowNamingConvention="number" Rows="8">
-        <Well Column="10" ID="1722444821" Row="4">
-            <WellSample ID="WS:109365572" Index="109365572">
-                <ImageRef ID="109365572"/>
+<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="06fd4488-9ce5-47d6-8efe-d10cef29440f" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2010-06 http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd">
+    <Plate ColumnNamingConvention="letter" Columns="12" ID="665083193" Name="Plate1" RowNamingConvention="number" Rows="8">
+        <Well Column="2" ID="2085326242" Row="0">
+            <WellSample ID="WS:1199929317" Index="1199929317">
+                <ImageRef ID="1199929317"/>
             </WellSample>
-            <WellSample ID="WS:914021231" Index="914021231">
-                <ImageRef ID="914021231"/>
-            </WellSample>
-        </Well>
-        <Well Column="2" ID="1112020704" Row="0">
-            <WellSample ID="WS:2014962044" Index="2014962044">
-                <ImageRef ID="2014962044"/>
-            </WellSample>
-            <WellSample ID="WS:139763059" Index="139763059">
-                <ImageRef ID="139763059"/>
+            <WellSample ID="WS:1988426280" Index="1988426280">
+                <ImageRef ID="1988426280"/>
             </WellSample>
         </Well>
-        <Well Column="0" ID="681178947" Row="2">
-            <WellSample ID="WS:1536858802" Index="1536858802">
-                <ImageRef ID="1536858802"/>
+        <Well Column="0" ID="1151244733" Row="2">
+            <WellSample ID="WS:1215652977" Index="1215652977">
+                <ImageRef ID="1215652977"/>
             </WellSample>
-            <WellSample ID="WS:2070411229" Index="2070411229">
-                <ImageRef ID="2070411229"/>
+            <WellSample ID="WS:1022103060" Index="1022103060">
+                <ImageRef ID="1022103060"/>
             </WellSample>
         </Well>
-        <PlateAcquisition ID="181691687" Name="Run1">
-            <WellSampleRef ID="WS:2014962044"/>
-            <WellSampleRef ID="WS:914021231"/>
-            <WellSampleRef ID="WS:2070411229"/>
+        <Well Column="10" ID="579129339" Row="4">
+            <WellSample ID="WS:1124091910" Index="1124091910">
+                <ImageRef ID="1124091910"/>
+            </WellSample>
+            <WellSample ID="WS:30224258" Index="30224258">
+                <ImageRef ID="30224258"/>
+            </WellSample>
+        </Well>
+        <PlateAcquisition ID="1679007403" Name="Run1">
+            <WellSampleRef ID="WS:1199929317"/>
+            <WellSampleRef ID="WS:1124091910"/>
+            <WellSampleRef ID="WS:1022103060"/>
         </PlateAcquisition>
-        <PlateAcquisition ID="791776394" Name="Run2">
-            <WellSampleRef ID="WS:109365572"/>
-            <WellSampleRef ID="WS:139763059"/>
-            <WellSampleRef ID="WS:1536858802"/>
+        <PlateAcquisition ID="1795162410" Name="Run2">
+            <WellSampleRef ID="WS:1215652977"/>
+            <WellSampleRef ID="WS:1988426280"/>
+            <WellSampleRef ID="WS:30224258"/>
         </PlateAcquisition>
     </Plate>
-    <Image ID="109365572" Name="E11_Run2_Edu-_RFP-_(3).tif">
+    <Image ID="1199929317" Name="A03_Run1_Edu-_RFP-_(2).tif">
         <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
             <Channel ID="Channel:0"/>
             <Channel ID="Channel:1"/>
             <Channel ID="Channel:2"/>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="E11_Run2_Edu-_RFP-_(3).tif">e2008cd7-27e7-4e36-9cf4-3d7107ce230f</UUID>
+                <UUID FileName="A03_Run1_Edu-_RFP-_(2).tif">30502216-ca39-4405-98ca-00b7d9c80605</UUID>
             </TiffData>
         </Pixels>
         <AnnotationRef ID="TagAnnotation:0"/>
         <AnnotationRef ID="TagAnnotation:1"/>
         <AnnotationRef ID="MapAnnotation:0"/>
     </Image>
-    <Image ID="2014962044" Name="A03_Run1_Edu-_RFP-_(2).tif">
+    <Image ID="1215652977" Name="C01_Run2_Edu-_RFP-_(2).tif">
         <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
             <Channel ID="Channel:0"/>
             <Channel ID="Channel:1"/>
             <Channel ID="Channel:2"/>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="A03_Run1_Edu-_RFP-_(2).tif">f5263100-ab0e-4fac-8a70-dba2e08386f2</UUID>
+                <UUID FileName="C01_Run2_Edu-_RFP-_(2).tif">e7d71ae6-41b1-42db-bfac-016d22c29f4e</UUID>
             </TiffData>
         </Pixels>
         <AnnotationRef ID="TagAnnotation:0"/>
         <AnnotationRef ID="TagAnnotation:1"/>
         <AnnotationRef ID="MapAnnotation:0"/>
     </Image>
-    <Image ID="914021231" Name="E11_Run1_Edu-_RFP-_(1).tif">
+    <Image ID="1124091910" Name="E11_Run1_Edu-_RFP-_(1).tif">
         <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
             <Channel ID="Channel:0"/>
             <Channel ID="Channel:1"/>
             <Channel ID="Channel:2"/>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="E11_Run1_Edu-_RFP-_(1).tif">b37c8e4d-12be-48a4-8dd3-786fdb71d39d</UUID>
+                <UUID FileName="E11_Run1_Edu-_RFP-_(1).tif">497d775e-c1d3-435b-8f21-12ac92c96023</UUID>
             </TiffData>
         </Pixels>
         <AnnotationRef ID="TagAnnotation:0"/>
         <AnnotationRef ID="TagAnnotation:1"/>
         <AnnotationRef ID="MapAnnotation:0"/>
     </Image>
-    <Image ID="139763059" Name="A03_Run2_Edu-_RFP-_(1).tif">
+    <Image ID="1022103060" Name="C01_Run1_Edu-_RFP-_(3).tif">
         <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
             <Channel ID="Channel:0"/>
             <Channel ID="Channel:1"/>
             <Channel ID="Channel:2"/>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="A03_Run2_Edu-_RFP-_(1).tif">47f770b2-8553-4327-b127-3da324a7fbd9</UUID>
+                <UUID FileName="C01_Run1_Edu-_RFP-_(3).tif">de7c267c-210f-40bc-bb66-8f396e7fdb53</UUID>
             </TiffData>
         </Pixels>
         <AnnotationRef ID="TagAnnotation:0"/>
         <AnnotationRef ID="TagAnnotation:1"/>
         <AnnotationRef ID="MapAnnotation:0"/>
     </Image>
-    <Image ID="1536858802" Name="C01_Run2_Edu-_RFP-_(2).tif">
+    <Image ID="1988426280" Name="A03_Run2_Edu-_RFP-_(1).tif">
         <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
             <Channel ID="Channel:0"/>
             <Channel ID="Channel:1"/>
             <Channel ID="Channel:2"/>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="C01_Run2_Edu-_RFP-_(2).tif">2696bec4-5cd7-4932-b9fd-ff6b94664c2b</UUID>
+                <UUID FileName="A03_Run2_Edu-_RFP-_(1).tif">e2a9bdfe-0b76-4435-9a19-33fab3d25860</UUID>
             </TiffData>
         </Pixels>
         <AnnotationRef ID="TagAnnotation:0"/>
         <AnnotationRef ID="TagAnnotation:1"/>
         <AnnotationRef ID="MapAnnotation:0"/>
     </Image>
-    <Image ID="2070411229" Name="C01_Run1_Edu-_RFP-_(3).tif">
+    <Image ID="30224258" Name="E11_Run2_Edu-_RFP-_(3).tif">
         <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
             <Channel ID="Channel:0"/>
             <Channel ID="Channel:1"/>
             <Channel ID="Channel:2"/>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="C01_Run1_Edu-_RFP-_(3).tif">33e4f554-413d-427d-9944-a790869bf8d9</UUID>
+                <UUID FileName="E11_Run2_Edu-_RFP-_(3).tif">fce8dd15-2bcc-4f78-a9e8-a4b45150c5a1</UUID>
             </TiffData>
         </Pixels>
         <AnnotationRef ID="TagAnnotation:0"/>

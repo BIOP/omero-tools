@@ -77,6 +77,7 @@ package ch.epfl.biop.ome.companion;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
@@ -85,7 +86,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.UUID;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -98,46 +98,20 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
-import ome.units.UNITS;
-import ome.units.quantity.Power;
-import ome.xml.model.Arc;
-import ome.xml.model.CommentAnnotation;
-import ome.xml.model.Detector;
-import ome.xml.model.Dichroic;
-import ome.xml.model.Filament;
-import ome.xml.model.Filter;
-import ome.xml.model.FilterSet;
 import ome.xml.model.Instrument;
-import ome.xml.model.Laser;
-import ome.xml.model.LightEmittingDiode;
-import ome.xml.model.LightPath;
-import ome.xml.model.LightSourceSettings;
 import ome.xml.model.MapAnnotation;
-import ome.xml.model.MapPair;
-import ome.xml.model.Objective;
-import ome.xml.model.ObjectiveSettings;
 import ome.xml.model.PlateAcquisition;
 import ome.xml.model.TagAnnotation;
-import ome.xml.model.TiffData;
-import ome.xml.model.enums.ArcType;
-import ome.xml.model.enums.FilamentType;
-import ome.xml.model.enums.FilterType;
-import ome.xml.model.enums.LaserType;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
-import ome.xml.model.Channel;
 import ome.xml.model.Image;
 import ome.xml.model.OME;
-import ome.xml.model.Pixels;
 import ome.xml.model.Plate;
 import ome.xml.model.StructuredAnnotations;
 import ome.xml.model.Well;
 import ome.xml.model.WellSample;
-import ome.xml.model.enums.NamingConvention;
-import ome.xml.model.enums.PixelType;
 import ome.xml.model.primitives.NonNegativeInteger;
-import ome.xml.model.primitives.PositiveInteger;
 
 /**
  * The purpose of this class is to generate a .companion.ome file to create an OMERO plate object,
@@ -172,7 +146,7 @@ public class CompanionFileGenerator {
     /** XML schema location. */
     private static final String SCHEMA_LOCATION = "http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd";
 
-    Map<Integer, Plate> plateMap = new HashMap<>();
+    Plate finalPlate = null;
     Map<Integer, PlateAcquisition> plateAcquisitionMap = new HashMap<>();
     Map<Integer, Well> wellMap = new HashMap<>();
     Map<Integer, Image> imageMap = new HashMap<>();
@@ -190,10 +164,10 @@ public class CompanionFileGenerator {
         buildCompanionFromImageFolder(parentFolder, xmlName);
     }*/
 
-    public int addPlate(Plate plate){
+    public int setPlate(Plate plate){
         int id = Math.abs(new Random().nextInt());
         plate.setID(String.valueOf(id));
-        plateMap.put(id, plate);
+        finalPlate = plate;
         return id;
     }
 
@@ -204,19 +178,20 @@ public class CompanionFileGenerator {
         return id;
     }
 
-    public int createPlateAcquisition(String plateAcquisitionName, int plateId){
+    public int createPlateAcquisition(String plateAcquisitionName){
+        if(finalPlate == null)
+            throw new RuntimeException("You first need to set the plate by calling setPlate() method");
+
         int id = Math.abs(new Random().nextInt());
         PlateAcquisition plateAcquisition = new PlateAcquisition();
         plateAcquisition.setID(String.valueOf(id));
         plateAcquisition.setName(plateAcquisitionName);
 
         // link the plate acquisition to the current plate
-        Plate plate = plateMap.get(plateId);
-        plateAcquisition.setPlate(plate);
-        plate.addPlateAcquisition(plateAcquisition);
+        plateAcquisition.setPlate(finalPlate);
+        finalPlate.addPlateAcquisition(plateAcquisition);
 
         plateAcquisitionMap.put(id, plateAcquisition);
-        plateAcquisitionPlateMap.put(id, plateId);
         return id;
     }
 
@@ -293,8 +268,9 @@ public class CompanionFileGenerator {
             ome.addImage(makeImage(image, kvps, tags));
         }
         // create Plate node
-        for(int plateId:plateMap.keySet())
-            ome.addPlate(makePlate(plateMap.get(plateId), plateId));
+        if(finalPlate == null)
+            throw new RuntimeException("You first need to set the plate by calling setPlate() method");
+        ome.addPlate(makePlate(finalPlate, Integer.parseInt(finalPlate.getID())));
 
         // add annotation nodes
         ome.setStructuredAnnotations(annotations);
@@ -329,9 +305,6 @@ public class CompanionFileGenerator {
         // for each image (one image per well)
         for (int imageId : imageMap.keySet()) {
             int plateAcquisitionId = imagePlateAcquisitionMap.get(imageId);
-
-            if(plateAcquisitionPlateMap.get(plateAcquisitionId) != plateId)
-                continue;
 
             PlateAcquisition plateAcquisition = plateAcquisitionMap.get(plateAcquisitionId);
 
