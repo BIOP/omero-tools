@@ -9,6 +9,7 @@ import loci.formats.MetadataTools;
 import loci.formats.meta.IMetadata;
 import ome.units.UNITS;
 import ome.units.quantity.Length;
+import ome.xml.meta.OMEXMLMetadataRoot;
 import ome.xml.model.enums.DimensionOrder;
 import ome.xml.model.enums.PixelType;
 import ome.xml.model.primitives.Color;
@@ -43,6 +44,7 @@ public class ImageReader {
     private Length pixelSizeX = new Length(1, UNITS.PIXEL);
     private Length pixelSizeY = new Length(1, UNITS.PIXEL);
     private Color[] CHANNEL_COLORS = new Color[]{};
+    private OMEXMLMetadataRoot root = null;
 
     public ImageReader(){
 
@@ -103,6 +105,8 @@ public class ImageReader {
             PLATECOUNT = SIZE_C * SIZE_T * SIZE_Z;
 
             IMetadata omexmlMetadata = (IMetadata) reader.getMetadataStore();
+            root = (OMEXMLMetadataRoot) (omexmlMetadata.getRoot());
+
             omexmlMetadata.getChannelName(0, 0);
             PIXEL_TYPE = omexmlMetadata.getPixelsType(0);
             DIMENSION_ORDER = DimensionOrder.valueOf(reader.getDimensionOrder());
@@ -175,4 +179,5 @@ public class ImageReader {
     public  Length getPixelSizeX(){return pixelSizeX;}
     public  Length getPixelSizeY(){return pixelSizeY;}
     public  Color[] getChannelColors(){return CHANNEL_COLORS;}
+    public OMEXMLMetadataRoot getMetadata(){return root;}
 }

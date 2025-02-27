@@ -1,115 +1,229 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="14e9c015-f217-423b-beec-0fb6a2f99e7b" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2010-06 http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd">
-    <Plate ColumnNamingConvention="letter" Columns="12" ID="1748545024" Name="Plate1" RowNamingConvention="number" Rows="8">
-        <Well Column="2" ID="1707394323" Row="0">
-            <WellSample ID="WS:936953740" Index="936953740">
-                <ImageRef ID="936953740"/>
+<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="7a6e7ae9-0639-44a7-b4df-a4817442b6c2" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2010-06 http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd">
+    <Plate ColumnNamingConvention="letter" Columns="12" ID="937775897" Name="Plate1" RowNamingConvention="number" Rows="8">
+        <Well Column="0" ID="1112439780" Row="2">
+            <WellSample ID="WS:188593229" Index="188593229">
+                <ImageRef ID="188593229"/>
             </WellSample>
-            <WellSample ID="WS:1782208531" Index="1782208531">
-                <ImageRef ID="1782208531"/>
-            </WellSample>
-        </Well>
-        <Well Column="0" ID="1555353603" Row="2">
-            <WellSample ID="WS:195132260" Index="195132260">
-                <ImageRef ID="195132260"/>
-            </WellSample>
-            <WellSample ID="WS:25228729" Index="25228729">
-                <ImageRef ID="25228729"/>
+            <WellSample ID="WS:1879282948" Index="1879282948">
+                <ImageRef ID="1879282948"/>
             </WellSample>
         </Well>
-        <Well Column="10" ID="1208435726" Row="4">
-            <WellSample ID="WS:72881838" Index="72881838">
-                <ImageRef ID="72881838"/>
+        <Well Column="10" ID="1481142230" Row="4">
+            <WellSample ID="WS:102120995" Index="102120995">
+                <ImageRef ID="102120995"/>
             </WellSample>
-            <WellSample ID="WS:1189182038" Index="1189182038">
-                <ImageRef ID="1189182038"/>
+            <WellSample ID="WS:1144845892" Index="1144845892">
+                <ImageRef ID="1144845892"/>
             </WellSample>
         </Well>
-        <PlateAcquisition ID="1048729380" Name="Run1">
-            <WellSampleRef ID="WS:936953740"/>
-            <WellSampleRef ID="WS:195132260"/>
-            <WellSampleRef ID="WS:1189182038"/>
+        <Well Column="2" ID="742451194" Row="0">
+            <WellSample ID="WS:327594032" Index="327594032">
+                <ImageRef ID="327594032"/>
+            </WellSample>
+            <WellSample ID="WS:1673123895" Index="1673123895">
+                <ImageRef ID="1673123895"/>
+            </WellSample>
+        </Well>
+        <PlateAcquisition ID="394197221" Name="Run1">
+            <WellSampleRef ID="WS:102120995"/>
+            <WellSampleRef ID="WS:327594032"/>
+            <WellSampleRef ID="WS:1879282948"/>
         </PlateAcquisition>
-        <PlateAcquisition ID="1871114196" Name="Run2">
-            <WellSampleRef ID="WS:72881838"/>
-            <WellSampleRef ID="WS:1782208531"/>
-            <WellSampleRef ID="WS:25228729"/>
+        <PlateAcquisition ID="1191716637" Name="Run2">
+            <WellSampleRef ID="WS:188593229"/>
+            <WellSampleRef ID="WS:1144845892"/>
+            <WellSampleRef ID="WS:1673123895"/>
         </PlateAcquisition>
     </Plate>
-    <Image ID="936953740" Name="A03_Run1_Edu-_RFP-_(2).tif">
-        <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:0"/>
-            <Channel ID="Channel:1"/>
-            <Channel ID="Channel:2"/>
-            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="A03_Run1_Edu-_RFP-_(2).tif">2a5a258c-1c33-4c76-a58f-f610e29ae741</UUID>
-            </TiffData>
+    <Image ID="188593229" Name="C01_Run2_Edu-_RFP-_(2).tif">
+        <Description/>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:0" Interleaved="false" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SignificantBits="8" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0:0" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:1" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:2" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
         </Pixels>
         <AnnotationRef ID="TagAnnotation:0"/>
         <AnnotationRef ID="TagAnnotation:1"/>
         <AnnotationRef ID="MapAnnotation:0"/>
-    </Image>
-    <Image ID="195132260" Name="C01_Run1_Edu-_RFP-_(3).tif">
-        <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:0"/>
-            <Channel ID="Channel:1"/>
-            <Channel ID="Channel:2"/>
-            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="C01_Run1_Edu-_RFP-_(3).tif">aa5995c8-26c6-4441-8bdc-d2f754afa30b</UUID>
-            </TiffData>
-        </Pixels>
         <AnnotationRef ID="TagAnnotation:2"/>
         <AnnotationRef ID="TagAnnotation:3"/>
         <AnnotationRef ID="MapAnnotation:1"/>
-    </Image>
-    <Image ID="72881838" Name="E11_Run2_Edu-_RFP-_(3).tif">
-        <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:0"/>
-            <Channel ID="Channel:1"/>
-            <Channel ID="Channel:2"/>
-            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="E11_Run2_Edu-_RFP-_(3).tif">4e0ab146-19db-417c-9cd6-a6c80ee4c210</UUID>
-            </TiffData>
-        </Pixels>
         <AnnotationRef ID="TagAnnotation:4"/>
         <AnnotationRef ID="TagAnnotation:5"/>
         <AnnotationRef ID="MapAnnotation:2"/>
-    </Image>
-    <Image ID="1189182038" Name="E11_Run1_Edu-_RFP-_(1).tif">
-        <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:0"/>
-            <Channel ID="Channel:1"/>
-            <Channel ID="Channel:2"/>
-            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="E11_Run1_Edu-_RFP-_(1).tif">2d86eaa2-7fd8-4657-9605-71efc65bd067</UUID>
-            </TiffData>
-        </Pixels>
         <AnnotationRef ID="TagAnnotation:6"/>
         <AnnotationRef ID="TagAnnotation:7"/>
         <AnnotationRef ID="MapAnnotation:3"/>
-    </Image>
-    <Image ID="1782208531" Name="A03_Run2_Edu-_RFP-_(1).tif">
-        <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:0"/>
-            <Channel ID="Channel:1"/>
-            <Channel ID="Channel:2"/>
-            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="A03_Run2_Edu-_RFP-_(1).tif">99c5c118-c7b8-4c5e-bb0d-08fa9c079a69</UUID>
-            </TiffData>
-        </Pixels>
         <AnnotationRef ID="TagAnnotation:8"/>
         <AnnotationRef ID="TagAnnotation:9"/>
         <AnnotationRef ID="MapAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:10"/>
+        <AnnotationRef ID="TagAnnotation:11"/>
+        <AnnotationRef ID="MapAnnotation:5"/>
     </Image>
-    <Image ID="25228729" Name="C01_Run2_Edu-_RFP-_(2).tif">
-        <Pixels DimensionOrder="XYCZT" ID="Pixels:0" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:0"/>
-            <Channel ID="Channel:1"/>
-            <Channel ID="Channel:2"/>
-            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
-                <UUID FileName="C01_Run2_Edu-_RFP-_(2).tif">db0f6249-045e-4491-a01c-cc5bd3c5fa47</UUID>
-            </TiffData>
+    <Image ID="102120995" Name="E11_Run1_Edu-_RFP-_(1).tif">
+        <Description/>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:0" Interleaved="false" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SignificantBits="8" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0:0" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:1" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:2" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
         </Pixels>
+        <AnnotationRef ID="TagAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:1"/>
+        <AnnotationRef ID="MapAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:3"/>
+        <AnnotationRef ID="MapAnnotation:1"/>
+        <AnnotationRef ID="TagAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:5"/>
+        <AnnotationRef ID="MapAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:6"/>
+        <AnnotationRef ID="TagAnnotation:7"/>
+        <AnnotationRef ID="MapAnnotation:3"/>
+        <AnnotationRef ID="TagAnnotation:8"/>
+        <AnnotationRef ID="TagAnnotation:9"/>
+        <AnnotationRef ID="MapAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:10"/>
+        <AnnotationRef ID="TagAnnotation:11"/>
+        <AnnotationRef ID="MapAnnotation:5"/>
+    </Image>
+    <Image ID="327594032" Name="A03_Run1_Edu-_RFP-_(2).tif">
+        <Description/>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:0" Interleaved="false" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SignificantBits="8" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0:0" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:1" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:2" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+        </Pixels>
+        <AnnotationRef ID="TagAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:1"/>
+        <AnnotationRef ID="MapAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:3"/>
+        <AnnotationRef ID="MapAnnotation:1"/>
+        <AnnotationRef ID="TagAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:5"/>
+        <AnnotationRef ID="MapAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:6"/>
+        <AnnotationRef ID="TagAnnotation:7"/>
+        <AnnotationRef ID="MapAnnotation:3"/>
+        <AnnotationRef ID="TagAnnotation:8"/>
+        <AnnotationRef ID="TagAnnotation:9"/>
+        <AnnotationRef ID="MapAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:10"/>
+        <AnnotationRef ID="TagAnnotation:11"/>
+        <AnnotationRef ID="MapAnnotation:5"/>
+    </Image>
+    <Image ID="1879282948" Name="C01_Run1_Edu-_RFP-_(3).tif">
+        <Description/>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:0" Interleaved="false" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SignificantBits="8" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0:0" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:1" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:2" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+        </Pixels>
+        <AnnotationRef ID="TagAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:1"/>
+        <AnnotationRef ID="MapAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:3"/>
+        <AnnotationRef ID="MapAnnotation:1"/>
+        <AnnotationRef ID="TagAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:5"/>
+        <AnnotationRef ID="MapAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:6"/>
+        <AnnotationRef ID="TagAnnotation:7"/>
+        <AnnotationRef ID="MapAnnotation:3"/>
+        <AnnotationRef ID="TagAnnotation:8"/>
+        <AnnotationRef ID="TagAnnotation:9"/>
+        <AnnotationRef ID="MapAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:10"/>
+        <AnnotationRef ID="TagAnnotation:11"/>
+        <AnnotationRef ID="MapAnnotation:5"/>
+    </Image>
+    <Image ID="1144845892" Name="E11_Run2_Edu-_RFP-_(3).tif">
+        <Description/>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:0" Interleaved="false" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SignificantBits="8" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0:0" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:1" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:2" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+        </Pixels>
+        <AnnotationRef ID="TagAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:1"/>
+        <AnnotationRef ID="MapAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:3"/>
+        <AnnotationRef ID="MapAnnotation:1"/>
+        <AnnotationRef ID="TagAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:5"/>
+        <AnnotationRef ID="MapAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:6"/>
+        <AnnotationRef ID="TagAnnotation:7"/>
+        <AnnotationRef ID="MapAnnotation:3"/>
+        <AnnotationRef ID="TagAnnotation:8"/>
+        <AnnotationRef ID="TagAnnotation:9"/>
+        <AnnotationRef ID="MapAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:10"/>
+        <AnnotationRef ID="TagAnnotation:11"/>
+        <AnnotationRef ID="MapAnnotation:5"/>
+    </Image>
+    <Image ID="1673123895" Name="A03_Run2_Edu-_RFP-_(1).tif">
+        <Description/>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:0" Interleaved="false" PhysicalSizeX="0.41513292348643577" PhysicalSizeXUnit="µm" PhysicalSizeY="0.41513292348643577" PhysicalSizeYUnit="µm" SignificantBits="8" SizeC="3" SizeT="1" SizeX="512" SizeY="512" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0:0" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:1" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+            <Channel ID="Channel:0:2" SamplesPerPixel="1">
+                <LightPath/>
+            </Channel>
+        </Pixels>
+        <AnnotationRef ID="TagAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:1"/>
+        <AnnotationRef ID="MapAnnotation:0"/>
+        <AnnotationRef ID="TagAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:3"/>
+        <AnnotationRef ID="MapAnnotation:1"/>
+        <AnnotationRef ID="TagAnnotation:4"/>
+        <AnnotationRef ID="TagAnnotation:5"/>
+        <AnnotationRef ID="MapAnnotation:2"/>
+        <AnnotationRef ID="TagAnnotation:6"/>
+        <AnnotationRef ID="TagAnnotation:7"/>
+        <AnnotationRef ID="MapAnnotation:3"/>
+        <AnnotationRef ID="TagAnnotation:8"/>
+        <AnnotationRef ID="TagAnnotation:9"/>
+        <AnnotationRef ID="MapAnnotation:4"/>
         <AnnotationRef ID="TagAnnotation:10"/>
         <AnnotationRef ID="TagAnnotation:11"/>
         <AnnotationRef ID="MapAnnotation:5"/>
