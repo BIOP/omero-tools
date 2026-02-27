@@ -11,16 +11,17 @@
 
 	<groupId>ch.epfl.biop</groupId>
 	<artifactId>omero-tools</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.1.0-SNAPSHOT</version>
 
 	<name>BIOP OMERO Tools</name>
 	<description>Various tools in java to interact with OMERO</description>
 	<url>http://biop.epfl.ch</url>
-	<inceptionYear>2023</inceptionYear>
+	<inceptionYear>2026</inceptionYear>
 	<organization>
 		<name>BIOP</name>
 		<url>http://biop.epfl.ch</url>
 	</organization>
+
 	<licenses>
 		<license>
 			<name>Simplified BSD License</name>
@@ -44,38 +45,6 @@
 			</roles>
 		</developer>
 	</developers>
-	<contributors>
-		<contributor>
-			<name>Romain Guiet</name>
-			<url>http://biop.epfl.ch/INFO_Facility.html</url>
-			<roles><role>founder</role></roles>
-			<properties><id>romainGuiet</id></properties>
-		</contributor>
-		<contributor>
-			<name>Nicolas Chiaruttini</name>
-			<url>http://biop.epfl.ch/INFO_Facility.html</url>
-			<roles><role>founder</role></roles>
-			<properties><id>NicoKiaru</id></properties>
-		</contributor>
-		<contributor>
-			<name>Olivier Burri</name>
-			<url>http://biop.epfl.ch/INFO_Facility.html</url>
-			<roles><role>founder</role></roles>
-			<properties><id>lacan</id></properties>
-		</contributor>
-		<contributor>
-			<name>Arne Seitz</name>
-			<url>http://biop.epfl.ch/INFO_Facility.html</url>
-			<roles><role>founder</role></roles>
-			<properties><id>ArneS70</id></properties>
-		</contributor>
-		<contributor>
-			<name>Rémy Dornier</name>
-			<url>http://biop.epfl.ch/INFO_Facility.html</url>
-			<roles><role>founder</role></roles>
-			<properties><id>RDornier</id></properties>
-		</contributor>
-	</contributors>
 
 	<mailingLists>
 		<mailingList>
@@ -102,17 +71,13 @@
 	</ciManagement>
 
 	<properties>
-		<package-name>ch.epfl.biop.omero</package-name>
+		<package-name>ch.epfl.biop</package-name>
 		<license.licenseName>gpl_v3</license.licenseName>
 		<license.copyrightOwners>ECOLE POLYTECHNIQUE FEDERALE DE LAUSANNE, Switzerland, BioImaging And Optics Platform (BIOP)</license.copyrightOwners>
-		<bigdataviewer-spimdata-extras.version>0.2.0</bigdataviewer-spimdata-extras.version>
-		<!-- <scijava.app.directory>C:/Fiji_template</scijava.app.directory> -->
-		<!-- <scijava.app.subdirectory>plugins/BIOP</scijava.app.subdirectory> -->
 
 		<!-- NB: Deploy releases to the SciJava Maven repository. -->
 		<releaseProfiles>sign,deploy-to-scijava</releaseProfiles>
         <simple-omero-client.version>5.19.0</simple-omero-client.version>
-
 	</properties>
 
 	<repositories>
@@ -127,102 +92,11 @@
 	</repositories>
 
 	<dependencies>
-
-		<!-- bio-formats dependencies -->
-		<dependency>
-			<groupId>ome</groupId>
-			<artifactId>formats-bsd</artifactId>
-			<exclusions>
-				<exclusion>
-					<!-- NB: Exclude problematic uber-JAR that bundles commons-io. -->
-					<groupId>ch.systems.cisd</groupId>
-					<artifactId>jhdf5</artifactId>
-				</exclusion>
-				<exclusion>
-					<!-- NB: Exclude problematic xalan bundle -->
-					<groupId>xalan</groupId>
-					<artifactId>xalan</artifactId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-
-		<dependency>
-			<groupId>ome</groupId>
-			<artifactId>formats-gpl</artifactId>
-			<exclusions>
-				<exclusion>
-					<!-- NB: Exclude problematic uber-JAR that bundles commons-io. -->
-					<groupId>ch.systems.cisd</groupId>
-					<artifactId>jhdf5</artifactId>
-				</exclusion>
-				<exclusion>
-					<!-- NB: Exclude problematic xalan bundle -->
-					<groupId>xalan</groupId>
-					<artifactId>xalan</artifactId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-
-
-
-		<!-- OME dependencies -->
-		<dependency>
-			<groupId>com.zeroc</groupId>
-			<artifactId>glacier2</artifactId>
-			<version>${glacier2.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>com.zeroc</groupId>
-			<artifactId>ice</artifactId>
-			<version>${ice.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.openmicroscopy</groupId>
-			<artifactId>ome-xml</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.openmicroscopy</groupId>
-			<artifactId>omero-blitz</artifactId>
-			<version>${omero-blitz.version}</version>
-			<exclusions>
-				<exclusion>  <!-- declare the exclusion here -->
-					<groupId>net.sourceforge.findbugs</groupId>
-					<artifactId>annotations</artifactId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-		<dependency>
-			<groupId>org.openmicroscopy</groupId>
-			<artifactId>omero-gateway</artifactId>
-			<version>${omero-gateway.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.openmicroscopy</groupId>
-			<artifactId>omero-model</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ome</groupId>
-			<artifactId>bio-formats_plugins</artifactId>
-		</dependency>
-
-		<!-- other dependencies -->
-
-		<dependency>
-			<groupId>sc.fiji</groupId>
-			<artifactId>bigdataviewer-core</artifactId>
-		</dependency>
         <dependency>
             <groupId>fr.igred</groupId>
             <artifactId>simple-omero-client</artifactId>
             <version>${simple-omero-client.version}</version>
         </dependency>
-
-		<!--dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-simple</artifactId>
-			<version>${slf4j.version}</version>
-			<scope>test</scope>
-		</dependency-->
 
 		<dependency>
 			<groupId>net.imagej</groupId>
