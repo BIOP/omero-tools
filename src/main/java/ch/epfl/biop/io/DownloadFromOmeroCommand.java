@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Plugin(type = Command.class, menuPath = "Plugins>BIO-410>Download from OMERO")
+@Plugin(type = Command.class, menuPath = "Plugins>OMERO>Download from OMERO")
 public class DownloadFromOmeroCommand implements Command {
 
     final private Client client = new Client();

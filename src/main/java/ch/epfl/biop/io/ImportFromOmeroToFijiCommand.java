@@ -12,7 +12,7 @@ import org.scijava.plugin.Parameter;
 import org.scijava.plugin.Plugin;
 import java.util.List;
 
-@Plugin(type = Command.class, menuPath = "Plugins>BIO-410>Import to Fiji")
+@Plugin(type = Command.class, menuPath = "Plugins>OMERO>Import to Fiji")
 public class ImportFromOmeroToFijiCommand implements Command {
 
     final private Client client = new Client();
