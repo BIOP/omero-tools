@@ -8,6 +8,7 @@ import fr.igred.omero.repository.DatasetWrapper;
 import fr.igred.omero.repository.ImageWrapper;
 import fr.igred.omero.repository.ProjectWrapper;
 import net.imagej.ImageJ;
+import omero.gateway.model.ImageData;
 import org.scijava.command.Command;
 import org.scijava.plugin.Parameter;
 import org.scijava.plugin.Plugin;
@@ -66,6 +67,15 @@ public class DownloadFromOmeroCommand implements Command {
                 IJLogger.error("No images to process");
                 IJLogger.info("Stopping there");
             }else{
+                // get the group ID and switch context to that group
+                ImageData img = (ImageData) this.client.getBrowseFacility().findObject(this.client.getCtx(), "ImageData", imageIds.get(0), true);
+                long groupId = img.getGroupId();
+
+                if(groupId > 0) {
+                    if (this.client.getCurrentGroupId() != groupId)
+                        this.client.switchGroup(groupId);
+                }
+
                 // create a new directory to download images
                 File downloadFolder = new File(this.saveDirectory.getAbsolutePath(), "omero-download");
                 if(!downloadFolder.exists()){
@@ -130,5 +140,4 @@ public class DownloadFromOmeroCommand implements Command {
         final ImageJ ij = new ImageJ();
         ij.ui().showUI();
     }
-
 }

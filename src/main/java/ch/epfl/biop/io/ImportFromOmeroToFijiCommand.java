@@ -7,6 +7,7 @@ import fr.igred.omero.Client;
 import fr.igred.omero.repository.ImageWrapper;
 import ij.ImagePlus;
 import net.imagej.ImageJ;
+import omero.gateway.model.ImageData;
 import org.scijava.command.Command;
 import org.scijava.plugin.Parameter;
 import org.scijava.plugin.Plugin;
@@ -56,6 +57,15 @@ public class ImportFromOmeroToFijiCommand implements Command {
                 IJLogger.error("No images to process");
                 IJLogger.info("Stopping there");
             }else{
+                // get the group ID and switch context to that group
+                ImageData img = (ImageData) this.client.getBrowseFacility().findObject(this.client.getCtx(), "ImageData", imageIds.get(0), true);
+                long groupId = img.getGroupId();
+
+                if(groupId > 0) {
+                    if (this.client.getCurrentGroupId() != groupId)
+                        this.client.switchGroup(groupId);
+                }
+
                 for(long imageId: imageIds) {
                     ImageWrapper imageWrapper = this.client.getImage(imageId);
                     IJLogger.info("Opening image '" + imageWrapper.getName() + "': "+imageWrapper.getId());
@@ -77,5 +87,4 @@ public class ImportFromOmeroToFijiCommand implements Command {
         final ImageJ ij = new ImageJ();
         ij.ui().showUI();
     }
-
 }
