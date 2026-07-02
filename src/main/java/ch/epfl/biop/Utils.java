@@ -1,10 +1,16 @@
 package ch.epfl.biop;
 
+import ch.epfl.biop.bdv.img.omero.OmeroHelper;
 import com.google.common.io.Files;
 import fr.igred.omero.Client;
-import fr.igred.omero.exception.AccessException;
-import fr.igred.omero.exception.ServiceException;
 import fr.igred.omero.repository.ImageWrapper;
+import net.imagej.omero.OMEROSession;
+import omero.gateway.Gateway;
+import omero.gateway.LoginCredentials;
+import omero.gateway.exception.DSAccessException;
+import omero.gateway.exception.DSOutOfServiceException;
+import omero.gateway.model.DataObject;
+import org.scijava.Context;
 
 import java.io.File;
 import java.io.IOException;
@@ -21,16 +27,40 @@ import java.util.stream.Collectors;
 
 public class Utils {
 
-    public static boolean connectToOmero(Client client, String host, int port, String username, char[] password){
+    /**
+     * Get or create the OMERO session object to handle the OMERO connection
+     *
+     * @param client
+     * @param context
+     * @param host
+     * @param port
+     * @return
+     */
+    public static boolean connectToOmero(Client client, Context context, String host, int port){
+        OMEROSession OmeroSession = null;
         try {
-            client.connect(host, port, username, password);
-            IJLogger.info("Connected to "+host);
-            password = null;
-            return true;
-        } catch (ServiceException e) {
+            OmeroSession = OmeroHelper.getGatewayAndSecurityContext(context, host);
+        } catch (Exception e) {
             IJLogger.error("Cannot connect to OMERO", e);
             IJLogger.showErrorMessage("OMERO connections", "OMERO connection fails. Please check host, port and credentials");
-            password = null;
+            return false;
+        }
+
+        assert OmeroSession!=null;
+
+        try {
+            // get the current session ID
+            Gateway gateway = OmeroSession.getGateway();
+            String sessionID = gateway.getSessionId(OmeroSession.getExperimenter());
+
+            // connect a simple-omero-client object to the current omero session
+            LoginCredentials loginCredentials = new LoginCredentials(sessionID, sessionID, host, port);
+            client.connect(loginCredentials);
+            IJLogger.info("Connected to "+OmeroSession.getSecurityContext().getServerInformation().getHost());
+            return true;
+        } catch (DSOutOfServiceException e) {
+            IJLogger.error("Cannot connect to OMERO", e);
+            IJLogger.showErrorMessage("OMERO connections", "OMERO connection fails. Please check host, port and credentials");
             return false;
         }
     }
@@ -88,8 +118,7 @@ public class Utils {
         }
     }
 
-    public static List<Long> parseIds(Client omeroClient, String url)
-            throws AccessException, ServiceException, ExecutionException {
+    public static List<Long> parseIds(Client omeroClient, String url) {
         List<Long> omeroIds = new ArrayList<>();
 
         // parse url
@@ -103,8 +132,7 @@ public class Utils {
         return omeroIds;
     }
 
-    private static List<Long> parseURL(Client omeroClient, String url)
-            throws AccessException, ServiceException, ExecutionException {
+    private static List<Long> parseURL(Client omeroClient, String url) {
         String[] tokens = url.split(Constants.URL.QUERY);
         List<Long> imageIds = new ArrayList<>();
 
@@ -120,35 +148,51 @@ public class Utils {
                 // check if the URL is compatible with supported types (images, dataset and project)
                 switch (nameIdToken[0]){
                     case Constants.URL.PROJECT:
-                        // extract the OMERO id of the well
-                        long projectId = Long.parseLong(nameIdToken[1]);
-                        imageIds.addAll(omeroClient.getProject(projectId)
-                                .getImages(omeroClient)
-                                .stream()
-                                .map(ImageWrapper::getId)
-                                .collect(Collectors.toList())
-                        );
+                        try{
+                            // extract the OMERO id of the well
+                            long projectId = Long.parseLong(nameIdToken[1]);
+                            checkAndSwitchGroup(omeroClient, "ProjectData", projectId);
+
+                            imageIds.addAll(omeroClient.getProject(projectId)
+                                    .getImages(omeroClient)
+                                    .stream()
+                                    .map(ImageWrapper::getId)
+                                    .collect(Collectors.toList())
+                            );
+                        } catch (DSOutOfServiceException | DSAccessException | ExecutionException e) {
+                            throw new RuntimeException("Error while retrieving the group id of the current dataset "+nameIdToken[1], e);
+                        }
                         break;
 
                     case Constants.URL.DATASET:
-                        // extract the OMERO id of the images within the dataset
-                        long datasetId = Long.parseLong(nameIdToken[1]);
+                        try {
+                            // extract the OMERO id of the images within the dataset
+                            long datasetId = Long.parseLong(nameIdToken[1]);
+                            checkAndSwitchGroup(omeroClient, "DatasetData", datasetId);
 
-                        imageIds.addAll(omeroClient.getDataset(datasetId)
-                                .getImages()
-                                .stream()
-                                .map(ImageWrapper::getId)
-                                .collect(Collectors.toList())
-                        );
+                            imageIds.addAll(omeroClient.getDataset(datasetId)
+                                    .getImages()
+                                    .stream()
+                                    .map(ImageWrapper::getId)
+                                    .collect(Collectors.toList())
+                            );
+                        } catch (DSOutOfServiceException | DSAccessException | ExecutionException e) {
+                            throw new RuntimeException("Error while retrieving the group id of the current dataset "+nameIdToken[1], e);
+                        }
                         break;
 
                     case Constants.URL.IMAGE:
                         try {
                             // extract the OMERO id of the image
-                            imageIds.add( Long.parseLong(nameIdToken[1]));
+                            long imageId = Long.parseLong(nameIdToken[1]);
+                            checkAndSwitchGroup(omeroClient, "ImageData", imageId);
+
+                            imageIds.add(imageId);
                         } catch (NumberFormatException e) {
                             throw new RuntimeException("The ID " + nameIdToken[1] + " is not correct. Please check that " +
                                     "it does not contains any letters or special characters", e);
+                        } catch (DSOutOfServiceException | DSAccessException | ExecutionException e) {
+                            throw new RuntimeException("Error while retrieving the group id of the current image "+nameIdToken[1], e);
                         }
                         break;
                     default:
@@ -159,6 +203,18 @@ public class Utils {
             throw new RuntimeException("The give URL '" + url + "' does not correspond to the URL of an OMERO image");
         }
         return imageIds;
+    }
+
+    private static void checkAndSwitchGroup(Client client, String dataType, Long dataId)
+            throws ExecutionException, DSOutOfServiceException, DSAccessException {
+        // get the group ID and switch context to that group
+        DataObject img = client.getBrowseFacility().findObject(client.getCtx(), dataType, dataId, true);
+        long groupId = img.getGroupId();
+
+        if(groupId > 0) {
+            if (client.getCurrentGroupId() != groupId)
+                client.switchGroup(groupId);
+        }
     }
 
 

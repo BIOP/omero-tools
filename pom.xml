@@ -105,6 +105,7 @@
 		<!-- NB: Deploy releases to the SciJava Maven repository. -->
 		<releaseProfiles>sign,deploy-to-scijava</releaseProfiles>
         <simple-omero-client.version>5.19.0</simple-omero-client.version>
+        <bigdataviewer-image-loaders>0.9.0</bigdataviewer-image-loaders>
 	</properties>
 
 	<repositories>
@@ -123,6 +124,12 @@
             <groupId>fr.igred</groupId>
             <artifactId>simple-omero-client</artifactId>
             <version>${simple-omero-client.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>ch.epfl.biop</groupId>
+            <artifactId>bigdataviewer-image-loaders</artifactId>
+            <version>${bigdataviewer-image-loaders}</version>
         </dependency>
 
 		<dependency>

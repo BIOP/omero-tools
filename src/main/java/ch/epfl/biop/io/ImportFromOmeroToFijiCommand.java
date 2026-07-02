@@ -8,6 +8,7 @@ import fr.igred.omero.repository.ImageWrapper;
 import ij.ImagePlus;
 import net.imagej.ImageJ;
 import omero.gateway.model.ImageData;
+import org.scijava.Context;
 import org.scijava.command.Command;
 import org.scijava.plugin.Parameter;
 import org.scijava.plugin.Plugin;
@@ -16,22 +17,19 @@ import java.util.List;
 @Plugin(type = Command.class, menuPath = "Plugins>OMERO>Import to Fiji")
 public class ImportFromOmeroToFijiCommand implements Command {
 
-    final private Client client = new Client();
+    private final Client client = new Client();
+
+    @Parameter
+    Context context;
 
     @Parameter(
             label = "OMERO host"
     )
     String host = "omero-server.epfl.ch";
+
     @Parameter(
-            label = "Enter your username"
+            label = "OMERO port"
     )
-    String username;
-    @Parameter(
-            label = "Enter your password",
-            style = "password",
-            persist = false
-    )
-    String password;
     int port = 4064;
 
     @Parameter(
@@ -43,15 +41,13 @@ public class ImportFromOmeroToFijiCommand implements Command {
     @Override
     public void run() {
 
-        if (!Utils.connectToOmero(this.client, this.host, this.port, this.username, this.password.toCharArray())) {
-            this.password = null;
+        if (!Utils.connectToOmero(this.client, this.context, this.host, this.port)) {
             IJLogger.error("Not connected to OMERO");
             IJLogger.info("Stopping there");
             return;
         }
 
         try {
-            this.password = null;
             List<Long> imageIds = Utils.parseIds(this.client, this.url);
             if(imageIds.isEmpty()){
                 IJLogger.error("No images to process");
@@ -78,7 +74,7 @@ public class ImportFromOmeroToFijiCommand implements Command {
         } finally {
             if(this.client.isConnected()) {
                 this.client.disconnect();
-                IJLogger.info("Disconnected from OMERO ");
+                IJLogger.info("Disconnected from "+this.host);
             }
         }
     }

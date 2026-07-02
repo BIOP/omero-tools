@@ -8,7 +8,7 @@ import fr.igred.omero.repository.DatasetWrapper;
 import fr.igred.omero.repository.ImageWrapper;
 import fr.igred.omero.repository.ProjectWrapper;
 import net.imagej.ImageJ;
-import omero.gateway.model.ImageData;
+import org.scijava.Context;
 import org.scijava.command.Command;
 import org.scijava.plugin.Parameter;
 import org.scijava.plugin.Plugin;
@@ -23,22 +23,19 @@ import java.util.Map;
 @Plugin(type = Command.class, menuPath = "Plugins>OMERO>Download from OMERO")
 public class DownloadFromOmeroCommand implements Command {
 
-    final private Client client = new Client();
+    private final Client client = new Client();
+
+    @Parameter
+    Context context;
 
     @Parameter(
             label = "OMERO host"
     )
     String host = "omero-server.epfl.ch";
+
     @Parameter(
-            label = "Enter your username"
+            label = "OMERO port"
     )
-    String username;
-    @Parameter(
-            label = "Enter your password",
-            style = "password",
-            persist = false
-    )
-    String password;
     int port = 4064;
 
     @Parameter(
@@ -53,35 +50,23 @@ public class DownloadFromOmeroCommand implements Command {
     @Override
     public void run() {
 
-        if (!Utils.connectToOmero(this.client, this.host, this.port, this.username, this.password.toCharArray())) {
-            this.password = null;
+        if (!Utils.connectToOmero(this.client, this.context, this.host, this.port)) {
             IJLogger.error("Not connected to OMERO");
             IJLogger.info("Stopping there");
             return;
         }
 
         try {
-            this.password = null;
             List<Long> imageIds = Utils.parseIds(this.client, this.url);
             if(imageIds.isEmpty()){
                 IJLogger.error("No images to process");
                 IJLogger.info("Stopping there");
             }else{
-                // get the group ID and switch context to that group
-                ImageData img = (ImageData) this.client.getBrowseFacility().findObject(this.client.getCtx(), "ImageData", imageIds.get(0), true);
-                long groupId = img.getGroupId();
-
-                if(groupId > 0) {
-                    if (this.client.getCurrentGroupId() != groupId)
-                        this.client.switchGroup(groupId);
-                }
-
                 // create a new directory to download images
                 File downloadFolder = new File(this.saveDirectory.getAbsolutePath(), "omero-download");
                 if(!downloadFolder.exists()){
                     downloadFolder.mkdir();
                 }
-
 
                 Map<String, List<String>> fileset2OmeroFolders = new HashMap<>();
                 for(long imageId: imageIds) {
