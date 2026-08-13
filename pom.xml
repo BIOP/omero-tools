@@ -11,7 +11,7 @@
 
 	<groupId>ch.epfl.biop</groupId>
 	<artifactId>omero-tools</artifactId>
-	<version>0.2.0</version>
+	<version>0.2.1-SNAPSHOT</version>
 
 	<name>BIOP OMERO Tools</name>
 	<description>Various tools in java to interact with OMERO</description>
