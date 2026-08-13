@@ -141,7 +141,7 @@ public class Utils {
             String imageTokenIds = tokens[1];
             // split multiple ids
             String[] imageTokensArray = imageTokenIds.split("\\"+Constants.URL.IMAGE_SEPARATOR);
-
+            long groupId = -1;
             for(String imageToken:imageTokensArray) {
                 String[] nameIdToken = imageToken.split(Constants.URL.ID_SEPARATOR);
 
@@ -151,7 +151,7 @@ public class Utils {
                         try{
                             // extract the OMERO id of the well
                             long projectId = Long.parseLong(nameIdToken[1]);
-                            checkAndSwitchGroup(omeroClient, "ProjectData", projectId);
+                            if(groupId < 0) groupId = checkAndSwitchGroup(omeroClient, "ProjectData", projectId);
 
                             imageIds.addAll(omeroClient.getProject(projectId)
                                     .getImages(omeroClient)
@@ -168,7 +168,7 @@ public class Utils {
                         try {
                             // extract the OMERO id of the images within the dataset
                             long datasetId = Long.parseLong(nameIdToken[1]);
-                            checkAndSwitchGroup(omeroClient, "DatasetData", datasetId);
+                            if(groupId < 0) groupId = checkAndSwitchGroup(omeroClient, "DatasetData", datasetId);
 
                             imageIds.addAll(omeroClient.getDataset(datasetId)
                                     .getImages()
@@ -185,7 +185,7 @@ public class Utils {
                         try {
                             // extract the OMERO id of the image
                             long imageId = Long.parseLong(nameIdToken[1]);
-                            checkAndSwitchGroup(omeroClient, "ImageData", imageId);
+                            if(groupId < 0) groupId = checkAndSwitchGroup(omeroClient, "ImageData", imageId);
 
                             imageIds.add(imageId);
                         } catch (NumberFormatException e) {
@@ -205,7 +205,7 @@ public class Utils {
         return imageIds;
     }
 
-    private static void checkAndSwitchGroup(Client client, String dataType, Long dataId)
+    private static Long checkAndSwitchGroup(Client client, String dataType, Long dataId)
             throws ExecutionException, DSOutOfServiceException, DSAccessException {
         // get the group ID and switch context to that group
         DataObject img = client.getBrowseFacility().findObject(client.getCtx(), dataType, dataId, true);
@@ -215,6 +215,7 @@ public class Utils {
             if (client.getCurrentGroupId() != groupId)
                 client.switchGroup(groupId);
         }
+        return groupId;
     }
 
 
