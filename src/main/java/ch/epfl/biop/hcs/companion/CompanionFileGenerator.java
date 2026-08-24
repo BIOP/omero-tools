@@ -121,7 +121,8 @@ public class CompanionFileGenerator {
     /** XML schema location. */
     private static final String SCHEMA_LOCATION = "http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd";
 
-    Plate finalPlate = null;
+    Map<String, List<String>> platePlateAcquisitionMap = new LinkedHashMap<>();
+    Map<String, Plate> plateMap = new LinkedHashMap<>();
     Map<String, PlateAcquisition> plateAcquisitionMap = new LinkedHashMap<>();
     Map<String, Well> wellMap = new LinkedHashMap<>();
     Map<String, Image> imageMap = new LinkedHashMap<>();
@@ -148,11 +149,11 @@ public class CompanionFileGenerator {
      * @param plateCompanion
      * @return the plate ID
      */
-    public String setPlate(PlateCompanion plateCompanion){
+    public String addPlate(PlateCompanion plateCompanion){
         String id = "Plate:"+plateIndex++;
         Plate plate = plateCompanion.createPlate();
         plate.setID(id);
-        finalPlate = plate;
+        plateMap.put(id, plate);
         return id;
     }
 
@@ -172,15 +173,15 @@ public class CompanionFileGenerator {
 
     /**
      * Create a plate Acquisition object linked to the current plate.
-     * The current plate has to be set first. So, we need to call {@link CompanionFileGenerator#setPlate(PlateCompanion)}
+     * The current plate has to be set first. So, we need to call {@link CompanionFileGenerator#addPlate(PlateCompanion)}
      * before calling this method.
      *
      * @param plateAcquisitionName
      * @return the plate acquisition ID
      */
-    public String createPlateAcquisition(String plateAcquisitionName){
-        if(finalPlate == null) {
-            throw new RuntimeException("You first need to set the plate by calling setPlate() method");
+    public String createPlateAcquisition(String plateAcquisitionName, Plate plate){
+        if(plate == null) {
+            throw new RuntimeException("You first need to set the plate by calling addPlate() method");
         }
 
         String id = "PlateAcquisition:"+ plateAcquisitionIndex++;
@@ -189,10 +190,19 @@ public class CompanionFileGenerator {
         plateAcquisition.setName(plateAcquisitionName);
 
         // link the plate acquisition to the current plate
-        plateAcquisition.setPlate(finalPlate);
-        finalPlate.addPlateAcquisition(plateAcquisition);
+        plateAcquisition.setPlate(plate);
+        plate.addPlateAcquisition(plateAcquisition);
 
         plateAcquisitionMap.put(id, plateAcquisition);
+        List<String> paIdList;
+        if(!platePlateAcquisitionMap.containsKey(plate.getID())){
+            paIdList = new ArrayList<>();
+        }else{
+            paIdList = platePlateAcquisitionMap.get(plate.getID());
+        }
+        paIdList.add(id);
+        platePlateAcquisitionMap.put(plate.getID(), paIdList);
+
         return id;
     }
 
@@ -281,11 +291,11 @@ public class CompanionFileGenerator {
             ome.addInstrument(instrument);
         }
 
-        // create Plate node
-        if(finalPlate == null) {
+        // create Plates node
+        if(plateMap.isEmpty()) {
             throw new RuntimeException("You first need to set the plate by calling setPlate() method");
         }
-        ome.addPlate(makePlate(finalPlate, finalPlate.getID()));
+        plateMap.forEach((plateId, plate)->ome.addPlate(makePlate(plate, plateId)));
 
         for (String imageId : imageMap.keySet()) {
             Image image = imageMap.get(imageId);
@@ -348,45 +358,48 @@ public class CompanionFileGenerator {
      * @return Plate xml-element
      */
     private Plate makePlate(Plate plate, String plateId) {
+        List<String> plateAcquisitionIds = platePlateAcquisitionMap.get(plateId);
 
         // for each image (one image per well)
         for (String imageId : imageMap.keySet()) {
             String plateAcquisitionId = imagePlateAcquisitionMap.get(imageId);
 
-            PlateAcquisition plateAcquisition = plateAcquisitionMap.get(plateAcquisitionId);
+            if (plateAcquisitionIds.contains(plateAcquisitionId)) {
+                PlateAcquisition plateAcquisition = plateAcquisitionMap.get(plateAcquisitionId);
 
-            String wellId = imageWellMap.get(imageId);
-            Well well = wellMap.get(wellId);
+                String wellId = imageWellMap.get(imageId);
+                Well well = wellMap.get(wellId);
 
-            if(!plateWellMap.containsKey(plateId)){
-                List<String> wellList = new ArrayList<>();
-                wellList.add(wellId);
-                plateWellMap.put(plateId, wellList);
-                plate.addWell(well);
-            }else{
-                List<String> wellList = plateWellMap.get(plateId);
-                if(!wellList.contains(wellId)){
+                if (!plateWellMap.containsKey(plateId)) {
+                    List<String> wellList = new ArrayList<>();
                     wellList.add(wellId);
                     plateWellMap.put(plateId, wellList);
                     plate.addWell(well);
+                } else {
+                    List<String> wellList = plateWellMap.get(plateId);
+                    if (!wellList.contains(wellId)) {
+                        wellList.add(wellId);
+                        plateWellMap.put(plateId, wellList);
+                        plate.addWell(well);
+                    }
                 }
+
+                // Create <WellSample/>
+                WellSample sample = new WellSample();
+                sample.setID("WellSample:" + wellSampleIndex++);
+                sample.setIndex(new NonNegativeInteger(wellSampleIndex));
+
+                // link the wellSample to the current image
+                sample.linkImage(imageMap.get(imageId));
+                imageMap.get(imageId).linkWellSample(sample);
+
+                // link the well sample to the plate acquisition
+                sample.linkPlateAcquisition(plateAcquisition);
+                plateAcquisition.linkWellSample(sample);
+
+                // Put <WellSample/> under <Well/>
+                well.addWellSample(sample);
             }
-
-            // Create <WellSample/>
-            WellSample sample = new WellSample();
-            sample.setID("WellSample:" + wellSampleIndex++);
-            sample.setIndex(new NonNegativeInteger(wellSampleIndex));
-
-            // link the wellSample to the current image
-            sample.linkImage(imageMap.get(imageId));
-            imageMap.get(imageId).linkWellSample(sample);
-
-            // link the well sample to the plate acquisition
-            sample.linkPlateAcquisition(plateAcquisition);
-            plateAcquisition.linkWellSample(sample);
-
-            // Put <WellSample/> under <Well/>
-            well.addWellSample(sample);
         }
         return plate;
     }
