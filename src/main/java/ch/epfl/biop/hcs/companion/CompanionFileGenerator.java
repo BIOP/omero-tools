@@ -113,13 +113,13 @@ public class CompanionFileGenerator {
     private OME ome;
 
     /** XML namespace. */
-    private static final String XML_NS = "http://www.openmicroscopy.org/Schemas/OME/2010-06";
+    private static final String XML_NS = "http://www.openmicroscopy.org/Schemas/OME/2016-06";
 
     /** XSI namespace. */
     private static final String XSI_NS = "http://www.w3.org/2001/XMLSchema-instance";
 
     /** XML schema location. */
-    private static final String SCHEMA_LOCATION = "http://www.openmicroscopy.org/Schemas/OME/2010-06/ome.xsd";
+    private static final String SCHEMA_LOCATION = "http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd";
 
     Map<String, List<String>> platePlateAcquisitionMap = new LinkedHashMap<>();
     Map<String, Plate> plateMap = new LinkedHashMap<>();
@@ -179,7 +179,9 @@ public class CompanionFileGenerator {
      * @param plateAcquisitionName
      * @return the plate acquisition ID
      */
-    public String createPlateAcquisition(String plateAcquisitionName, Plate plate){
+    public String createPlateAcquisition(String plateAcquisitionName, String plateId){
+        Plate plate = plateMap.get(plateId);
+
         if(plate == null) {
             throw new RuntimeException("You first need to set the plate by calling addPlate() method");
         }

@@ -79,6 +79,7 @@ public class PlateCompanion {
         }else{
             plate = new Plate();
             plate.setName(this.name);
+            plate.setDescription(this.name);
             plate.setRows(new PositiveInteger(this.rows));
             plate.setColumns(new PositiveInteger(this.columns));
             plate.setRowNamingConvention(this.columnNamingConvention);

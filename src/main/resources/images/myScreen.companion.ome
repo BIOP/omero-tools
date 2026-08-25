@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="f473e5d2-d936-4f4f-b8e6-32cea523a946" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2016-06 http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd">
+    <Plate ColumnNamingConvention="letter" Columns="12" ID="Plate:0" Name="MyPlate1" RowNamingConvention="number" Rows="8">
+        <Description>MyPlate1</Description>
+        <Well Column="1" ID="Well:0" Row="1">
+            <WellSample ID="WellSample:0" Index="1">
+                <ImageRef ID="Image:0"/>
+            </WellSample>
+        </Well>
+        <Well Column="3" ID="Well:2" Row="3">
+            <WellSample ID="WellSample:1" Index="2">
+                <ImageRef ID="Image:2"/>
+            </WellSample>
+        </Well>
+        <PlateAcquisition ID="PlateAcquisition:0">
+            <WellSampleRef ID="WellSample:0"/>
+        </PlateAcquisition>
+        <PlateAcquisition ID="PlateAcquisition:1">
+            <WellSampleRef ID="WellSample:1"/>
+        </PlateAcquisition>
+    </Plate>
+    <Plate ColumnNamingConvention="letter" Columns="12" ID="Plate:1" Name="MyPlate2" RowNamingConvention="number" Rows="8">
+        <Description>MyPlate2</Description>
+        <Well Column="3" ID="Well:1" Row="3">
+            <WellSample ID="WellSample:2" Index="3">
+                <ImageRef ID="Image:1"/>
+            </WellSample>
+        </Well>
+        <Well Column="2" ID="Well:3" Row="5">
+            <WellSample ID="WellSample:3" Index="4">
+                <ImageRef ID="Image:3"/>
+            </WellSample>
+        </Well>
+        <PlateAcquisition ID="PlateAcquisition:2">
+            <WellSampleRef ID="WellSample:2"/>
+        </PlateAcquisition>
+        <PlateAcquisition ID="PlateAcquisition:3">
+            <WellSampleRef ID="WellSample:3"/>
+        </PlateAcquisition>
+    </Plate>
+    <Image ID="Image:0" Name="1a.tif">
+        <AcquisitionDate>2026-08-25T12:13:54.923</AcquisitionDate>
+        <Pixels DimensionOrder="XYCTZ" ID="Pixels:0" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0"/>
+            <Channel ID="Channel:1"/>
+            <Channel ID="Channel:2"/>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
+                <UUID FileName="1a.tif">a1a178d8-451b-4a7d-82ab-e4be73bd9089</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:1" Name="6b.tif">
+        <AcquisitionDate>2026-08-25T12:13:55.208</AcquisitionDate>
+        <Pixels DimensionOrder="XYCTZ" ID="Pixels:0" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0"/>
+            <Channel ID="Channel:1"/>
+            <Channel ID="Channel:2"/>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
+                <UUID FileName="6b.tif">077eeac2-edb9-46e9-be48-31e2ed3e4385</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:2" Name="c2.tif">
+        <AcquisitionDate>2026-08-25T12:13:55.208</AcquisitionDate>
+        <Pixels DimensionOrder="XYCTZ" ID="Pixels:0" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0"/>
+            <Channel ID="Channel:1"/>
+            <Channel ID="Channel:2"/>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
+                <UUID FileName="c2.tif">45bcd427-ad07-42a5-a0c4-8033705a0036</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:3" Name="a2.tif">
+        <AcquisitionDate>2026-08-25T12:13:55.208</AcquisitionDate>
+        <Pixels DimensionOrder="XYCTZ" ID="Pixels:0" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0"/>
+            <Channel ID="Channel:1"/>
+            <Channel ID="Channel:2"/>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="3">
+                <UUID FileName="a2.tif">f50bfe6f-1f5a-4070-bd44-e555003727c0</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <StructuredAnnotations/>
+</OME>
