@@ -65,6 +65,7 @@ public class ImageCompanion {
     private final int sizeZ;
     private final int sizeC;
     private final int sizeT;
+    private final int samplesPerPixel;
     private final DimensionOrder dimensionOrder;
     private final PixelType pixelType;
     private final Length pixelSizeX;
@@ -119,6 +120,7 @@ public class ImageCompanion {
                            Length pixelSizeX,
                            Length pixelSizeY,
                            Length pixelSizeZ,
+                           int samplesPerPixel,
                            Time timeIncrement,
                            Timestamp acquisitionDate,
                            Instrument instrument,
@@ -146,6 +148,7 @@ public class ImageCompanion {
         this.pixelSizeX = pixelSizeX;
         this.pixelSizeY = pixelSizeY;
         this.pixelSizeZ = pixelSizeZ;
+        this.samplesPerPixel = samplesPerPixel;
         this.timeIncrement = timeIncrement;
         this.acquisitionDate = acquisitionDate;
         this.instrument = instrument;
@@ -169,111 +172,146 @@ public class ImageCompanion {
      */
     protected Image createImage(){
         Image image;
-        if(this.image != null){
+        if(this.image != null) {
             image = this.image;
         }else{
             image = new Image();
+        }
+
+        if(!this.name.isEmpty()) {
             image.setName(this.name);
-            if(this.id >= 0){
-                image.setID("Image:" + id);
+        }
+
+        // update id
+        if(this.id >= 0){
+            image.setID("Image:" + id);
+        }
+
+        // setup image description
+        if(!this.description.isEmpty()) {
+            image.setDescription(image.getDescription() == null || image.getDescription().isEmpty()  ? this.description : image.getDescription() + "\n" + this.description);
+        }
+        if(!this.globalMetadata.isEmpty()){
+            StringBuilder metadata = new StringBuilder();
+            for (String key: this.globalMetadata.keySet()){
+                metadata.append("\n").append(key).append(": ").append(this.globalMetadata.get(key));
             }
-            if(this.description != null) {
-                image.setDescription(this.description);
-            }
-            if(!this.globalMetadata.isEmpty()){
-                String metadata = "";
-                for (String key: this.globalMetadata.keySet()){
-                    metadata += "\n"+key+": "+this.globalMetadata.get(key);
-                }
-                if(this.description != null) {
-                    image.setDescription(this.description + "\n" + metadata);
-                }
-                else {
-                    image.setDescription(metadata);
-                }
-            }
-            if(this.acquisitionDate != null) {
-                image.setAcquisitionDate(this.acquisitionDate);
-            }
-            if(this.objectiveSettings != null) {
-                image.setObjectiveSettings(this.objectiveSettings);
-            }
-            if(this.imagingEnvironment != null) {
-                image.setImagingEnvironment(this.imagingEnvironment);
-            }
-            if(this.stageLabel != null) {
-                image.setStageLabel(this.stageLabel);
-            }
-            if(this.instrument != null) {
-                image.linkInstrument(this.instrument);
-            }
-            if(this.sizeX > 0 && this.sizeC > 0 && this.sizeT > 0 && this.sizeY > 0 && this.sizeZ > 0){
-                // Create <Pixels/>
-                Pixels pixels = new Pixels();
-                pixels.setID("Pixels:" + this.id);
-                pixels.setSizeX(new PositiveInteger(this.sizeX));
-                pixels.setSizeY(new PositiveInteger(this.sizeY));
-                pixels.setSizeZ(new PositiveInteger(this.sizeZ));
-                pixels.setSizeC(new PositiveInteger(this.sizeC));
-                pixels.setSizeT(new PositiveInteger(this.sizeT));
-                pixels.setDimensionOrder(this.dimensionOrder);
-                pixels.setType(this.pixelType);
-                pixels.setPhysicalSizeX(this.pixelSizeX);
-                pixels.setPhysicalSizeY(this.pixelSizeY);
-                pixels.setPhysicalSizeZ(this.pixelSizeZ);
-                pixels.setTimeIncrement(this.timeIncrement);
-                //pixels = this.image.getPixels();
-
-                // Create <TiffData/> under <Pixels/>
-                TiffData tiffData = new TiffData();
-                tiffData.setFirstC(new NonNegativeInteger(0));
-                tiffData.setFirstT(new NonNegativeInteger(0));
-                tiffData.setFirstZ(new NonNegativeInteger(0));
-                tiffData.setPlaneCount(new NonNegativeInteger(this.channels.size() * this.sizeT * this.sizeZ));
-
-                // Create <UUID/> under <TiffData/>
-                UUID uuid = new UUID();
-                uuid.setFileName(this.name);
-                uuid.setValue("urn:uuid:"+java.util.UUID.randomUUID());
-                tiffData.setUUID(uuid);
-
-
-                // Put <TiffData/> under <Pixels/>
-                pixels.addTiffData(tiffData);
-
-                // Create <Channel/> under <Pixels/>
-                if(this.channels.size() != this.sizeC) {
-                    for (int i = 0; i < this.sizeC; i++) {
-                        Channel channel = new Channel();
-                        channel.setID("Channel:" + this.id + ":" + i);
-
-                        if(!this.channels.isEmpty()){
-                            channel.setSamplesPerPixel(this.channels.get(0).getSamplesPerPixel());
-                        }
-
-                        // Create <LightSourceSettings/> and link to <Channel/>
-                        if (this.lightSourceSettings != null) {
-                            channel.setLightSourceSettings(this.lightSourceSettings);
-                        }
-
-                        if (this.lightPath != null) {
-                            channel.setLightPath(this.lightPath);
-                        }
-
-                        pixels.addChannel(channel);
-                    }
-                }else{
-                    for (int i = 0; i < this.channels.size(); i++) {
-                        Channel channel = this.channels.get(i);
-                        channel.setID("Channel:" + this.id + ":" + i);
-                        pixels.addChannel(channel);
-                    }
-                }
-
-                // Put <Pixels/> under <Image/>
-                image.setPixels(pixels);
+            if(!image.getDescription().isEmpty()) {
+                image.setDescription(image.getDescription() + "\n" + metadata);
+            } else {
+                image.setDescription(metadata.toString());
             }
         }
+
+        // setup hardware info
+        if(this.acquisitionDate != null) {
+            image.setAcquisitionDate(this.acquisitionDate);
+        }
+        if(this.objectiveSettings != null) {
+            image.setObjectiveSettings(this.objectiveSettings);
+        }
+        if(this.imagingEnvironment != null) {
+            image.setImagingEnvironment(this.imagingEnvironment);
+        }
+        if(this.stageLabel != null) {
+            image.setStageLabel(this.stageLabel);
+        }
+        if(this.instrument != null) {
+            image.linkInstrument(this.instrument);
+        }
+
+        // setup all pixel info
+        Pixels pixels;
+        if(image.getPixels() != null){
+            pixels = image.getPixels();
+        }else{
+            pixels = new Pixels();
+        }
+        pixels.setID("Pixels:" + this.id);
+
+        if(this.sizeX > 0){
+            pixels.setSizeX(new PositiveInteger(this.sizeX));
+        }
+        if(this.sizeY > 0){
+            pixels.setSizeY(new PositiveInteger(this.sizeY));
+        }
+        if(this.sizeZ > 0){
+            pixels.setSizeZ(new PositiveInteger(this.sizeZ));
+        }
+        if(this.sizeC > 0){
+            pixels.setSizeC(new PositiveInteger(this.sizeC));
+        }
+        if(this.sizeT > 0){
+            pixels.setSizeT(new PositiveInteger(this.sizeT));
+        }
+        if(this.dimensionOrder != null){
+            pixels.setDimensionOrder(this.dimensionOrder);
+        }
+        if(this.pixelType != null){
+            pixels.setType(this.pixelType);
+        }
+        if(this.pixelSizeX != null){
+            pixels.setPhysicalSizeX(this.pixelSizeX);
+        }
+        if(this.pixelSizeY != null){
+            pixels.setPhysicalSizeY(this.pixelSizeY);
+        }
+        if(this.pixelSizeZ != null){
+            pixels.setPhysicalSizeZ(this.pixelSizeZ);
+        }
+        if(this.timeIncrement != null){
+            pixels.setTimeIncrement(this.timeIncrement);
+        }
+
+        List<Channel> channelList;
+        if(image.getPixels().sizeOfChannelList() > 0){
+            channelList = image.getPixels().copyChannelList();
+        }else{
+            channelList = this.channels;
+        }
+
+        // Create <TiffData/> under <Pixels/>
+        TiffData tiffData = new TiffData();
+        tiffData.setFirstC(new NonNegativeInteger(0));
+        tiffData.setFirstT(new NonNegativeInteger(0));
+        tiffData.setFirstZ(new NonNegativeInteger(0));
+        tiffData.setPlaneCount(new NonNegativeInteger(channelList.size() * pixels.getSizeT().getValue() * pixels.getSizeZ().getValue()));
+
+        // Create <UUID/> under <TiffData/>
+        UUID uuid = new UUID();
+        uuid.setFileName(image.getName());
+        uuid.setValue("urn:uuid:"+java.util.UUID.randomUUID());
+        tiffData.setUUID(uuid);
+
+        // Put <TiffData/> under <Pixels/>
+        pixels.addTiffData(tiffData);
+
+        // remove channels to add them twice
+        pixels.clearChannelList();
+
+        // create channels
+        for (int i = 0; i < channelList.size(); i++) {
+            Channel channel = channelList.get(i);
+            channel.setID("Channel:" + this.id + ":" + i);
+
+            if(this.samplesPerPixel > 0){
+                channel.setSamplesPerPixel(new PositiveInteger(this.samplesPerPixel));
+            }
+
+            // Create <LightSourceSettings/> and link to <Channel/>
+            if (this.lightSourceSettings != null) {
+                channel.setLightSourceSettings(this.lightSourceSettings);
+            }
+            if (this.lightPath != null) {
+                channel.setLightPath(this.lightPath);
+            }
+
+            pixels.addChannel(channel);
+        }
+
+         // Put <Pixels/> under <Image/>
+        image.setPixels(pixels);
+
         return image;
     }
 
@@ -360,26 +398,27 @@ public class ImageCompanion {
      *
      */
     public static class Builder{
-        private String name = "Image";
+        private String name = "";
         private Timestamp acquisitionDate = null;
-        private String description = null;
+        private String description = "";
         private Instrument instrument = null;
         private ObjectiveSettings objectiveSettings = null;
         private ImagingEnvironment imagingEnvironment = null;
         private LightSourceSettings lightSourceSettings = null;
         private LightPath lightPath = null;
         private StageLabel stageLabel = null;
-        private int sizeX = -1;
-        private int sizeY = -1;
-        private int sizeZ = -1;
-        private int sizeC = -1;
-        private int sizeT = -1;
+        private int sizeX = 0;
+        private int sizeY = 0;
+        private int sizeZ = 0;
+        private int sizeC = 0;
+        private int sizeT = 0;
         private DimensionOrder dimensionOrder = null;
         private PixelType pixelType = null;
         private Length pixelSizeX = null;
         private Length pixelSizeY = null;
         private Length pixelSizeZ = null;
         private Time timeIncrement = null;
+        private int samplesPerPixel = 0;
         private List<Channel> channels = new ArrayList<>();
         private Map<String, String> globalMetadata = new HashMap<>();
         private List<String> tags = new ArrayList<>();
@@ -467,6 +506,11 @@ public class ImageCompanion {
             return this;
         }
 
+        public Builder setSamplesPerPixel(int samplesPerPixel) {
+            this.samplesPerPixel = samplesPerPixel;
+            return this;
+        }
+
         public Builder setDimensionOrder(DimensionOrder dimensionOrder) {
             this.dimensionOrder = dimensionOrder;
             return this;
@@ -548,15 +592,17 @@ public class ImageCompanion {
 
         public ImageCompanion build(){
 
-            if(this.sizeZ < 0){
+            if(this.sizeZ == 0){
                 this.sizeZ = 1;
             }
-            if(this.sizeC < 0){
+            if(this.sizeC == 0){
                 this.sizeC = 1;
             }
-            if(this.sizeT < 0){
+            if(this.sizeT == 0){
                 this.sizeT = 1;
             }
+
+            checkIntegrity();
 
             return new ImageCompanion(this.image,
                     this.id,
@@ -572,6 +618,7 @@ public class ImageCompanion {
                     this.pixelSizeX,
                     this.pixelSizeY,
                     this.pixelSizeZ,
+                    this.samplesPerPixel,
                     this.timeIncrement,
                     this.acquisitionDate,
                     this.instrument,
@@ -585,6 +632,41 @@ public class ImageCompanion {
                     this.tags,
                     this.kvpsMapByNS
             );
+        }
+
+        private void checkIntegrity(){
+            if(this.image == null){
+                if(this.name.isEmpty()){
+                    throw new RuntimeException("No name is given to the image. Please add .setName() to the builder");
+                }
+                if(this.pixelSizeX == null){
+                    throw new RuntimeException("Pixel size in X is no provided for the image. Please add .setPixelSizeX() to the builder");
+                }
+                if(this.pixelSizeY == null){
+                    throw new RuntimeException("Pixel size in Y is no provided for the image. Please add .setPixelSizeY() to the builder");
+                }
+                if(this.pixelSizeZ == null && this.sizeZ > 1){
+                    throw new RuntimeException("Pixel size in Z is no provided for the image. Please add .setPixelSizeZ() to the builder");
+                }
+                if(this.timeIncrement == null && this.sizeT > 1){
+                    throw new RuntimeException("TimeIncrement is no provided for the image. Please add .setTimeIncrement() to the builder");
+                }
+                if(this.pixelType == null){
+                    throw new RuntimeException("PixelType is no provided for the image. Please add .setPixelType() to the builder");
+                }
+                if(this.dimensionOrder == null){
+                    throw new RuntimeException("DimensionOrder is no provided for the image. Please add .setDimensionOrder() to the builder");
+                }
+                if(this.sizeX < 1){
+                    throw new RuntimeException("Image width is no provided for the image. Please add .setSizeX() to the builder");
+                }
+                if(this.sizeY < 1){
+                    throw new RuntimeException("Image height is no provided for the image. Please add .setSizeY() to the builder");
+                }
+                if(this.channels.isEmpty()){
+                    throw new RuntimeException("No channels are no provided for the image. Please give least one channel by adding .addChannel() or .addChannels() to the builder");
+                }
+            }
         }
     }
 }

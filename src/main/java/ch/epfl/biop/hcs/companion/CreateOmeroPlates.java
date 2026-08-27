@@ -22,7 +22,8 @@ public class CreateOmeroPlates {
 
 
     public static void createCompanionFileFromImages(Map<String, Map<String, Map<String, Map<String, List<File>>>>> screenMap,
-                                              Map<String, String> screenSavingPath) throws Exception {
+                                              Map<String, String> screenSavingPath, int nRowsOnPlate, int nColumnsOnPlate)
+            throws Exception {
         Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenCompanionMap = new HashMap<>();
         Map<String, WellCompanion> createdWellCompanionMap = new LinkedHashMap<>();
         int imageCounter = 0;
@@ -66,8 +67,8 @@ public class CreateOmeroPlates {
             for(String plateId : plateMap.keySet()){
                 PlateCompanion plateCompanion = new PlateCompanion.Builder()
                         .setName(plateId)
-                        .setNRows(8)
-                        .setNColumns(12)
+                        .setNRows(nRowsOnPlate)
+                        .setNColumns(nColumnsOnPlate)
                         .setColumnNamingConvention(NamingConvention.NUMBER)
                         .setRowNamingConvention(NamingConvention.LETTER)
                         .build();
@@ -100,24 +101,8 @@ public class CreateOmeroPlates {
                             Image image = imageWithMetadata.getImage();
                             ImageCompanion imageCompanion = new ImageCompanion.Builder()
                                     .setId(imageCounter++)
-                                    .setName(image.getName())
                                     .addGlobalMetadata(imageWithMetadata.getMetadata())
-                                    .setDimensionOrder(image.getPixels().getDimensionOrder())
-                                    .setObjectiveSettings(image.getObjectiveSettings())
-                                    .setInstrument(image.getLinkedInstrument())
-                                    .setAcquisitionDate(image.getAcquisitionDate())
-                                    .addChannels(image.getPixels().copyChannelList())
-                                    .setSizeC(image.getPixels().getSizeC().getValue())
-                                    .setSizeZ(image.getPixels().getSizeZ().getValue())
-                                    .setSizeT(image.getPixels().getSizeT().getValue())
-                                    .setSizeX(image.getPixels().getSizeX().getValue())
-                                    .setSizeY(image.getPixels().getSizeY().getValue())
-                                    .setPixelType(image.getPixels().getType())
-                                    .setPixelSizeX(image.getPixels().getPhysicalSizeX())
-                                    .setPixelSizeY(image.getPixels().getPhysicalSizeY())
-                                    .setPixelSizeZ(image.getPixels().getPhysicalSizeZ())
-                                    .setTimeIncrement(image.getPixels().getTimeIncrement())
-                                   // .setImage(image)
+                                    .setImage(image)
                                     .build();
                             imageCompanionList.add(imageCompanion);
                         }

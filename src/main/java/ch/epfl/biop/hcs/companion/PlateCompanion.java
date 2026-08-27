@@ -22,6 +22,7 @@
 package ch.epfl.biop.hcs.companion;
 
 
+import ch.epfl.biop.IJLogger;
 import ome.xml.model.Plate;
 import ome.xml.model.enums.NamingConvention;
 import ome.xml.model.primitives.PositiveInteger;
@@ -74,18 +75,32 @@ public class PlateCompanion {
      */
     protected Plate createPlate(){
         Plate plate;
-        if(this.plate != null){
+        if(this.plate != null) {
             plate = this.plate;
         }else{
             plate = new Plate();
+        }
+
+        if(!this.name.isEmpty()) {
             plate.setName(this.name);
-            plate.setDescription(this.name);
+            plate.setDescription(plate.getDescription() == null || plate.getDescription().isEmpty() ? this.name : plate.getDescription() + "\n" + this.name);
+        }
+        // setup plate description
+        if(!this.description.isEmpty()) {
+            plate.setDescription(plate.getDescription() + "\n" + this.description);
+        }
+
+        if(this.rows > 0){
             plate.setRows(new PositiveInteger(this.rows));
+        }
+        if(this.columns > 0){
             plate.setColumns(new PositiveInteger(this.columns));
+        }
+        if(this.columnNamingConvention != null){
             plate.setRowNamingConvention(this.columnNamingConvention);
+        }
+        if(this.rowNamingConvention != null){
             plate.setColumnNamingConvention(this.rowNamingConvention);
-            if(this.description != null)
-                plate.setDescription(this.description);
         }
 
         return plate;
@@ -120,12 +135,12 @@ public class PlateCompanion {
      *
      */
     public static class Builder{
-        private String name = "Plate";
-        private NamingConvention columnNamingConvention = NamingConvention.NUMBER;
-        private NamingConvention rowNamingConvention = NamingConvention.LETTER;
-        private int rows = 8;
-        private int columns = 12;
-        private String description = null;
+        private String name = "";
+        private NamingConvention columnNamingConvention = null;
+        private NamingConvention rowNamingConvention = null;
+        private int rows = 0;
+        private int columns = 0;
+        private String description = "";
         private Plate plate = null;
 
         public Builder setName(String name) {
@@ -164,6 +179,27 @@ public class PlateCompanion {
         }
 
         public PlateCompanion build(){
+            if(this.plate == null){
+                if(this.rows <= 0){
+                    this.rows = 8;
+                    IJLogger.warn("Plate Companion", "The number of rows for the plate is not provided ; use 8 rows by default");
+                }
+                if(this.columns <= 0){
+                    this.columns = 12;
+                    IJLogger.warn("Plate Companion", "The number of columns for the plate is not provided ; use 12 columns by default");
+                }
+                if(this.rowNamingConvention == null){
+                    this.rowNamingConvention = NamingConvention.LETTER;
+                    IJLogger.warn("Plate Companion", "The rowNamingConvention for the plate is not provided ; use LETTER convention by default");
+                }
+                if(this.columnNamingConvention == null){
+                    this.columnNamingConvention = NamingConvention.NUMBER;
+                    IJLogger.warn("Plate Companion", "The columnNamingConvention for the plate is not provided ; use NUMBER convention by default");
+                }
+            }
+
+            checkIntegrity();
+
             return new PlateCompanion(this.plate,
                     this.name,
                     this.columnNamingConvention,
@@ -171,6 +207,14 @@ public class PlateCompanion {
                     this.rows,
                     this.columns,
                     this.description);
+        }
+
+        private void checkIntegrity(){
+            if(this.plate == null){
+                if(this.name.isEmpty()){
+                    throw new RuntimeException("No name is given to the plate. Please add .setName() to the builder");
+                }
+            }
         }
     }
 }

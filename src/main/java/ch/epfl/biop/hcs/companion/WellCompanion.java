@@ -54,11 +54,15 @@ public class WellCompanion {
      */
     protected Well createWell(){
         Well well;
-        if(this.well != null){
+        if(this.well != null) {
             well = this.well;
         }else{
             well = new Well();
+        }
+        if(this.row >= 0){
             well.setRow(new NonNegativeInteger(this.row));
+        }
+        if(this.column >= 0){
             well.setColumn(new NonNegativeInteger(this.column));
         }
 
@@ -91,8 +95,8 @@ public class WellCompanion {
      *
      */
     public static class Builder{
-        private int row = 8;
-        private int column = 12;
+        private int row = -1;
+        private int column = -1;
         private Well well = null;
 
         public Builder setRow(int row) {
@@ -111,9 +115,21 @@ public class WellCompanion {
         }
 
         public WellCompanion build(){
+            checkIntegrity();
             return new WellCompanion(this.well,
                     this.row,
                     this.column);
+        }
+
+        private void checkIntegrity(){
+            if(this.well == null){
+                if(this.row < 0){
+                    throw new RuntimeException("No row index is given for the well. Please add .setRow() to the builder");
+                }
+                if(this.column < 0){
+                    throw new RuntimeException("No column index is given for the well. Please add .setColumn() to the builder");
+                }
+            }
         }
     }
 }

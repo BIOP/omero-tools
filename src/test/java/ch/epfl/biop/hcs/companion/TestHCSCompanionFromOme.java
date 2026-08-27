@@ -37,7 +37,7 @@ public class TestHCSCompanionFromOme {
         screenHierarchy.put("MyScreen1HCS", plateHierarchy);
         screenOutputFolder.put("MyScreen1HCS", "D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images");
 
-        CreateOmeroPlates.createCompanionFileFromImages(screenHierarchy, screenOutputFolder);
+        CreateOmeroPlates.createCompanionFileFromImages(screenHierarchy, screenOutputFolder, 8, 12);
     }
 
 

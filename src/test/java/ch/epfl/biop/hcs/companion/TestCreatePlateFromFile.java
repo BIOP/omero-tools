@@ -39,7 +39,7 @@ public class TestCreatePlateFromFile {
         screenHierarchy.put("MyScreen1", plateHierarchy);
         screenOutputFolder.put("MyScreen1", "D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images");
 
-        CreateOmeroPlates.createCompanionFileFromImages(screenHierarchy, screenOutputFolder);
+        CreateOmeroPlates.createCompanionFileFromImages(screenHierarchy, screenOutputFolder, 8, 12);
     }
 
 
