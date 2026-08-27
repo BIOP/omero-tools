@@ -5,3 +5,5 @@
 /target/
 *.iml
 *.releaseBackup
+.*bfmemo
+/src/main/resources/images/

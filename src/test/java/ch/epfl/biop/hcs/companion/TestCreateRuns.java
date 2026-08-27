@@ -39,13 +39,13 @@ public class TestCreateRuns {
                 .setRow(1)
                 .setColumn(1)
                 .build();
-        String wellId1 = companionFileGenerator.addWell(wellCompanion1);
+        String wellId1 = companionFileGenerator.addWell(wellCompanion1, plateId1);
 
         WellCompanion wellCompanion2 = new WellCompanion.Builder()
                 .setRow(3)
                 .setColumn(3)
                 .build();
-        String wellId2 = companionFileGenerator.addWell(wellCompanion2);
+        String wellId2 = companionFileGenerator.addWell(wellCompanion2, plateId1);
 
         // create the image object
         ImageCompanion imageCompanion1 = new ImageCompanion.Builder()

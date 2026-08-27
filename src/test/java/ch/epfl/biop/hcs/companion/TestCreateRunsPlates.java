@@ -51,25 +51,25 @@ public class TestCreateRunsPlates {
                 .setRow(1)
                 .setColumn(1)
                 .build();
-        String wellId1 = companionFileGenerator.addWell(wellCompanion1);
+        String wellId1 = companionFileGenerator.addWell(wellCompanion1, plateId1);
 
         WellCompanion wellCompanion2 = new WellCompanion.Builder()
                 .setRow(3)
                 .setColumn(3)
                 .build();
-        String wellId2 = companionFileGenerator.addWell(wellCompanion2);
+        String wellId2 = companionFileGenerator.addWell(wellCompanion2, plateId2);
 
         WellCompanion wellCompanion3 = new WellCompanion.Builder()
                 .setRow(3)
                 .setColumn(3)
                 .build();
-        String wellId3 = companionFileGenerator.addWell(wellCompanion3);
+        String wellId3 = companionFileGenerator.addWell(wellCompanion3, plateId1);
 
         WellCompanion wellCompanion4 = new WellCompanion.Builder()
                 .setRow(5)
                 .setColumn(2)
                 .build();
-        String wellId4 = companionFileGenerator.addWell(wellCompanion4);
+        String wellId4 = companionFileGenerator.addWell(wellCompanion4, plateId2);
 
         // create the image object
         ImageCompanion imageCompanion1 = new ImageCompanion.Builder()

@@ -95,6 +95,7 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -132,10 +133,11 @@ public class CompanionFileGenerator {
     Map<String, List<MapAnnotation>> imageKVPsMap = new LinkedHashMap<>();
     Map<String, List<TagAnnotation>> imageTagsMap = new LinkedHashMap<>();
     Map<String, List<String>> plateWellMap = new LinkedHashMap<>();
+    Map<String, Integer> plateWellIdsMap = new HashMap<>();
+    Map<String, Integer> wellWellSampleIdsMap = new HashMap<>();
     int plateIndex = 0;
-    int wellIndex = 0;
     int plateAcquisitionIndex = 0;
-    int wellSampleIndex = 0;
+    int wellSampleIndex = 1;
     int imageIndex = 0;
     int instrumentIndex = 0;
 
@@ -150,10 +152,11 @@ public class CompanionFileGenerator {
      * @return the plate ID
      */
     public String addPlate(PlateCompanion plateCompanion){
-        String id = "Plate:"+plateIndex++;
+        String id = "Plate:"+plateIndex;
         Plate plate = plateCompanion.createPlate();
         plate.setID(id);
         plateMap.put(id, plate);
+        plateWellIdsMap.put(String.valueOf(plateIndex++), 0);
         return id;
     }
 
@@ -161,13 +164,19 @@ public class CompanionFileGenerator {
      * Add a new well object under which some images are linked
      *
      * @param wellCompanion
+     * @param plateId
      * @return the well iD
      */
-    public String addWell(WellCompanion wellCompanion){
-        String id = "Well:"+wellIndex++;
+    public String addWell(WellCompanion wellCompanion, String plateId){
+        String plateIndex = plateId.replace("Plate:","");
+        int wellIndex = plateWellIdsMap.get(plateIndex);
+        String id = "Well:"+plateIndex+":"+wellIndex;
         Well well = wellCompanion.createWell();
         well.setID(id);
         wellMap.put(id, well);
+        wellWellSampleIdsMap.put(plateIndex+":"+wellIndex, 0);
+        plateWellIdsMap.put(plateIndex, ++wellIndex);
+
         return id;
     }
 
@@ -177,6 +186,7 @@ public class CompanionFileGenerator {
      * before calling this method.
      *
      * @param plateAcquisitionName
+     * @param plateId
      * @return the plate acquisition ID
      */
     public String createPlateAcquisition(String plateAcquisitionName, String plateId){
@@ -276,6 +286,7 @@ public class CompanionFileGenerator {
             outputStream.write(CompanionFileGenerator.asString(document).getBytes());
         } catch(Exception e){
             e.printStackTrace();
+            throw e;
         }
     }
 
@@ -387,9 +398,12 @@ public class CompanionFileGenerator {
                 }
 
                 // Create <WellSample/>
+                String wellIndex = wellId.replace("Well:","");
+                int wellSampleIDIndex = wellWellSampleIdsMap.get(wellIndex);
                 WellSample sample = new WellSample();
-                sample.setID("WellSample:" + wellSampleIndex++);
-                sample.setIndex(new NonNegativeInteger(wellSampleIndex));
+                sample.setID("WellSample:" + wellIndex+":"+wellSampleIDIndex);
+                sample.setIndex(new NonNegativeInteger(wellSampleIndex++));
+                wellWellSampleIdsMap.put(wellIndex, ++wellSampleIDIndex);
 
                 // link the wellSample to the current image
                 sample.linkImage(imageMap.get(imageId));

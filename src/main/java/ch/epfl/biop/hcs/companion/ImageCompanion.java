@@ -23,6 +23,7 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ome.units.quantity.Length;
+import ome.units.quantity.Time;
 import ome.xml.model.Channel;
 import ome.xml.model.Image;
 import ome.xml.model.ImagingEnvironment;
@@ -50,6 +51,7 @@ import java.util.Map;
 
 public class ImageCompanion {
     private final String name;
+    private final int id;
     private final Timestamp acquisitionDate;
     private final String description;
     private final Instrument instrument;
@@ -67,6 +69,8 @@ public class ImageCompanion {
     private final PixelType pixelType;
     private final Length pixelSizeX;
     private final Length pixelSizeY;
+    private final Length pixelSizeZ;
+    private final Time timeIncrement;
     private final List<String> tags;
     private final Map<String, Map<String, String>> kvpsMapByNS;
     private final Image image;
@@ -102,6 +106,7 @@ public class ImageCompanion {
      * @param kvpsMapByNS           Map of metadata to add on OMERO, in the specified namespace
      */
     private ImageCompanion(Image image,
+                           int id,
                            String name,
                            String description,
                            int sizeX,
@@ -113,6 +118,8 @@ public class ImageCompanion {
                            PixelType pixelType,
                            Length pixelSizeX,
                            Length pixelSizeY,
+                           Length pixelSizeZ,
+                           Time timeIncrement,
                            Timestamp acquisitionDate,
                            Instrument instrument,
                            ImagingEnvironment imagingEnvironment,
@@ -126,6 +133,7 @@ public class ImageCompanion {
                            Map<String, Map<String, String>> kvpsMapByNS){
 
         this.image = image;
+        this.id = id;
         this.name = name;
         this.description = description;
         this.sizeX = sizeX;
@@ -137,6 +145,8 @@ public class ImageCompanion {
         this.pixelType = pixelType;
         this.pixelSizeX = pixelSizeX;
         this.pixelSizeY = pixelSizeY;
+        this.pixelSizeZ = pixelSizeZ;
+        this.timeIncrement = timeIncrement;
         this.acquisitionDate = acquisitionDate;
         this.instrument = instrument;
         this.imagingEnvironment = imagingEnvironment;
@@ -164,6 +174,9 @@ public class ImageCompanion {
         }else{
             image = new Image();
             image.setName(this.name);
+            if(this.id >= 0){
+                image.setID("Image:" + id);
+            }
             if(this.description != null) {
                 image.setDescription(this.description);
             }
@@ -194,12 +207,10 @@ public class ImageCompanion {
             if(this.instrument != null) {
                 image.linkInstrument(this.instrument);
             }
-            if(this.sizeX > 0 && this.sizeC > 0 && this.sizeT > 0 && this.sizeY > 0 && this.sizeZ > 0 &&
-                    this.pixelSizeX != null && this.pixelSizeY != null && this.dimensionOrder != null &&
-                    this.pixelType != null){
+            if(this.sizeX > 0 && this.sizeC > 0 && this.sizeT > 0 && this.sizeY > 0 && this.sizeZ > 0){
                 // Create <Pixels/>
                 Pixels pixels = new Pixels();
-                pixels.setID("Pixels:0");
+                pixels.setID("Pixels:" + this.id);
                 pixels.setSizeX(new PositiveInteger(this.sizeX));
                 pixels.setSizeY(new PositiveInteger(this.sizeY));
                 pixels.setSizeZ(new PositiveInteger(this.sizeZ));
@@ -209,19 +220,23 @@ public class ImageCompanion {
                 pixels.setType(this.pixelType);
                 pixels.setPhysicalSizeX(this.pixelSizeX);
                 pixels.setPhysicalSizeY(this.pixelSizeY);
+                pixels.setPhysicalSizeZ(this.pixelSizeZ);
+                pixels.setTimeIncrement(this.timeIncrement);
+                //pixels = this.image.getPixels();
 
                 // Create <TiffData/> under <Pixels/>
                 TiffData tiffData = new TiffData();
                 tiffData.setFirstC(new NonNegativeInteger(0));
                 tiffData.setFirstT(new NonNegativeInteger(0));
                 tiffData.setFirstZ(new NonNegativeInteger(0));
-                tiffData.setPlaneCount(new NonNegativeInteger(this.sizeC * this.sizeT * this.sizeZ));
+                tiffData.setPlaneCount(new NonNegativeInteger(this.channels.size() * this.sizeT * this.sizeZ));
 
                 // Create <UUID/> under <TiffData/>
                 UUID uuid = new UUID();
                 uuid.setFileName(this.name);
-                uuid.setValue(java.util.UUID.randomUUID().toString());
+                uuid.setValue("urn:uuid:"+java.util.UUID.randomUUID());
                 tiffData.setUUID(uuid);
+
 
                 // Put <TiffData/> under <Pixels/>
                 pixels.addTiffData(tiffData);
@@ -230,7 +245,11 @@ public class ImageCompanion {
                 if(this.channels.size() != this.sizeC) {
                     for (int i = 0; i < this.sizeC; i++) {
                         Channel channel = new Channel();
-                        channel.setID("Channel:" + i);
+                        channel.setID("Channel:" + this.id + ":" + i);
+
+                        if(!this.channels.isEmpty()){
+                            channel.setSamplesPerPixel(this.channels.get(0).getSamplesPerPixel());
+                        }
 
                         // Create <LightSourceSettings/> and link to <Channel/>
                         if (this.lightSourceSettings != null) {
@@ -244,7 +263,9 @@ public class ImageCompanion {
                         pixels.addChannel(channel);
                     }
                 }else{
-                    for (Channel channel: this.channels) {
+                    for (int i = 0; i < this.channels.size(); i++) {
+                        Channel channel = this.channels.get(i);
+                        channel.setID("Channel:" + this.id + ":" + i);
                         pixels.addChannel(channel);
                     }
                 }
@@ -357,12 +378,19 @@ public class ImageCompanion {
         private PixelType pixelType = null;
         private Length pixelSizeX = null;
         private Length pixelSizeY = null;
+        private Length pixelSizeZ = null;
+        private Time timeIncrement = null;
         private List<Channel> channels = new ArrayList<>();
         private Map<String, String> globalMetadata = new HashMap<>();
         private List<String> tags = new ArrayList<>();
         private Map<String, Map<String, String>> kvpsMapByNS = new HashMap<>();
         private Image image = null;
+        private int id = -1;
 
+        public Builder setId(int id) {
+            this.id = id;
+            return this;
+        }
 
         public Builder setName(String name) {
             this.name = name;
@@ -454,6 +482,16 @@ public class ImageCompanion {
             return this;
         }
 
+        public Builder setPixelSizeZ(Length pixelSizeZ) {
+            this.pixelSizeZ = pixelSizeZ;
+            return this;
+        }
+
+        public Builder setTimeIncrement(Time timeIncrement) {
+            this.timeIncrement = timeIncrement;
+            return this;
+        }
+
         public Builder setImage(Image image){
             this.image = image;
             return this;
@@ -509,7 +547,19 @@ public class ImageCompanion {
         }
 
         public ImageCompanion build(){
+
+            if(this.sizeZ < 0){
+                this.sizeZ = 1;
+            }
+            if(this.sizeC < 0){
+                this.sizeC = 1;
+            }
+            if(this.sizeT < 0){
+                this.sizeT = 1;
+            }
+
             return new ImageCompanion(this.image,
+                    this.id,
                     this.name,
                     this.description,
                     this.sizeX,
@@ -521,6 +571,8 @@ public class ImageCompanion {
                     this.pixelType,
                     this.pixelSizeX,
                     this.pixelSizeY,
+                    this.pixelSizeZ,
+                    this.timeIncrement,
                     this.acquisitionDate,
                     this.instrument,
                     this.imagingEnvironment,
