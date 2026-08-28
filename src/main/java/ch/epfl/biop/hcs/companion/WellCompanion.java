@@ -92,7 +92,12 @@ public class WellCompanion {
      * <li> column </li>
      * </ul>
      * <p>
-     *
+     * Optional fields
+     * <p>
+     * <ul>
+     * <li> well: default null </li>
+     * </ul>
+     * <p>
      */
     public static class Builder{
         private int row = -1;

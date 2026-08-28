@@ -22,6 +22,7 @@
 package ch.epfl.biop.hcs.companion;
 
 
+import ch.epfl.biop.IJLogger;
 import ome.units.quantity.Length;
 import ome.units.quantity.Time;
 import ome.xml.model.Channel;
@@ -94,13 +95,16 @@ public class ImageCompanion {
      * @param pixelType             image bit depth
      * @param pixelSizeX            Physical size x
      * @param pixelSizeY            Physical size y
+     * @param pixelSizeZ            Physical size z
+     * @param samplesPerPixel       how many interleaved values exist for a pixel in a given channel
+     * @param timeIncrement         Interval between frames
      * @param acquisitionDate       TimeStamp of the acquisition date
-     * @param instrument
-     * @param imagingEnvironment
-     * @param objectiveSettings
-     * @param stageLabel
-     * @param lightSourceSettings
-     * @param lightPath
+     * @param instrument            Linked instrument object
+     * @param imagingEnvironment    Linked imagingEnvironment object
+     * @param objectiveSettings     Linked objectiveSettings object
+     * @param stageLabel            Linked stageLabel object
+     * @param lightSourceSettings   Linked lightSourceSettings object
+     * @param lightPath             Linked lightPath object
      * @param channels              list of Channel objects
      * @param globalMetadata        Any metadata to add under the image description
      * @param tags                  List of tags to link to the image on OMERO
@@ -182,7 +186,7 @@ public class ImageCompanion {
             image.setName(this.name);
         }
 
-        // update id
+        // update id => necessary to have coherent indexing in the final companion.ome
         if(this.id >= 0){
             image.setID("Image:" + id);
         }
@@ -227,6 +231,8 @@ public class ImageCompanion {
         }else{
             pixels = new Pixels();
         }
+
+        // update id => necessary to have coherent indexing in the final companion.ome
         pixels.setID("Pixels:" + this.id);
 
         if(this.sizeX > 0){
@@ -292,6 +298,8 @@ public class ImageCompanion {
         // create channels
         for (int i = 0; i < channelList.size(); i++) {
             Channel channel = channelList.get(i);
+
+            // update id => necessary to have coherent indexing in the final companion.ome
             channel.setID("Channel:" + this.id + ":" + i);
 
             if(this.samplesPerPixel > 0){
@@ -386,13 +394,11 @@ public class ImageCompanion {
      * <li> name </li>
      * <li> sizeX </li>
      * <li> sizeY </li>
-     * <li> sizeC </li>
-     * <li> sizeT </li>
-     * <li> sizeZ </li>
      * <li> dimensionOrder </li>
      * <li> pixelType </li>
      * <li> pixelSizeX </li>
      * <li> pixelSizeY </li>
+     * <li> channels </li>
      * </ul>
      * <p>
      *
@@ -591,12 +597,17 @@ public class ImageCompanion {
         }
 
         public ImageCompanion build(){
-
+            // replace missing fields by their default values, when possible
             if(this.sizeZ == 0){
                 this.sizeZ = 1;
             }
             if(this.sizeC == 0){
-                this.sizeC = 1;
+                if(this.channels.isEmpty()) {
+                    this.sizeC = 1;
+                }else{
+                    IJLogger.warn("Image Companion", "The sizeC for the image is not provided ; use "+this.channels.size()+" instead");
+                    this.sizeC = this.channels.size();
+                }
             }
             if(this.sizeT == 0){
                 this.sizeT = 1;

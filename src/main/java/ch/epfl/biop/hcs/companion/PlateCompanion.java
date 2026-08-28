@@ -85,11 +85,9 @@ public class PlateCompanion {
             plate.setName(this.name);
             plate.setDescription(plate.getDescription() == null || plate.getDescription().isEmpty() ? this.name : plate.getDescription() + "\n" + this.name);
         }
-        // setup plate description
         if(!this.description.isEmpty()) {
             plate.setDescription(plate.getDescription() + "\n" + this.description);
         }
-
         if(this.rows > 0){
             plate.setRows(new PositiveInteger(this.rows));
         }
@@ -97,10 +95,10 @@ public class PlateCompanion {
             plate.setColumns(new PositiveInteger(this.columns));
         }
         if(this.columnNamingConvention != null){
-            plate.setRowNamingConvention(this.columnNamingConvention);
+            plate.setColumnNamingConvention(this.columnNamingConvention);
         }
         if(this.rowNamingConvention != null){
-            plate.setColumnNamingConvention(this.rowNamingConvention);
+            plate.setRowNamingConvention(this.rowNamingConvention);
         }
 
         return plate;
@@ -126,13 +124,18 @@ public class PlateCompanion {
      * <p>
      * <ul>
      * <li> name </li>
-     * <li> columnNamingConvention </li>
-     * <li> rowNamingConvention </li>
-     * <li> rows </li>
-     * <li> columns </li>
      * </ul>
      * <p>
-     *
+     * Optional fields
+     * <p>
+     * <ul>
+     * <li> columnNamingConvention: default NUMBER </li>
+     * <li> rowNamingConvention: default LETTER </li>
+     * <li> rows: default 8 </li>
+     * <li> columns: default 12 </li>
+     * <li> plate: default null </li>
+     * </ul>
+     * <p>
      */
     public static class Builder{
         private String name = "";
@@ -179,6 +182,7 @@ public class PlateCompanion {
         }
 
         public PlateCompanion build(){
+            // replace missing fields by their default values, when possible
             if(this.plate == null){
                 if(this.rows <= 0){
                     this.rows = 8;
