@@ -7,7 +7,6 @@ import loci.formats.MetadataTools;
 import loci.formats.meta.IMetadata;
 import ome.xml.meta.OMEXMLMetadataRoot;
 import ome.xml.model.Image;
-import ome.xml.model.enums.NamingConvention;
 import java.io.File;
 import java.io.IOException;
 import java.util.AbstractMap.SimpleEntry;
@@ -43,13 +42,12 @@ public class CreateOmeroPlates {
      * @param screenSavingPath  map of screenName vs screen path. The screen path should be the path to the directory
      *                          containing all the images for the current screen. This path will also be used to save
      *                          the final companion.ome. The screenName should be the same as the one given in the screenMap.
-     * @param nRowsOnPlate      number of plate rows
-     * @param nColumnsOnPlate   number of plate columns
+     * @param wellPlateLayout   number of plate rows & columns of the current plate
      *
      * @throws Exception
      */
     public static void createCompanionFileFromImages(Map<String, Map<String, Map<String, Map<String, List<File>>>>> screenMap,
-                                              Map<String, String> screenSavingPath, int nRowsOnPlate, int nColumnsOnPlate)
+                                              Map<String, String> screenSavingPath, WellPlateLayout wellPlateLayout)
             throws Exception {
         Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenCompanionMap = new HashMap<>();
         Map<String, WellCompanion> createdWellCompanionMap = new LinkedHashMap<>();
@@ -101,10 +99,10 @@ public class CreateOmeroPlates {
                 // create a plate companion
                 PlateCompanion plateCompanion = new PlateCompanion.Builder()
                         .setName(plateId)
-                        .setNRows(nRowsOnPlate)
-                        .setNColumns(nColumnsOnPlate)
-                        .setColumnNamingConvention(NamingConvention.NUMBER)
-                        .setRowNamingConvention(NamingConvention.LETTER)
+                        .setNRows(wellPlateLayout.rows)
+                        .setNColumns(wellPlateLayout.columns)
+                        .setColumnNamingConvention(wellPlateLayout.columnNamingConvention)
+                        .setRowNamingConvention(wellPlateLayout.rowNamingConvention)
                         .build();
 
                 Map<String, Map<String, List<File>>> plateAcquisitionMap = plateMap.get(plateId);
