@@ -457,7 +457,7 @@ public class TestMethods {
     void TestPlateCreationFromFile(){
         AtomicReference<String> filePath = new AtomicReference<>("");
         assertDoesNotThrow(()-> {
-            filePath.set(CreatePlateFromFiles.build());
+            filePath.set(CreateCompanionFromFiles.build());
         } );
 
         try (IFormatReader reader = Utils.getNewReader(filePath.get())) {

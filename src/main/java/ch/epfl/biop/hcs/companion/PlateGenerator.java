@@ -1,16 +1,8 @@
 package ch.epfl.biop.hcs.companion;
 
 import ch.epfl.biop.Utils;
-import loci.formats.FormatException;
-import loci.formats.IFormatReader;
-import loci.formats.Memoizer;
-import loci.formats.MetadataTools;
-import loci.formats.meta.IMetadata;
-import ome.xml.meta.OMEXMLMetadataRoot;
 import ome.xml.model.Image;
 import java.io.File;
-import java.io.IOException;
-import java.util.AbstractMap.SimpleEntry;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -226,5 +218,4 @@ public class PlateGenerator {
         public Image getImage() { return image; }
         public Map<String, String> getMetadata() { return metadata; }
     }
-
 }

@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CreatePlateFromFiles {
+public class CreateCompanionFromFiles {
 
     /**
      * Test to check if the parsing of the Operetta XML is correct
