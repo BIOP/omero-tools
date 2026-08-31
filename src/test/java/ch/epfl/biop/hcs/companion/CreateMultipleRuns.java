@@ -1,5 +1,6 @@
 package ch.epfl.biop.hcs.companion;
 
+import ch.epfl.biop.Utils;
 import ome.units.UNITS;
 import ome.units.quantity.Length;
 import ome.xml.model.enums.DimensionOrder;
@@ -8,11 +9,20 @@ import ome.xml.model.enums.PixelType;
 import ome.xml.model.primitives.Timestamp;
 import org.joda.time.Instant;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-public class TestCreateRuns {
+public class CreateMultipleRuns {
 
-    private static final String parentFolderPath = "src/main/resources/images";
+    private static final String parentFolderPath = "D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images";
+    protected static int well1Row = 1;
+    protected static int well1Column = 1;
+    protected static int well2Row = 3;
+    protected static int well2Column = 3;
+
     /**
      * Test to check if the parsing of the Operetta XML is correct
      * @param args Not used
@@ -20,6 +30,10 @@ public class TestCreateRuns {
      */
     public static void main(String... args) throws Exception {
 
+
+    }
+
+    public static String build() throws Exception {
         CompanionFileGenerator companionFileGenerator = new CompanionFileGenerator();
 
         // create the plate object
@@ -31,21 +45,26 @@ public class TestCreateRuns {
                 .setRowNamingConvention(NamingConvention.LETTER)
                 .build();
         String plateId1 = companionFileGenerator.addPlate(plateCompanion);
-        String plateAcquisitionIdForPlate1 = companionFileGenerator.createPlateAcquisition(null, plateId1);
-        String plateAcquisitionIdForPlate2 = companionFileGenerator.createPlateAcquisition(null, plateId1);
+        String plateAcquisitionId1ForPlate2 = companionFileGenerator.createPlateAcquisition(null, plateId1);
+        String plateAcquisitionId2ForPlate1 = companionFileGenerator.createPlateAcquisition(null, plateId1);
 
         // create the well object
         WellCompanion wellCompanion1 = new WellCompanion.Builder()
-                .setRow(1)
-                .setColumn(1)
+                .setRow(well1Row)
+                .setColumn(well1Column)
                 .build();
         String wellId1 = companionFileGenerator.addWell(wellCompanion1, plateId1);
 
         WellCompanion wellCompanion2 = new WellCompanion.Builder()
-                .setRow(3)
-                .setColumn(3)
+                .setRow(well2Row)
+                .setColumn(well2Column)
                 .build();
         String wellId2 = companionFileGenerator.addWell(wellCompanion2, plateId1);
+
+        List<File> fileList = new ArrayList<>();
+        File image1File = new File(parentFolderPath, "1a.tif");
+        fileList.add(image1File);
+        Map<File, PlateGenerator.ImageWithMetadata> OMEImageMap = Utils.readOMEImage(fileList);
 
         // create the image object
         ImageCompanion imageCompanion1 = new ImageCompanion.Builder()
@@ -55,6 +74,7 @@ public class TestCreateRuns {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
+                .addChannels(OMEImageMap.get(image1File).getImage().getPixels().copyChannelList())
                 .setSizeC(3)
                 .setSizeT(1)
                 .setSizeZ(1)
@@ -62,7 +82,12 @@ public class TestCreateRuns {
                 .setSizeX(28)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .build();
-        companionFileGenerator.addImage(imageCompanion1, wellId1, plateAcquisitionIdForPlate1);
+        companionFileGenerator.addImage(imageCompanion1, wellId1, plateAcquisitionId1ForPlate2);
+
+        fileList = new ArrayList<>();
+        File image2File = new File(parentFolderPath, "6b.tif");
+        fileList.add(image2File);
+        OMEImageMap = Utils.readOMEImage(fileList);
 
         ImageCompanion imageCompanion2 = new ImageCompanion.Builder()
                 .setName("6b.tif")
@@ -71,6 +96,7 @@ public class TestCreateRuns {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
+                .addChannels(OMEImageMap.get(image2File).getImage().getPixels().copyChannelList())
                 .setSizeC(3)
                 .setSizeT(1)
                 .setSizeZ(1)
@@ -78,8 +104,8 @@ public class TestCreateRuns {
                 .setSizeX(28)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .build();
-        companionFileGenerator.addImage(imageCompanion2, wellId2, plateAcquisitionIdForPlate2);
+        companionFileGenerator.addImage(imageCompanion2, wellId2, plateAcquisitionId2ForPlate1);
 
-        companionFileGenerator.buildCompanionFromImageFolder(parentFolderPath, "myScreen");
+        return companionFileGenerator.buildCompanionFromImageFolder(parentFolderPath, "myScreen");
     }
 }

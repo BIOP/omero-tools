@@ -1,5 +1,6 @@
 package ch.epfl.biop.hcs.companion;
 
+import ch.epfl.biop.Utils;
 import ome.units.UNITS;
 import ome.units.quantity.Length;
 import ome.xml.model.enums.DimensionOrder;
@@ -8,17 +9,29 @@ import ome.xml.model.enums.PixelType;
 import ome.xml.model.primitives.Timestamp;
 import org.joda.time.Instant;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-public class TestCreatePlates {
+public class CreateMultiplePlates {
 
-    private static final String parentFolderPath = "src/main/resources/images";
+    private static final String parentFolderPath = "D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images";
+    protected static int well1Row = 1;
+    protected static int well1Column = 1;
+    protected static int well2Row = 3;
+    protected static int well2Column = 3;
     /**
      * Test to check if the parsing of the Operetta XML is correct
      * @param args Not used
      * @throws Exception If something goes wrong in the OME XML parsing
      */
     public static void main(String... args) throws Exception {
+        build();
+    }
+
+    public static String build() throws Exception {
 
         CompanionFileGenerator companionFileGenerator = new CompanionFileGenerator();
 
@@ -46,16 +59,21 @@ public class TestCreatePlates {
 
         // create the well object
         WellCompanion wellCompanion1 = new WellCompanion.Builder()
-                .setRow(1)
-                .setColumn(1)
+                .setRow(well1Row)
+                .setColumn(well1Column)
                 .build();
         String wellId1 = companionFileGenerator.addWell(wellCompanion1, plateId1);
 
         WellCompanion wellCompanion2 = new WellCompanion.Builder()
-                .setRow(3)
-                .setColumn(3)
+                .setRow(well2Row)
+                .setColumn(well2Column)
                 .build();
         String wellId2 = companionFileGenerator.addWell(wellCompanion2, plateId2);
+
+        List<File> fileList = new ArrayList<>();
+        File image1File = new File(parentFolderPath, "1a.tif");
+        fileList.add(image1File);
+        Map<File, PlateGenerator.ImageWithMetadata> OMEImageMap = Utils.readOMEImage(fileList);
 
         // create the image object
         ImageCompanion imageCompanion1 = new ImageCompanion.Builder()
@@ -65,6 +83,7 @@ public class TestCreatePlates {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
+                .addChannels(OMEImageMap.get(image1File).getImage().getPixels().copyChannelList())
                 .setSizeC(3)
                 .setSizeT(1)
                 .setSizeZ(1)
@@ -74,6 +93,11 @@ public class TestCreatePlates {
                 .build();
         companionFileGenerator.addImage(imageCompanion1, wellId1, plateAcquisitionIdForPlate1);
 
+        fileList = new ArrayList<>();
+        File image2File = new File(parentFolderPath, "6b.tif");
+        fileList.add(image2File);
+        OMEImageMap = Utils.readOMEImage(fileList);
+
         ImageCompanion imageCompanion2 = new ImageCompanion.Builder()
                 .setName("6b.tif")
                 .addGlobalMetadata(new HashMap<>())
@@ -81,6 +105,7 @@ public class TestCreatePlates {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
+                .addChannels(OMEImageMap.get(image2File).getImage().getPixels().copyChannelList())
                 .setSizeC(3)
                 .setSizeT(1)
                 .setSizeZ(1)
@@ -90,6 +115,6 @@ public class TestCreatePlates {
                 .build();
         companionFileGenerator.addImage(imageCompanion2, wellId2, plateAcquisitionIdForPlate2);
 
-        companionFileGenerator.buildCompanionFromImageFolder(parentFolderPath, "myScreen");
+        return companionFileGenerator.buildCompanionFromImageFolder(parentFolderPath, "myScreen");
     }
 }

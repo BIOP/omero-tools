@@ -267,8 +267,7 @@ public class CompanionFileGenerator {
      *
      * @throws Exception
      */
-    public void buildCompanionFromImageFolder(String parentPath, String filename) throws Exception {
-
+    public String buildCompanionFromImageFolder(String parentPath, String filename) throws Exception {
         // generate OME-XML metadata file
         build();
 
@@ -282,8 +281,10 @@ public class CompanionFileGenerator {
         CompanionFileGenerator.postProcess(root, document);
 
         // Produce string XML
-        try(OutputStream outputStream = new FileOutputStream(parentPath + File.separator + filename + ".companion.ome")){
+        String companionPath = parentPath + File.separator + filename + ".companion.ome";
+        try(OutputStream outputStream = new FileOutputStream(companionPath)){
             outputStream.write(CompanionFileGenerator.asString(document).getBytes());
+            return companionPath;
         } catch(Exception e){
             e.printStackTrace();
             throw e;

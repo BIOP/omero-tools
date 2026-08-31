@@ -1,10 +1,18 @@
 package ch.epfl.biop;
 
 import ch.epfl.biop.bdv.img.omero.OmeroHelper;
+import ch.epfl.biop.hcs.companion.PlateGenerator;
 import com.google.common.io.Files;
 import fr.igred.omero.Client;
 import fr.igred.omero.repository.ImageWrapper;
+import loci.formats.FormatException;
+import loci.formats.IFormatReader;
+import loci.formats.Memoizer;
+import loci.formats.MetadataTools;
+import loci.formats.meta.IMetadata;
 import net.imagej.omero.OMEROSession;
+import ome.xml.meta.OMEXMLMetadataRoot;
+import ome.xml.model.Image;
 import omero.gateway.Gateway;
 import omero.gateway.LoginCredentials;
 import omero.gateway.exception.DSAccessException;
@@ -17,6 +25,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -216,6 +225,71 @@ public class Utils {
                 client.switchGroup(groupId);
         }
         return groupId;
+    }
+
+    public static Map<File, PlateGenerator.ImageWithMetadata> readOMEImage(List<File> imageFileList){
+        // read the image files with BioFormats reader and collect their Image object and global metadata
+        return imageFileList.parallelStream()
+                .map(imageFile -> {
+                    try (IFormatReader reader = getNewReader(imageFile.getAbsolutePath())) {
+                        IMetadata omexmlMetadata = (IMetadata) reader.getMetadataStore();
+                        OMEXMLMetadataRoot root = (OMEXMLMetadataRoot) omexmlMetadata.getRoot();
+
+                        // read the Image
+                        Image image = root.getImage(0);
+
+                        // read the metadata
+                        Map<String, String> globalMetadataMap = reader.getGlobalMetadata()
+                                .entrySet()
+                                .stream()
+                                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().toString()));
+
+                        return new AbstractMap.SimpleEntry<>(imageFile, new PlateGenerator.ImageWithMetadata(image, globalMetadataMap));
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        return new AbstractMap.SimpleEntry<File, PlateGenerator.ImageWithMetadata>(imageFile, null);
+                    }
+                })
+                .filter(entry -> entry.getValue() != null)
+                .collect(Collectors.toConcurrentMap(
+                        AbstractMap.SimpleEntry::getKey,
+                        AbstractMap.SimpleEntry::getValue
+                ));
+    }
+
+
+    /**
+     * Initializes the reader for this series and makes sure to use Memoization
+     *
+     * @param id the String path to the xml file
+     * @return a BioFormats Reader with memoization
+     * @throws IOException     an error while reading the data
+     * @throws FormatException and error regarding the data's format
+     */
+    /**
+     * get BioFormats reader This reader has access to
+     * all image metadata.
+     *
+     * @param dataLocation image's path
+     * @return BioFormats reader
+     */
+    public static IFormatReader getNewReader(String dataLocation) {
+        IFormatReader reader = new loci.formats.ImageReader();
+        reader.setFlattenedResolutions(false);
+
+        Memoizer memo = new Memoizer(reader);
+
+        // get OMEXML-metadata
+        final IMetadata omeMetaIdxOmeXml = MetadataTools.createOMEXMLMetadata();
+        memo.setMetadataStore(omeMetaIdxOmeXml);
+
+        try {
+            memo.setId(dataLocation); // take some time
+            memo.setSeries(0); // because one opener per serie
+        } catch (FormatException | IOException e) {
+            e.printStackTrace();
+        }
+        return memo;
     }
 
 

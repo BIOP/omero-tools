@@ -1,5 +1,6 @@
 package ch.epfl.biop.hcs.companion;
 
+import ch.epfl.biop.Utils;
 import loci.formats.FormatException;
 import loci.formats.IFormatReader;
 import loci.formats.Memoizer;
@@ -17,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class CreateOmeroPlates {
+public class PlateGenerator {
 
     /**
      * Build and save a companion.ome from image files, to be imported as a screen on OMERO.
@@ -61,33 +62,7 @@ public class CreateOmeroPlates {
                 .flatMap(List::stream)
                 .collect(Collectors.toList());
 
-        // read the image files with BioFormats reader and collect their Image object and global metadata
-        Map<File, ImageWithMetadata> fileToImage = imageFileList.parallelStream()
-                .map(imageFile -> {
-                    try (IFormatReader reader = getNewReader(imageFile.getAbsolutePath())) {
-                        IMetadata omexmlMetadata = (IMetadata) reader.getMetadataStore();
-                        OMEXMLMetadataRoot root = (OMEXMLMetadataRoot) omexmlMetadata.getRoot();
-
-                        // read the Image
-                        Image image = root.getImage(0);
-
-                        // read the metadata
-                        Map<String, String> globalMetadataMap = reader.getGlobalMetadata()
-                                .entrySet()
-                                .stream()
-                                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().toString()));
-
-                        return new SimpleEntry<>(imageFile, new ImageWithMetadata(image, globalMetadataMap));
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        return new SimpleEntry<File, ImageWithMetadata>(imageFile, null);
-                    }
-                })
-                .filter(entry -> entry.getValue() != null)
-                .collect(Collectors.toConcurrentMap(
-                        SimpleEntry::getKey,
-                        SimpleEntry::getValue
-                ));
+        Map<File, ImageWithMetadata> fileToImage = Utils.readOMEImage(imageFileList);
 
         // loop over the screens
         for(String screenId : screenMap.keySet()){
@@ -238,52 +213,18 @@ public class CreateOmeroPlates {
 
 
     /**
-     * Initializes the reader for this series and makes sure to use Memoization
-     *
-     * @param id the String path to the xml file
-     * @return a BioFormats Reader with memoization
-     * @throws IOException     an error while reading the data
-     * @throws FormatException and error regarding the data's format
-     */
-    /**
-     * get BioFormats reader This reader has access to
-     * all image metadata.
-     *
-     * @param dataLocation image's path
-     * @return BioFormats reader
-     */
-    private static IFormatReader getNewReader(String dataLocation) {
-        IFormatReader reader = new loci.formats.ImageReader();
-        reader.setFlattenedResolutions(false);
-
-        Memoizer memo = new Memoizer(reader);
-
-        // get OMEXML-metadata
-        final IMetadata omeMetaIdxOmeXml = MetadataTools.createOMEXMLMetadata();
-        memo.setMetadataStore(omeMetaIdxOmeXml);
-
-        try {
-            memo.setId(dataLocation); // take some time
-            memo.setSeries(0); // because one opener per serie
-        } catch (FormatException | IOException e) {
-            e.printStackTrace();
-        }
-        return memo;
-    }
-
-    /**
      * Convenient class to store the Image object and its associated metadata, read from the corresponding image file.
      */
-    private static class ImageWithMetadata {
+    public static class ImageWithMetadata {
         private final Image image;
         private final Map<String, String> metadata;
 
-        private ImageWithMetadata(Image image, Map<String, String> metadata) {
+        public ImageWithMetadata(Image image, Map<String, String> metadata) {
             this.image = image;
             this.metadata = metadata;
         }
-        private Image getImage() { return image; }
-        private Map<String, String> getMetadata() { return metadata; }
+        public Image getImage() { return image; }
+        public Map<String, String> getMetadata() { return metadata; }
     }
 
 }

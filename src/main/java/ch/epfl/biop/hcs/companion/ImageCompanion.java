@@ -230,6 +230,7 @@ public class ImageCompanion {
             pixels = image.getPixels();
         }else{
             pixels = new Pixels();
+            image.setPixels(pixels);
         }
 
         // update id => necessary to have coherent indexing in the final companion.ome
