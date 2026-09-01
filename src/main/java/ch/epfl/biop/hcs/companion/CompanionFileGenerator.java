@@ -106,7 +106,7 @@ import java.util.Map;
  * OMERO.insight software, with screen import option.
  *
  */
-public class CompanionFileGenerator {
+class CompanionFileGenerator {
 
     private StructuredAnnotations annotations;
 
@@ -141,7 +141,7 @@ public class CompanionFileGenerator {
     int imageIndex = 0;
     int instrumentIndex = 0;
 
-    public CompanionFileGenerator(){
+    protected CompanionFileGenerator(){
 
     }
 
@@ -151,7 +151,7 @@ public class CompanionFileGenerator {
      * @param plateCompanion
      * @return the plate ID
      */
-    public String addPlate(PlateCompanion plateCompanion){
+    protected String addPlate(PlateCompanion plateCompanion){
         String id = "Plate:"+plateIndex;
         Plate plate = plateCompanion.createPlate();
         plate.setID(id);
@@ -167,7 +167,7 @@ public class CompanionFileGenerator {
      * @param plateId
      * @return the well iD
      */
-    public String addWell(WellCompanion wellCompanion, String plateId){
+    protected String addWell(WellCompanion wellCompanion, String plateId){
         String plateIndex = plateId.replace("Plate:","");
         int wellIndex = plateWellIdsMap.get(plateIndex);
         String id = "Well:"+plateIndex+":"+wellIndex;
@@ -189,7 +189,7 @@ public class CompanionFileGenerator {
      * @param plateId
      * @return the plate acquisition ID
      */
-    public String createPlateAcquisition(String plateAcquisitionName, String plateId){
+    protected String createPlateAcquisition(String plateAcquisitionName, String plateId){
         Plate plate = plateMap.get(plateId);
 
         if(plate == null) {
@@ -226,7 +226,7 @@ public class CompanionFileGenerator {
      * @param plateAcquisitionId
      * @return the image ID
      */
-    public String addImage(ImageCompanion imageCompanion, String wellId, String plateAcquisitionId){
+    protected String addImage(ImageCompanion imageCompanion, String wellId, String plateAcquisitionId){
         String id = "Image:"+imageIndex++;
         Image image = imageCompanion.createImage();
         image.setID(id);
@@ -252,7 +252,7 @@ public class CompanionFileGenerator {
      * @param instrument
      * @return the instrument ID
      */
-    public String setInstrument(Instrument instrument){
+    protected String setInstrument(Instrument instrument){
         String id = "Instrument:"+instrumentIndex++;
         instrument.setID(id);
         this.instrument = instrument;
@@ -267,7 +267,7 @@ public class CompanionFileGenerator {
      *
      * @throws Exception
      */
-    public String buildCompanionFromImageFolder(String parentPath, String filename) throws Exception {
+    protected String buildCompanionFromImageFolder(String parentPath, String filename) throws Exception {
         // generate OME-XML metadata file
         build();
 
