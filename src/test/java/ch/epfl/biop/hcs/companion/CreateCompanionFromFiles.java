@@ -29,10 +29,10 @@ public class CreateCompanionFromFiles {
 
         Map<String, String> screenOutputFolder = new HashMap<>();
 
-        wellHierarchyPA1P1.put("A-2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\a2.tif")));
-        wellHierarchyPA2P1.put("A-2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\6b.tif")));
-        wellHierarchyPA2P1.put("C-2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\c2.tif")));
-        wellHierarchyPA1P2.put("B-2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\b2.tif")));
+        wellHierarchyPA1P1.put("A2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\a2.tif")));
+        wellHierarchyPA2P1.put("A2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\6b.tif")));
+        wellHierarchyPA2P1.put("C2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\c2.tif")));
+        wellHierarchyPA1P2.put("B2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\b2.tif")));
 
         plateAcquisitionHierarchyP1.put("T1", wellHierarchyPA1P1);
         plateAcquisitionHierarchyP1.put("T2", wellHierarchyPA2P1);

@@ -88,12 +88,10 @@ public class PlateGenerator {
                         if(createdWellCompanionMap.containsKey(wellId)){
                             wellCompanion = createdWellCompanionMap.get(wellId);
                         }else {
-                            String[] rowColumns = wellId.split("-");
-
                             // create a well companion if it doesn't already exist across the multiple plate acquisitions
                             wellCompanion = new WellCompanion.Builder()
-                                    .setRow(((int)(rowColumns[0].charAt(0))) - 65) // starting at column 0
-                                    .setColumn(Integer.parseInt(rowColumns[1]) - 1) // because indexing starts at 0, and well row at 1
+                                    .setRow(((int)(wellId.charAt(0))) - 65) // starting at column 0
+                                    .setColumn(Integer.parseInt(wellId.substring(1)) - 1) // because indexing starts at 0, and well row at 1
                                     .build();
                             createdWellCompanionMap.put(wellId, wellCompanion);
                         }

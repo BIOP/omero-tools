@@ -25,10 +25,10 @@ public class TestHCSCompanionFromOme {
         List<File> C2Files = new ArrayList<>();
         C2Files.add(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\well-C2.ome.tiff"));
         C2Files.add(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\well-C2-2.ome.tiff"));
-        wellHierarchy.put("A-2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\well-A2.ome.tiff")));
-        wellHierarchy.put("B-1", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\well-B1.ome.tiff")));
-        wellHierarchy.put("B-3", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\well-B3.ome.tiff")));
-        wellHierarchy.put("C-2", C2Files);
+        wellHierarchy.put("A2", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\well-A2.ome.tiff")));
+        wellHierarchy.put("B1", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\well-B1.ome.tiff")));
+        wellHierarchy.put("B3", Collections.singletonList(new File("D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images\\well-B3.ome.tiff")));
+        wellHierarchy.put("C2", C2Files);
 
         plateAcquisitionHierarchy.put("T1", wellHierarchy);
 

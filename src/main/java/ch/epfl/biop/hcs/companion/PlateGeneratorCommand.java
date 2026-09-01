@@ -1,5 +1,7 @@
 package ch.epfl.biop.hcs.companion;
+import ch.epfl.biop.IJLogger;
 import ij.IJ;
+import ome.xml.model.enums.NamingConvention;
 import org.scijava.command.Command;
 import org.scijava.plugin.Plugin;
 
@@ -9,6 +11,9 @@ import java.io.File;
 import java.util.*;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.swing.JFileChooser;
 
 /**
@@ -29,16 +34,28 @@ import javax.swing.JFileChooser;
 public class PlateGeneratorCommand implements Command {
 
     // ----------------------------------------------------------------- data
-    private final Map<String, Map<String, String>> directoryMap = new HashMap<>();
-    private final Map<String, Map<String, String>> noteMap = new HashMap<>();
-    private final Map<String, Map<String, String>> modeMap = new HashMap<>();
-    private final Map<String, Map<String, Map<String, List<File>>>> fileMap = new HashMap<>();
+    private final Map<String, Map<String, String>> directoryMap = new LinkedHashMap<>();
+    private final Map<String, Map<String, String>> regexMap = new LinkedHashMap<>();
+    private final Map<String, Map<String, String>> modeMap = new LinkedHashMap<>();
+    private final Map<String, Map<String, Map<String, List<File>>>> fileMap = new LinkedHashMap<>();
 
     // ===== Internal stable IDs -> display names (used for CardLayout / lookups) =====
-    private Map<String, String> tabNames = new LinkedHashMap<>(); // tabId -> display name
-
+    private final Map<String, String> tabNames = new LinkedHashMap<>(); // tabId -> display name
+    private static final String[] ROWS = {"A", "B", "C", "D", "E", "F", "G", "H"};
     private String experimentName = "";
+    private String experimentPath = "";
 
+    private enum Mode {
+        FOLDER("Folder"),
+        MANUAL("Manual");
+
+        protected final String name;
+
+        Mode(String name){
+            this.name = name;
+
+        }
+    }
 
     // ------------------------------------------------------------- UI state
     private Frame frame;
@@ -73,10 +90,30 @@ public class PlateGeneratorCommand implements Command {
         Panel topPanel = new Panel(new BorderLayout());
 
         Panel experimentPanel = new Panel(new FlowLayout(FlowLayout.LEFT));
-        experimentPanel.add(new Label("Experiment name:"));
+        experimentPanel.add(new Label("Screen name:"));
         TextField experimentField = new TextField(30);
         experimentField.addTextListener(e -> experimentName = experimentField.getText());
         experimentPanel.add(experimentField);
+        experimentPanel.add(new Label("Saving path:"));
+        TextField pathField = new TextField(30);
+        experimentPanel.add(pathField);
+        Button browseButton = new Button("Browse");
+        experimentPanel.add(browseButton);
+
+        browseButton.addActionListener(e -> {
+            JFileChooser fc = new JFileChooser();
+            fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            fc.setCurrentDirectory(currentDir);
+            int result = fc.showOpenDialog(frame);
+            if (result == JFileChooser.APPROVE_OPTION) {
+                String dir = fc.getSelectedFile().getAbsolutePath();
+                currentDir = fc.getSelectedFile();
+                IJ.setProperty(DEFAULT_PATH_KEY, currentDir);
+                experimentPath = dir;
+                pathField.setText(dir);
+            }
+        });
+
         topPanel.add(experimentPanel, BorderLayout.NORTH);
 
 
@@ -121,17 +158,129 @@ public class PlateGeneratorCommand implements Command {
     // =================================================================
     private void onOK() {
         // Example: print a summary of collected data to the console/log
-        System.out.println("=== OK pressed ===");
-        System.out.println("Directories: " + directoryMap);
-        System.out.println("Notes: " + noteMap);
-        System.out.println("Modes: " + modeMap);
-        System.out.println("Files: " + fileMap);
+        IJLogger.info("=== OK pressed ===");
+        IJLogger.info("Directories: " + directoryMap);
+        IJLogger.info("Regex: " + regexMap);
+        IJLogger.info("Modes: " + modeMap);
+        IJLogger.info("Files: " + fileMap);
+        IJLogger.info("Screen name: " + experimentName);
+        IJLogger.info("Saving path: " + experimentPath);
         frame.dispose();
+
+        // generate the file <--> well mapping
+        Map<String, Map<String, Map<String, List<File>>>> finalFileMap = getPlateMapping(directoryMap, regexMap, modeMap, fileMap);
+        Map<String, Map<String, Map<String, Map<String, List<File>>>>> screenMap = new HashMap<>();
+        Map<String, String> screenOutputFolder = new LinkedHashMap<>();
+
+        screenOutputFolder.put(experimentName, experimentPath);
+        screenMap.put(experimentName, finalFileMap);
+
+        // generate companion.ome file
+        try {
+            PlateGenerator.createCompanionFileFromImages(screenMap, screenOutputFolder, WellPlateLayout.WELL_PLATE_96);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private void onCancel() {
         // Simply close the window without further action.
         frame.dispose();
+    }
+
+    /**
+     * Build the plate mapping and perform image <--> well assignment
+     *
+     * @param directoryMap
+     * @param regexMap
+     * @param modeMap
+     * @param fileMap
+     * @return
+     */
+    private Map<String, Map<String, Map<String, List<File>>>> getPlateMapping(Map<String, Map<String, String>> directoryMap,
+                                 Map<String, Map<String, String>> regexMap,
+                                 Map<String, Map<String, String>> modeMap,
+                                 Map<String, Map<String, Map<String, List<File>>>> fileMap){
+
+
+        Map<String, Map<String, Map<String, List<File>>>> finalFileMap = new LinkedHashMap<>();
+
+        // loop over plates
+        for(String plateName : modeMap.keySet()){
+            Map<String, String> plateAcquisitionModeMap = modeMap.get(plateName);
+            Map<String, Map<String, List<File>>> plateAcquisitionFileMap = new LinkedHashMap<>();
+
+            // loop over plate acquisitions linked to the current plate
+            for(String plateAcquisitionName : plateAcquisitionModeMap.keySet()){
+                String mode = plateAcquisitionModeMap.get(plateAcquisitionName);
+                Map<String, List<File>> wellFileMap;
+
+                // if FOLDER selected, parse the name of all images and assign them to the right well
+                if(mode.equals(Mode.FOLDER.name)){
+                    wellFileMap = parseFilesPerWell(directoryMap.get(plateName).get(plateAcquisitionName),
+                                                    regexMap.get(plateName).get(plateAcquisitionName));
+                }else{
+                    // if MANUAL selected, just copy the map already populated by the user
+                    wellFileMap = fileMap.get(plateName).get(plateAcquisitionName);
+                }
+                plateAcquisitionFileMap.put(plateAcquisitionName, wellFileMap);
+            }
+            finalFileMap.put(plateName, plateAcquisitionFileMap);
+        }
+        return finalFileMap;
+    }
+
+
+    /**
+     * Assign the images by well
+     *
+     * @param directory
+     * @param regex
+     * @return
+     */
+    private Map<String, List<File>> parseFilesPerWell(String directory, String regex){
+        Map<String, List<File>> wellFileMap = new LinkedHashMap<>();
+
+        // check that directory exists and contains images
+        File directoryFile = new File(directory);
+        if(!directoryFile.exists()){
+            IJLogger.error("The directory "+directory+" doesn't exist. Please select an existing folder containing images");
+            return wellFileMap;
+        }
+
+        File[] fileList = directoryFile.listFiles();
+        if(fileList == null || fileList.length == 0){
+            IJLogger.error("The directory "+directory+" doesn't contain any images. Please select an existing folder containing images");
+            return wellFileMap;
+        }
+
+        // filter out all hidden and weird files
+        List<File> filteredFiles = Arrays.stream(fileList)
+                .filter(e -> e.isFile() && !e.isHidden() && !e.getName().startsWith(".") && !e.getName().endsWith(".db"))
+                .collect(Collectors.toList());
+
+        // parse the image names
+        Pattern pattern = Pattern.compile(regex);
+        for (File filteredFile : filteredFiles) {
+            Matcher matcher = pattern.matcher(filteredFile.getName());
+            if(matcher.find()) {
+                // getting the well row & column
+                String wellRow = matcher.group("row").toUpperCase();
+                String wellColumn = matcher.group("column");
+                String wellId = wellRow + wellColumn;
+
+                // add the image to the corresponding well
+                List<File> matchedFileList = new ArrayList<>();
+                if(wellFileMap.containsKey(wellId)){
+                    matchedFileList = wellFileMap.get(wellId);
+                }
+                matchedFileList.add(filteredFile);
+                wellFileMap.put(wellId, matchedFileList);
+            }else {
+                IJLogger.error("The file '"+filteredFile.getName()+ "' is not correctly formatted in regard to the regex "+regex);
+            }
+        }
+        return wellFileMap;
     }
 
     // =================================================================
@@ -169,14 +318,14 @@ public class PlateGeneratorCommand implements Command {
         tui.manualRadio = new Checkbox("Manual selection", tui.radioGroup, false);
         tui.folderRadio.addItemListener(e -> {
             if (tui.folderRadio.getState()) {
-                storeMode(tui, tui.selectedPA, "FOLDER");
-                tui.switchLayout.show(tui.switchPanel, "FOLDER");
+                storeMode(tui, tui.selectedPA, Mode.FOLDER.name);
+                tui.switchLayout.show(tui.switchPanel, Mode.FOLDER.name);
             }
         });
         tui.manualRadio.addItemListener(e -> {
             if (tui.manualRadio.getState()) {
-                storeMode(tui, tui.selectedPA, "MANUAL");
-                tui.switchLayout.show(tui.switchPanel, "MANUAL");
+                storeMode(tui, tui.selectedPA, Mode.MANUAL.name);
+                tui.switchLayout.show(tui.switchPanel, Mode.MANUAL.name);
             }
         });
         radioPanel.add(tui.folderRadio);
@@ -190,8 +339,8 @@ public class PlateGeneratorCommand implements Command {
         tui.switchLayout = new CardLayout();
         tui.switchPanel = new Panel(tui.switchLayout);
 
-        tui.switchPanel.add(buildFolderPanel(tui), "FOLDER");
-        tui.switchPanel.add(buildManualPanel(tui), "MANUAL");
+        tui.switchPanel.add(buildFolderPanel(tui), Mode.FOLDER.name);
+        tui.switchPanel.add(buildManualPanel(tui), Mode.MANUAL.name);
         rightPanel.add(tui.switchPanel, BorderLayout.CENTER);
 
         tui.content.add(rightPanel, BorderLayout.CENTER);
@@ -256,7 +405,9 @@ public class PlateGeneratorCommand implements Command {
         folderPanel.add(browseButton, gbc);
 
         gbc.gridx = 0; gbc.gridy = 1;
-        folderPanel.add(new Label("Regex for well parsing:"), gbc);
+        Label regexLabel = new Label("Regex for well parsing:");
+        folderPanel.add(regexLabel, gbc);
+        addRegexDescriptionContextMenu(regexLabel);
 
         tui.noteField = new TextField(25);
         gbc.gridx = 1; gbc.gridwidth = 2;
@@ -290,8 +441,8 @@ public class PlateGeneratorCommand implements Command {
     // ---------------------------------------------------------------
     private Panel buildManualPanel(TabUI tui) {
         Panel manualPanel = new Panel(new GridLayout(8, 12, 3, 3));
-        String[] rows = {"A", "B", "C", "D", "E", "F", "G", "H"};
-        for (String r : rows) {
+
+        for (String r : ROWS) {
             for (int c = 1; c <= 12; c++) {
                 String well = r + c;
                 Button wb = new Button(well);
@@ -334,15 +485,15 @@ public class PlateGeneratorCommand implements Command {
         tui.infoLabel.setText("Selected PA: " + display);
 
         String mode = getMode(tui, paId);
-        if (mode == null) mode = "FOLDER";
-        if (mode.equals("FOLDER")) {
+        if (mode == null) mode = Mode.FOLDER.name;
+        if (mode.equals(Mode.FOLDER.name)) {
             tui.folderRadio.setState(true);
             tui.manualRadio.setState(false);
-            tui.switchLayout.show(tui.switchPanel, "FOLDER");
+            tui.switchLayout.show(tui.switchPanel, Mode.FOLDER.name);
         } else {
             tui.folderRadio.setState(false);
             tui.manualRadio.setState(true);
-            tui.switchLayout.show(tui.switchPanel, "MANUAL");
+            tui.switchLayout.show(tui.switchPanel, Mode.MANUAL.name);
         }
 
         String dir = getDirectory(tui, paId);
@@ -436,6 +587,21 @@ public class PlateGeneratorCommand implements Command {
         });
     }
 
+    private void addRegexDescriptionContextMenu(Label regexLabel) {
+        PopupMenu popup = new PopupMenu();
+        MenuItem renameItem = new MenuItem("Add two groups in the regex: 'row' for the well row and 'column' for the well column. \n" +
+                "The 'row' group must be a letter, not case sensitive ; the 'column' group must be a number.");
+        popup.add(renameItem);
+        regexLabel.add(popup);
+
+        regexLabel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) { maybeShowPopup(e, popup); }
+            @Override
+            public void mouseReleased(MouseEvent e) { maybeShowPopup(e, popup); }
+        });
+    }
+
     private void maybeShowPopup(MouseEvent e, PopupMenu popup) {
         if (e.isPopupTrigger()) {
             popup.show(e.getComponent(), e.getX(), e.getY());
@@ -509,7 +675,7 @@ public class PlateGeneratorCommand implements Command {
         }
 
         migrateTopLevelKey(directoryMap, oldName, newName);
-        migrateTopLevelKey(noteMap, oldName, newName);
+        migrateTopLevelKey(regexMap, oldName, newName);
         migrateTopLevelKey(modeMap, oldName, newName);
         migrateTopLevelKey(fileMap, oldName, newName);
 
@@ -531,7 +697,7 @@ public class PlateGeneratorCommand implements Command {
         String tabKey = tabNames.getOrDefault(tui.tabId, tui.tabId);
 
         migrateNestedKey(directoryMap, tabKey, oldName, newName);
-        migrateNestedKey(noteMap, tabKey, oldName, newName);
+        migrateNestedKey(regexMap, tabKey, oldName, newName);
         migrateNestedKey(modeMap, tabKey, oldName, newName);
         migrateNestedKey(fileMap, tabKey, oldName, newName);
 
@@ -577,14 +743,14 @@ public class PlateGeneratorCommand implements Command {
         if (paId == null) return;
         String tabKey = tabNames.getOrDefault(tui.tabId, tui.tabId);
         String paKey = tui.paNames.getOrDefault(paId, paId);
-        noteMap.computeIfAbsent(tabKey, k -> new LinkedHashMap<>()).put(paKey, note);
+        regexMap.computeIfAbsent(tabKey, k -> new LinkedHashMap<>()).put(paKey, note);
     }
 
     private String getNote(TabUI tui, String paId) {
         if (paId == null) return null;
         String tabKey = tabNames.getOrDefault(tui.tabId, tui.tabId);
         String paKey = tui.paNames.getOrDefault(paId, paId);
-        return noteMap.getOrDefault(tabKey, Collections.emptyMap()).get(paKey);
+        return regexMap.getOrDefault(tabKey, Collections.emptyMap()).get(paKey);
     }
 
     private void storeMode(TabUI tui, String paId, String mode) {
@@ -605,7 +771,7 @@ public class PlateGeneratorCommand implements Command {
     //  Public accessors (useful if you plug this into a bigger workflow)
     // =================================================================
     public Map<String, Map<String, String>> getDirectoryMap() { return directoryMap; }
-    public Map<String, Map<String, String>> getNoteMap() { return noteMap; }
+    public Map<String, Map<String, String>> getRegexMap() { return regexMap; }
     public Map<String, Map<String, Map<String, List<File>>>> getFileMap() { return fileMap; }
     public String getExperimentName() { return experimentName; }
     public Map<String, String> getTabNames() { return tabNames; }
