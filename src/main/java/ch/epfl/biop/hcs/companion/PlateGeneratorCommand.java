@@ -1,6 +1,7 @@
 package ch.epfl.biop.hcs.companion;
 import ch.epfl.biop.IJLogger;
 import ij.IJ;
+import net.imagej.ImageJ;
 import org.scijava.command.Command;
 import org.scijava.plugin.Plugin;
 
@@ -16,20 +17,19 @@ import java.util.stream.Collectors;
 import javax.swing.JFileChooser;
 
 /**
- * PA / Well manager UI for Fiji.
- *
+ * Plate / Plate Acquisition / Well manager UI for Fiji.
+ * <p>
  * Author: Claude.ai and Rémy Dornier
- *
+ * <p>
  * Data model (internal IDs never change, only display names do):
  *   directoryMap : tabId -> paId -> directory path     ("From folder" mode)
  *   noteMap      : tabId -> paId -> free text          ("From folder" mode)
  *   modeMap      : tabId -> paId -> "FOLDER" | "MANUAL"
  *   fileMap      : tabId -> paId -> well -> List<File>  ("Manual selection" mode)
- *
  *   tabNames     : tabId -> display name (defaults to tabId)
  *   TabUI.paNames: paId  -> display name (defaults to paId)
  */
-@Plugin(type = Command.class, menuPath = "Plugins>OMERO>Plate Generator")
+@Plugin(type = Command.class, menuPath = "Plugins>OMERO>Plate Companion Generator")
 public class PlateGeneratorCommand implements Command {
 
     // ----------------------------------------------------------------- data
@@ -48,7 +48,7 @@ public class PlateGeneratorCommand implements Command {
         FOLDER("Folder"),
         MANUAL("Manual");
 
-        protected final String name;
+        private final String name;
 
         Mode(String name){
             this.name = name;
@@ -76,7 +76,8 @@ public class PlateGeneratorCommand implements Command {
 
     /** Allows standalone testing without Fiji. */
     public static void main(String[] args) {
-        new PlateGeneratorCommand().run();
+        final ImageJ ij = new ImageJ();
+        ij.ui().showUI();
     }
 
     private void buildUI() {
@@ -86,7 +87,7 @@ public class PlateGeneratorCommand implements Command {
         Panel topPanel = new Panel(new BorderLayout());
 
         Panel experimentPanel = new Panel(new FlowLayout(FlowLayout.LEFT));
-        experimentPanel.add(new Label("Screen name:"));
+        experimentPanel.add(new Label("Companion file name:"));
         TextField experimentField = new TextField(30);
         experimentField.addTextListener(e -> experimentName = experimentField.getText());
         experimentPanel.add(experimentField);
@@ -165,7 +166,7 @@ public class PlateGeneratorCommand implements Command {
 
         // generate the file <--> well mapping
         Map<String, Map<String, Map<String, List<File>>>> finalFileMap = getPlateMapping(directoryMap, regexMap, modeMap, fileMap);
-        Map<String, Map<String, Map<String, Map<String, List<File>>>>> screenMap = new HashMap<>();
+        Map<String, Map<String, Map<String, Map<String, List<File>>>>> screenMap = new LinkedHashMap<>();
         Map<String, String> screenOutputFolder = new LinkedHashMap<>();
 
         screenOutputFolder.put(experimentName, experimentPath);
@@ -516,16 +517,16 @@ public class PlateGeneratorCommand implements Command {
     //  Well handling
     // =================================================================
     private void onWellClicked(TabUI tui, String well) {
-        if (tui.selectedPA == null) return;
-
         JFileChooser fc = new JFileChooser();
         fc.setMultiSelectionEnabled(true);
         fc.setCurrentDirectory(currentDir);
-        int result = fc.showOpenDialog(frame);
+        int result = fc.showOpenDialog(null);
         if (result == JFileChooser.APPROVE_OPTION) {
             File[] files = fc.getSelectedFiles();
-            fileMap.computeIfAbsent(tui.tabId, k -> new HashMap<>())
-                    .computeIfAbsent(tui.selectedPA, k -> new HashMap<>())
+            String tabKey = tabNames.getOrDefault(tui.tabId, tui.tabId);
+            String paKey = tui.paNames.getOrDefault(tui.selectedPA, tui.selectedPA);
+            fileMap.computeIfAbsent(tabKey, k -> new LinkedHashMap<>())
+                    .computeIfAbsent(paKey, k -> new LinkedHashMap<>())
                     .put(well, new ArrayList<>(Arrays.asList(files)));
             currentDir = fc.getSelectedFile();
             IJ.setProperty(DEFAULT_PATH_KEY, currentDir);
@@ -534,14 +535,17 @@ public class PlateGeneratorCommand implements Command {
     }
 
     private void refreshWellLabels(TabUI tui) {
+        String tabKey = tabNames.getOrDefault(tui.tabId, tui.tabId);
+        String paKey = tui.paNames.getOrDefault(tui.selectedPA, tui.selectedPA);
         Map<String, List<File>> wellFiles = fileMap
-                .getOrDefault(tui.tabId, Collections.emptyMap())
-                .getOrDefault(tui.selectedPA, Collections.emptyMap());
-
+                .getOrDefault(tabKey, Collections.emptyMap())
+                .getOrDefault(paKey, Collections.emptyMap());
         for (Map.Entry<String, Button> entry : tui.wellButtons.entrySet()) {
             String well = entry.getKey();
-            int count = wellFiles.getOrDefault(well, Collections.emptyList()).size();
-            entry.getValue().setLabel(count > 0 ? well + " (" + count + ")" : well);
+            Button btn = entry.getValue();
+            List<File> files = wellFiles.get(well);
+            int count = files == null ? 0 : files.size();
+            btn.setLabel(count > 0 ? (well + " (" + count + ")") : well);
         }
     }
 

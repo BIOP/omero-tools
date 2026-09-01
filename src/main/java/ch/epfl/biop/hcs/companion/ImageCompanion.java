@@ -50,6 +50,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Friendly class to handle the creation of an ome.model.Image,
+ * used as referenced object in a companion.ome file
+ */
 public class ImageCompanion {
     private final String name;
     private final String path;
@@ -443,18 +447,30 @@ public class ImageCompanion {
         private Image image = null;
         private int id = -1;
 
+        /**
+         * id of the image ; should be unique across the whole companion.ome file
+         *
+         * @param id
+         * @return
+         */
         public Builder setId(int id) {
             this.id = id;
             return this;
         }
 
+        /**
+         * name of the image that will be displayed on OMERO
+         *
+         * @param name
+         * @return
+         */
         public Builder setName(String name) {
             this.name = name;
             return this;
         }
 
         /**
-         * Path of the image file relative to the companion.ome file
+         * Path of the image file relative to the companion.ome file. Default: image name
          *
          * @param path
          * @return
@@ -464,140 +480,311 @@ public class ImageCompanion {
             return this;
         }
 
+        /**
+         * Image width
+         *
+         * @param sizeX
+         * @return
+         */
         public Builder setSizeX(int sizeX) {
             this.sizeX = sizeX;
             return this;
         }
 
+        /**
+         * Image height
+         *
+         * @param sizeY
+         * @return
+         */
         public Builder setSizeY(int sizeY) {
             this.sizeY = sizeY;
             return this;
         }
 
+        /**
+         * Stack size. Default 1
+         *
+         * @param sizeZ
+         * @return
+         */
         public Builder setSizeZ(int sizeZ) {
             this.sizeZ = sizeZ;
             return this;
         }
 
+        /**
+         * Number of channels for the image. Default 1
+         *
+         * @param sizeC
+         * @return
+         */
         public Builder setSizeC(int sizeC) {
             this.sizeC = sizeC;
             return this;
         }
 
+        /**
+         * Number of frames. Default 1
+         *
+         * @param sizeT
+         * @return
+         */
         public Builder setSizeT(int sizeT) {
             this.sizeT = sizeT;
             return this;
         }
 
+        /**
+         * Description of the image that will be displayed on OMERO. Default: empty
+         *
+         * @param description
+         * @return
+         */
         public Builder setDescription(String description) {
             this.description = description;
             return this;
         }
 
+        /**
+         * instrument linked to the image. Default: null
+         *
+         * @param instrument
+         * @return
+         */
         public Builder setInstrument(Instrument instrument) {
             this.instrument = instrument;
             return this;
         }
 
+        /**
+         * acquisition date of the image. Default: null
+         *
+         * @param acquisitionDate
+         * @return
+         */
         public Builder setAcquisitionDate(Timestamp acquisitionDate) {
             this.acquisitionDate = acquisitionDate;
             return this;
         }
 
+        /**
+         * objectiveSettings linked to the image. Default: null
+         *
+         * @param objectiveSettings
+         * @return
+         */
         public Builder setObjectiveSettings(ObjectiveSettings objectiveSettings) {
             this.objectiveSettings = objectiveSettings;
             return this;
         }
 
+        /**
+         * imagingEnvironment linked to the image. Default: null
+         *
+         * @param imagingEnvironment
+         * @return
+         */
         public Builder setImagingEnvironment(ImagingEnvironment imagingEnvironment) {
             this.imagingEnvironment = imagingEnvironment;
             return this;
         }
 
+        /**
+         * stageLabel linked to the image. Default: null
+         *
+         * @param stageLabel
+         * @return
+         */
         public Builder setStageLabel(StageLabel stageLabel) {
             this.stageLabel = stageLabel;
             return this;
         }
 
+        /**
+         * lightPath linked to the image. Default: null
+         *
+         * @param lightPath
+         * @return
+         */
         public Builder setLightPath(LightPath lightPath) {
             this.lightPath = lightPath;
             return this;
         }
 
+        /**
+         * lightPath linked to the image. Default: null
+         *
+         * @param lightSourceSettings
+         * @return
+         */
         public Builder setLightSourceSettings(LightSourceSettings lightSourceSettings) {
             this.lightSourceSettings = lightSourceSettings;
             return this;
         }
 
+        /**
+         * Bit-depth of the image (i.e. 8-bit, 16-bit, etc)
+         *
+         * @param pixelType
+         * @return
+         */
         public Builder setPixelType(PixelType pixelType) {
             this.pixelType = pixelType;
             return this;
         }
 
+        /**
+         * how many interleaved values exist for a pixel in a given channel
+         *
+         * @param samplesPerPixel
+         * @return
+         */
         public Builder setSamplesPerPixel(int samplesPerPixel) {
             this.samplesPerPixel = samplesPerPixel;
             return this;
         }
 
+        /**
+         * The order of how XYCZT are saved for this image
+         *
+         * @param dimensionOrder
+         * @return
+         */
         public Builder setDimensionOrder(DimensionOrder dimensionOrder) {
             this.dimensionOrder = dimensionOrder;
             return this;
         }
 
+        /**
+         * Physical size x
+         *
+         * @param pixelSizeX
+         * @return
+         */
         public Builder setPixelSizeX(Length pixelSizeX) {
             this.pixelSizeX = pixelSizeX;
             return this;
         }
 
+        /**
+         * Physical size y
+         *
+         * @param pixelSizeY
+         * @return
+         */
         public Builder setPixelSizeY(Length pixelSizeY) {
             this.pixelSizeY = pixelSizeY;
             return this;
         }
 
+        /**
+         * Physical size z. Default: null
+         *
+         * @param pixelSizeZ
+         * @return
+         */
         public Builder setPixelSizeZ(Length pixelSizeZ) {
             this.pixelSizeZ = pixelSizeZ;
             return this;
         }
 
+        /**
+         * Time interval between two frames. Default: null
+         *
+         * @param timeIncrement
+         * @return
+         */
         public Builder setTimeIncrement(Time timeIncrement) {
             this.timeIncrement = timeIncrement;
             return this;
         }
 
+        /**
+         * ome.model.Image object representing the image file. Default: null
+         *
+         * @param image
+         * @return
+         */
         public Builder setImage(Image image){
             this.image = image;
             return this;
         }
 
+        /**
+         * add one channel to the image
+         *
+         * @param channel
+         * @return
+         */
         public Builder addChannel(Channel channel){
             this.channels.add(channel);
             return this;
         }
 
+        /**
+         * add multiple channels to the image
+         *
+         * @param channels
+         * @return
+         */
         public Builder addChannels(List<Channel> channels){
             this.channels.addAll(channels);
             return this;
         }
 
+        /**
+         * adds all metadata read from image metadata to the image description, displayed on OMERO
+         *
+         * @param globalMetadata
+         * @return
+         */
         public Builder addGlobalMetadata(Map<String, String> globalMetadata){
             this.globalMetadata.putAll(globalMetadata);
             return this;
         }
 
+        /**
+         * adds specific metadata to the image description, displayed on OMERO
+         *
+         * @param key
+         * @param value
+         * @return
+         */
         public Builder addGlobalMetadata(String key, String value){
             this.globalMetadata.put(key, value);
             return this;
         }
 
+        /**
+         * Link a tag to the image on OMERO
+         *
+         * @param tag
+         */
         public void addTag(String tag) {
             this.tags.add(tag);
         }
 
+        /**
+         * Link tags to the image on OMERO
+         *
+         * @param tags
+         */
         public void addTags(List<String> tags) {
             this.tags.addAll(tags);
         }
 
+        /**
+         * Link key-value pairs to the image on OMERO, in a specific namespace.
+         * Default namespace if null: openmicroscopy.org/omero/client/mapAnnotation
+         *
+         * @param kvps
+         * @param namespace
+         */
         public void addKVPs(Map<String, String> kvps, String namespace) {
+            if(namespace == null) {
+                namespace = "openmicroscopy.org/omero/client/mapAnnotation";
+            }
             if (this.kvpsMapByNS.containsKey(namespace)) {
                 Map<String, String> kvp = this.kvpsMapByNS.get(namespace);
                 kvp.putAll(kvps);
@@ -607,8 +794,19 @@ public class ImageCompanion {
             }
         }
 
+        /**
+         * Link one key-value pair to the image on OMERO, in a specific namespace.
+         * Default namespace if null: openmicroscopy.org/omero/client/mapAnnotation
+         *
+         * @param key
+         * @param value
+         * @param namespace
+         */
         public void addKVP(String key, String value, String namespace) {
             Map<String, String> kvp;
+            if(namespace == null) {
+                namespace = "openmicroscopy.org/omero/client/mapAnnotation";
+            }
             if (this.kvpsMapByNS.containsKey(namespace)) {
                 kvp = this.kvpsMapByNS.get(namespace);
             }else{
@@ -618,6 +816,11 @@ public class ImageCompanion {
             this.kvpsMapByNS.put(namespace, kvp);
         }
 
+        /**
+         * build the ImageCompanion object based on user inputs
+         *
+         * @return
+         */
         public ImageCompanion build(){
             // replace missing fields by their default values, when possible
             if(this.sizeZ == 0){

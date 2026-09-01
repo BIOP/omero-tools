@@ -27,7 +27,10 @@ import ome.xml.model.Plate;
 import ome.xml.model.enums.NamingConvention;
 import ome.xml.model.primitives.PositiveInteger;
 
-
+/**
+ * Friendly class to handle the creation of an ome.model.Plate,
+ * used as referenced object in a companion.ome file
+ */
 public class PlateCompanion {
     private final String name;
     private final NamingConvention columnNamingConvention;
@@ -146,41 +149,91 @@ public class PlateCompanion {
         private String description = "";
         private Plate plate = null;
 
+        /**
+         * Name of the plate.
+         *
+         * Warning: the plate name is NOT displayed on OMERO, due to a bug of the importer.
+         * Therefore, the plate name is added to the plate description.
+         *
+         * @param name
+         * @return
+         */
         public Builder setName(String name) {
             this.name = name;
             return this;
         }
 
+        /**
+         * set the plate naming convention for columns. Picked from {@link WellPlateLayout}
+         *
+         * @param columnNamingConvention
+         * @return
+         */
         public Builder setColumnNamingConvention(NamingConvention columnNamingConvention) {
             this.columnNamingConvention = columnNamingConvention;
             return this;
         }
 
+        /**
+         * set the plate naming convention for rows. Picked from {@link WellPlateLayout}
+         *
+         * @param rowNamingConvention
+         * @return
+         */
         public Builder setRowNamingConvention(NamingConvention rowNamingConvention) {
             this.rowNamingConvention = rowNamingConvention;
             return this;
         }
 
+        /**
+         * set the number of rows in the plate. Picked from {@link WellPlateLayout}
+         *
+         * @param rows
+         * @return
+         */
         public Builder setNRows(int rows) {
             this.rows = rows;
             return this;
         }
 
+        /**
+         * set the number of columns in the plate. Picked from {@link WellPlateLayout}
+         *
+         * @param columns
+         * @return
+         */
         public Builder setNColumns(int columns) {
             this.columns = columns;
             return this;
         }
 
+        /**
+         * Description of the plate that will be displayed on OMERO. Default: empty
+         *
+         * @param description
+         * @return
+         */
         public Builder setDescription(String description) {
             this.description = description;
             return this;
         }
 
+        /**
+         * ome.model.Plate object. Default: null
+         *
+         * @param plate
+         * @return
+         */
         public Builder setPlate(Plate plate){
             this.plate = plate;
             return this;
         }
 
+        /**
+         * build the PlateCompanion object based on user inputs
+         *
+         * @return
+         */
         public PlateCompanion build(){
             // replace missing fields by their default values, when possible
             if(this.plate == null){

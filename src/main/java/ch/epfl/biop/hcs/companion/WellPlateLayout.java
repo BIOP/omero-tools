@@ -2,6 +2,9 @@ package ch.epfl.biop.hcs.companion;
 
 import ome.xml.model.enums.NamingConvention;
 
+/**
+ * List the different sizes of supported plates on OMERO
+ */
 public enum WellPlateLayout {
 
     WELL_PLATE_2("2-well-plate",
@@ -64,11 +67,11 @@ public enum WellPlateLayout {
             NamingConvention.LETTER,
             NamingConvention.NUMBER);
 
-    protected final String name;
-    protected final int rows;
-    protected final int columns;
-    protected final NamingConvention columnNamingConvention;
-    protected final NamingConvention rowNamingConvention;
+    final String name;
+    final int rows;
+    final int columns;
+    final NamingConvention columnNamingConvention;
+    final NamingConvention rowNamingConvention;
 
     WellPlateLayout(String name, int rows, int columns, NamingConvention rowConv, NamingConvention colConv){
         this.name = name;

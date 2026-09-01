@@ -154,7 +154,8 @@ public class PlateGenerator {
      *
      * @throws Exception
      */
-    public static void createCompanionFile(Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenCompanionMap, Map<String, String> screenSavingPath) throws Exception {
+    public static void createCompanionFile(Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenCompanionMap,
+                                           Map<String, String> screenSavingPath) throws Exception {
         Map<WellCompanion, String> createdWellMap = new HashMap<>();
 
         // loop over the screens
@@ -205,7 +206,8 @@ public class PlateGenerator {
 
 
     /**
-     * Convenient class to store the Image object and its associated metadata, read from the corresponding image file.
+     * Convenient class to store the Image object and its associated metadata,
+     * read from the corresponding image file.
      */
     public static class ImageWithMetadata {
         private final Image image;

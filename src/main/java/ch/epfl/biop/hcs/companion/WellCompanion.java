@@ -24,6 +24,10 @@ package ch.epfl.biop.hcs.companion;
 import ome.xml.model.Well;
 import ome.xml.model.primitives.NonNegativeInteger;
 
+/**
+ * Friendly class to handle the creation of an ome.model.Well,
+ * used as referenced object in a companion.ome file
+ */
 public class WellCompanion {
     private final int row;
     private final int column;
@@ -104,21 +108,44 @@ public class WellCompanion {
         private int column = -1;
         private Well well = null;
 
+        /**
+         * row id of the well. Starting at 0
+         *
+         * @param row
+         * @return
+         */
         public Builder setRow(int row) {
             this.row = row;
             return this;
         }
 
+        /**
+         * column id of the well. Starting at 0
+         *
+         * @param column
+         * @return
+         */
         public Builder setColumn(int column) {
             this.column = column;
             return this;
         }
 
+        /**
+         * ome.model.Well object. Default: null
+         *
+         * @param well
+         * @return
+         */
         public Builder setWell(Well well){
             this.well = well;
             return this;
         }
 
+        /**
+         * build the WellCompanion object based on user inputs
+         *
+         * @return
+         */
         public WellCompanion build(){
             checkIntegrity();
             return new WellCompanion(this.well,
