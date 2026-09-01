@@ -52,6 +52,7 @@ import java.util.Map;
 
 public class ImageCompanion {
     private final String name;
+    private final String path;
     private final int id;
     private final Timestamp acquisitionDate;
     private final String description;
@@ -84,7 +85,9 @@ public class ImageCompanion {
      * to generate the ImageCompanion instance. {@link Builder}
      *
      * @param image                 the Image object
+     * @param id                    unique identifier of the image
      * @param name                  name of the image that will be displayed on OMERO
+     * @param path                  path of the image relative to the companion.ome file
      * @param description           description of the images that will be displayed on OMERO
      * @param sizeX                 image width
      * @param sizeY                 image height
@@ -113,6 +116,7 @@ public class ImageCompanion {
     private ImageCompanion(Image image,
                            int id,
                            String name,
+                           String path,
                            String description,
                            int sizeX,
                            int sizeY,
@@ -141,6 +145,7 @@ public class ImageCompanion {
         this.image = image;
         this.id = id;
         this.name = name;
+        this.path = path;
         this.description = description;
         this.sizeX = sizeX;
         this.sizeY = sizeY;
@@ -286,7 +291,11 @@ public class ImageCompanion {
 
         // Create <UUID/> under <TiffData/>
         UUID uuid = new UUID();
-        uuid.setFileName(image.getName());
+        if(this.path.isEmpty()) {
+            uuid.setFileName(image.getName());
+        }else{
+            uuid.setFileName(this.path.replace("\\", "/"));
+        }
         uuid.setValue("urn:uuid:"+java.util.UUID.randomUUID());
         tiffData.setUUID(uuid);
 
@@ -406,6 +415,7 @@ public class ImageCompanion {
      */
     public static class Builder{
         private String name = "";
+        private String path = "";
         private Timestamp acquisitionDate = null;
         private String description = "";
         private Instrument instrument = null;
@@ -440,6 +450,17 @@ public class ImageCompanion {
 
         public Builder setName(String name) {
             this.name = name;
+            return this;
+        }
+
+        /**
+         * Path of the image file relative to the companion.ome file
+         *
+         * @param path
+         * @return
+         */
+        public Builder setPath(String path) {
+            this.path = path;
             return this;
         }
 
@@ -619,6 +640,7 @@ public class ImageCompanion {
             return new ImageCompanion(this.image,
                     this.id,
                     this.name,
+                    this.path,
                     this.description,
                     this.sizeX,
                     this.sizeY,

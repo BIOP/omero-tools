@@ -1,7 +1,6 @@
 package ch.epfl.biop.hcs.companion;
 import ch.epfl.biop.IJLogger;
 import ij.IJ;
-import ome.xml.model.enums.NamingConvention;
 import org.scijava.command.Command;
 import org.scijava.plugin.Plugin;
 
@@ -70,9 +69,6 @@ public class PlateGeneratorCommand implements Command {
     private File currentDir = IJ.getProperty(DEFAULT_PATH_KEY) == null ? new File("") : ((File)IJ.getProperty(DEFAULT_PATH_KEY));
 
 
-    // =================================================================
-    //  Fiji entry point
-    // =================================================================
     @Override
     public void run() {
         EventQueue.invokeLater(this::buildUI);
@@ -766,15 +762,6 @@ public class PlateGeneratorCommand implements Command {
         String paKey = tui.paNames.getOrDefault(paId, paId);
         return modeMap.getOrDefault(tabKey, Collections.emptyMap()).get(paKey);
     }
-
-    // =================================================================
-    //  Public accessors (useful if you plug this into a bigger workflow)
-    // =================================================================
-    public Map<String, Map<String, String>> getDirectoryMap() { return directoryMap; }
-    public Map<String, Map<String, String>> getRegexMap() { return regexMap; }
-    public Map<String, Map<String, Map<String, List<File>>>> getFileMap() { return fileMap; }
-    public String getExperimentName() { return experimentName; }
-    public Map<String, String> getTabNames() { return tabNames; }
 
     // ================= Inner class =================
 

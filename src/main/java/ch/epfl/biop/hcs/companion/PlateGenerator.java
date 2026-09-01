@@ -60,6 +60,7 @@ public class PlateGenerator {
         for(String screenId : screenMap.keySet()){
             Map<String, Map<String, Map<String, List<File>>>> plateMap = screenMap.get(screenId);
             Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>> plateCompanionMap = new LinkedHashMap<>();
+            String screenPath = screenSavingPath.get(screenId);
 
             // loop over the plates attached to the current screen
             for(String plateId : plateMap.keySet()){
@@ -112,6 +113,7 @@ public class PlateGenerator {
                                     .setId(imageCounter++)
                                     .addGlobalMetadata(imageWithMetadata.getMetadata())
                                     .setImage(image)
+                                    .setPath(imageFile.getAbsolutePath().replace(screenPath, ""))
                                     .build();
                             imageCompanionList.add(imageCompanion);
                         }
