@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="f3445aff-5bdc-4997-ad58-b62047ab088c" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2016-06 http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd">
+<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="bad69f09-8488-47c2-8aad-1b9080e8f5bd" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2016-06 http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd">
     <Plate ColumnNamingConvention="number" Columns="12" ID="Plate:0" Name="MyPlate1" RowNamingConvention="letter" Rows="8">
         <Description>MyPlate1</Description>
         <Well Column="1" ID="Well:0:0" Row="1">
@@ -23,24 +23,24 @@
         </PlateAcquisition>
     </Plate>
     <Image ID="Image:0" Name="1a.tif">
-        <AcquisitionDate>2026-09-08T11:45:19.627</AcquisitionDate>
+        <AcquisitionDate>2026-09-08T14:40:05.911</AcquisitionDate>
         <Pixels DimensionOrder="XYCTZ" ID="Pixels:-1" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
             <Channel ID="Channel:-1:0" SamplesPerPixel="3">
                 <LightPath/>
             </Channel>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
-                <UUID FileName="1a.tif">urn:uuid:b272bbb6-ab06-4b81-ae15-305222ad8b66</UUID>
+                <UUID FileName="1a.tif">urn:uuid:7323c4fa-517b-4033-adbe-e6b00fdb5639</UUID>
             </TiffData>
         </Pixels>
     </Image>
     <Image ID="Image:1" Name="6b.tif">
-        <AcquisitionDate>2026-09-08T11:45:19.647</AcquisitionDate>
+        <AcquisitionDate>2026-09-08T14:40:05.930</AcquisitionDate>
         <Pixels DimensionOrder="XYCTZ" ID="Pixels:-1" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
             <Channel ID="Channel:-1:0" SamplesPerPixel="3">
                 <LightPath/>
             </Channel>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
-                <UUID FileName="6b.tif">urn:uuid:6cdb2a3b-94e0-4fcc-9f76-1cbae49753f9</UUID>
+                <UUID FileName="6b.tif">urn:uuid:996d0e7f-2370-4335-8b55-8596073bb906</UUID>
             </TiffData>
         </Pixels>
     </Image>

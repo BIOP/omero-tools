@@ -7,8 +7,13 @@ import ome.units.UNITS;
 import ome.units.quantity.Length;
 import ome.xml.meta.OMEXMLMetadataRoot;
 import ome.xml.model.Channel;
+import ome.xml.model.ImagingEnvironment;
+import ome.xml.model.LightPath;
+import ome.xml.model.LightSourceSettings;
+import ome.xml.model.ObjectiveSettings;
 import ome.xml.model.Plate;
 import ome.xml.model.PlateAcquisition;
+import ome.xml.model.StageLabel;
 import ome.xml.model.Well;
 import ome.xml.model.enums.DimensionOrder;
 import ome.xml.model.enums.NamingConvention;
@@ -277,7 +282,7 @@ public class TestMethods {
         channels.add(new Channel());
         channels.add(new Channel());
         Map<String, String> metadata = new HashMap<>();
-        metadata.put("tes,", "test");
+        metadata.put("test,", "test");
         assertDoesNotThrow(() -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(metadata)
@@ -286,11 +291,102 @@ public class TestMethods {
                 .setPixelType(PixelType.UINT8)
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setSizeC(3)
-                .setSizeT(3)
+                .setSizeT(1)
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
+                .addChannels(channels)
+                .build());
+    }
+
+    @Test
+    void testImageCompanionMissingInstrument(){
+        List<Channel> channels = new ArrayList<>();
+        channels.add(new Channel());
+        channels.add(new Channel());
+        assertThrows(Exception.class, () -> new ImageCompanion.Builder()
+                .setName("Image")
+                .addGlobalMetadata(new HashMap<>())
+                .setPixelSizeY(new Length(5, UNITS.MICROMETER))
+                .setPixelSizeX(new Length(5, UNITS.MICROMETER))
+                .setPixelType(PixelType.UINT8)
+                .setDimensionOrder(DimensionOrder.XYCTZ)
+                .setSizeC(3)
+                .setSizeT(1)
+                .setSizeZ(1)
+                .setSizeY(28)
+                .setSizeX(28)
+                .setAcquisitionDate(new Timestamp(Instant.now()))
+                .setObjectiveSettings(new ObjectiveSettings())
+                .addChannels(channels)
+                .build());
+
+        assertThrows(Exception.class, () -> new ImageCompanion.Builder()
+                .setName("Image")
+                .addGlobalMetadata(new HashMap<>())
+                .setPixelSizeY(new Length(5, UNITS.MICROMETER))
+                .setPixelSizeX(new Length(5, UNITS.MICROMETER))
+                .setPixelType(PixelType.UINT8)
+                .setDimensionOrder(DimensionOrder.XYCTZ)
+                .setSizeC(3)
+                .setSizeT(1)
+                .setSizeZ(1)
+                .setSizeY(28)
+                .setSizeX(28)
+                .setAcquisitionDate(new Timestamp(Instant.now()))
+                .setLightPath(new LightPath())
+                .addChannels(channels)
+                .build());
+
+        assertThrows(Exception.class, () -> new ImageCompanion.Builder()
+                .setName("Image")
+                .addGlobalMetadata(new HashMap<>())
+                .setPixelSizeY(new Length(5, UNITS.MICROMETER))
+                .setPixelSizeX(new Length(5, UNITS.MICROMETER))
+                .setPixelType(PixelType.UINT8)
+                .setDimensionOrder(DimensionOrder.XYCTZ)
+                .setSizeC(3)
+                .setSizeT(1)
+                .setSizeZ(1)
+                .setSizeY(28)
+                .setSizeX(28)
+                .setAcquisitionDate(new Timestamp(Instant.now()))
+                .setImagingEnvironment(new ImagingEnvironment())
+                .addChannels(channels)
+                .build());
+
+        assertThrows(Exception.class, () -> new ImageCompanion.Builder()
+                .setName("Image")
+                .addGlobalMetadata(new HashMap<>())
+                .setPixelSizeY(new Length(5, UNITS.MICROMETER))
+                .setPixelSizeX(new Length(5, UNITS.MICROMETER))
+                .setPixelType(PixelType.UINT8)
+                .setDimensionOrder(DimensionOrder.XYCTZ)
+                .setSizeC(3)
+                .setSizeT(1)
+                .setSizeZ(1)
+                .setSizeY(28)
+                .setSizeX(28)
+                .setAcquisitionDate(new Timestamp(Instant.now()))
+                .setLightSourceSettings(new LightSourceSettings())
+                .addChannels(channels)
+                .build());
+
+        assertThrows(Exception.class, () -> new ImageCompanion.Builder()
+                .setName("Image")
+                .addGlobalMetadata(new HashMap<>())
+                .setPixelSizeY(new Length(5, UNITS.MICROMETER))
+                .setPixelSizeX(new Length(5, UNITS.MICROMETER))
+                .setPixelType(PixelType.UINT8)
+                .setDimensionOrder(DimensionOrder.XYCTZ)
+                .setSizeC(3)
+                .setSizeT(1)
+                .setSizeZ(1)
+                .setSizeY(28)
+                .setSizeX(28)
+                .setAcquisitionDate(new Timestamp(Instant.now()))
+                .setStageLabel(new StageLabel())
                 .addChannels(channels)
                 .build());
     }

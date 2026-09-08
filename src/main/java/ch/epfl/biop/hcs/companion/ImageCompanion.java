@@ -905,6 +905,21 @@ public class ImageCompanion {
                 if(this.channels.isEmpty()){
                     throw new RuntimeException("No channels are no provided for the image. Please give least one channel by adding .addChannel() or .addChannels() to the builder");
                 }
+                if(this.instrument == null && this.objectiveSettings != null){
+                    throw new RuntimeException("ObjectiveSettings are provided without any instrument. You also need to set the instrument");
+                }
+                if(this.instrument == null && this.lightSourceSettings != null){
+                    throw new RuntimeException("LightSourceSettings are provided without any instrument. You also need to set the instrument");
+                }
+                if(this.instrument == null && this.imagingEnvironment != null){
+                    throw new RuntimeException("ImagingEnvironment are provided without any instrument. You also need to set the instrument");
+                }
+                if(this.instrument == null && this.lightPath != null){
+                    throw new RuntimeException("LightPath are provided without any instrument. You also need to set the instrument");
+                }
+                if(this.instrument == null && this.stageLabel != null){
+                    throw new RuntimeException("StageLabel are provided without any instrument. You also need to set the instrument");
+                }
             }
         }
     }

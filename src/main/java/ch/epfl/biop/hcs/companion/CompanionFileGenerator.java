@@ -249,6 +249,10 @@ class CompanionFileGenerator {
         if(tags != null && !tags.isEmpty()) {
             imageTagsMap.put(id, tags);
         }
+
+        if(this.instrument == null && image.getLinkedInstrument() != null){
+            setInstrument(image.getLinkedInstrument());
+        }
         return id;
     }
 
@@ -256,15 +260,12 @@ class CompanionFileGenerator {
      * Set the instrument object related to the acquisition
      *
      * @param instrument
-     * @return the instrument ID
      */
-    protected String setInstrument(Instrument instrument){
-        String id = "Instrument:"+instrumentIndex++;
+    private void setInstrument(Instrument instrument){
+        String id = "Instrument:"+instrumentIndex;
         instrument.setID(id);
         this.instrument = instrument;
-        IJLogger.info(id+"created and set for all images");
-
-        return id;
+        IJLogger.info(id+" created and set for all images");
     }
 
     /**
