@@ -209,10 +209,10 @@ public class ImageCompanion {
             for (String key: this.globalMetadata.keySet()){
                 metadata.append("\n").append(key).append(": ").append(this.globalMetadata.get(key));
             }
-            if(!image.getDescription().isEmpty()) {
-                image.setDescription(image.getDescription() + "\n" + metadata);
-            } else {
+            if(image.getDescription() == null || image.getDescription().isEmpty()) {
                 image.setDescription(metadata.toString());
+            } else {
+                image.setDescription(image.getDescription() + "\n" + metadata);
             }
         }
 

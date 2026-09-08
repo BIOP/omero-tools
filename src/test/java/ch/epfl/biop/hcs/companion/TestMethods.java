@@ -20,6 +20,7 @@ import org.junit.jupiter.api.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -267,6 +268,30 @@ public class TestMethods {
                 .setSizeX(28)
                 .setSizeY(28)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
+                .build());
+    }
+
+    @Test
+    void testImageCompanionMissingDescriptionButNotMetadata(){
+        List<Channel> channels = new ArrayList<>();
+        channels.add(new Channel());
+        channels.add(new Channel());
+        Map<String, String> metadata = new HashMap<>();
+        metadata.put("tes,", "test");
+        assertDoesNotThrow(() -> new ImageCompanion.Builder()
+                .setName("Image")
+                .addGlobalMetadata(metadata)
+                .setPixelSizeY(new Length(5, UNITS.MICROMETER))
+                .setPixelSizeX(new Length(5, UNITS.MICROMETER))
+                .setPixelType(PixelType.UINT8)
+                .setDimensionOrder(DimensionOrder.XYCTZ)
+                .setSizeC(3)
+                .setSizeT(3)
+                .setSizeZ(1)
+                .setSizeY(28)
+                .setSizeX(28)
+                .setAcquisitionDate(new Timestamp(Instant.now()))
+                .addChannels(channels)
                 .build());
     }
 
