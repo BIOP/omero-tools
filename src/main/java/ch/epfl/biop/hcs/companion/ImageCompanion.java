@@ -822,6 +822,8 @@ public class ImageCompanion {
          * @return
          */
         public ImageCompanion build(){
+            IJLogger.info("Creating new image companion...");
+
             // replace missing fields by their default values, when possible
             if(this.sizeZ == 0){
                 this.sizeZ = 1;

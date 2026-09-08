@@ -64,6 +64,7 @@ package ch.epfl.biop.hcs.companion;
  */
 
 
+import ch.epfl.biop.IJLogger;
 import ome.xml.model.Image;
 import ome.xml.model.Instrument;
 import ome.xml.model.MapAnnotation;
@@ -154,6 +155,7 @@ class CompanionFileGenerator {
     protected String addPlate(PlateCompanion plateCompanion){
         String id = "Plate:"+plateIndex;
         Plate plate = plateCompanion.createPlate();
+        IJLogger.info(id+" with name '"+plate.getName()+"' created");
         plate.setID(id);
         plateMap.put(id, plate);
         plateWellIdsMap.put(String.valueOf(plateIndex++), 0);
@@ -172,6 +174,8 @@ class CompanionFileGenerator {
         int wellIndex = plateWellIdsMap.get(plateIndex);
         String id = "Well:"+plateIndex+":"+wellIndex;
         Well well = wellCompanion.createWell();
+        IJLogger.info(id+" at position R"+well.getRow().getValue()+" C"+well.getColumn().getValue()+" created and linked to "+plateId);
+
         well.setID(id);
         wellMap.put(id, well);
         wellWellSampleIdsMap.put(plateIndex+":"+wellIndex, 0);
@@ -214,6 +218,7 @@ class CompanionFileGenerator {
         }
         paIdList.add(id);
         platePlateAcquisitionMap.put(plate.getID(), paIdList);
+        IJLogger.info(id+" with name '"+plateAcquisitionName+"' created and linked to "+plateId);
 
         return id;
     }
@@ -233,6 +238,7 @@ class CompanionFileGenerator {
         imageMap.put(id, image);
         imageWellMap.put(id, wellId);
         imagePlateAcquisitionMap.put(id, plateAcquisitionId);
+        IJLogger.info(id+" with name '"+image.getName()+"' created and linked to "+wellId+" and "+plateAcquisitionId);
 
         // create tags and key-value pairs
         List<MapAnnotation> keyValues = imageCompanion.createMapAnnotations();
@@ -256,6 +262,8 @@ class CompanionFileGenerator {
         String id = "Instrument:"+instrumentIndex++;
         instrument.setID(id);
         this.instrument = instrument;
+        IJLogger.info(id+"created and set for all images");
+
         return id;
     }
 
@@ -283,7 +291,9 @@ class CompanionFileGenerator {
         // Produce string XML
         String companionPath = parentPath + File.separator + filename + ".companion.ome";
         try(OutputStream outputStream = new FileOutputStream(companionPath)){
+            IJLogger.info("Writing the companion.ome file...");
             outputStream.write(CompanionFileGenerator.asString(document).getBytes());
+            IJLogger.info("companion.ome file saved in "+companionPath);
             return companionPath;
         } catch(Exception e){
             e.printStackTrace();
@@ -295,6 +305,7 @@ class CompanionFileGenerator {
      * create the full XML metadata (plate, images, channels, annotations....)
      */
     private void build() {
+        IJLogger.info("Building companion.ome file...");
         // create a new OME-XML metadata instance
         ome = new OME();
 
@@ -303,13 +314,17 @@ class CompanionFileGenerator {
 
         if(instrument != null) {
             ome.addInstrument(instrument);
+            IJLogger.info(instrument.getID()+" added to the companion.ome file...");
         }
 
         // create Plates node
         if(plateMap.isEmpty()) {
             throw new RuntimeException("You first need to set the plate by calling setPlate() method");
         }
-        plateMap.forEach((plateId, plate)->ome.addPlate(makePlate(plate, plateId)));
+        plateMap.forEach((plateId, plate)->{
+            ome.addPlate(makePlate(plate, plateId));
+            IJLogger.info(plateId+" added to the companion.ome file...");
+        });
 
         for (String imageId : imageMap.keySet()) {
             Image image = imageMap.get(imageId);
@@ -326,6 +341,7 @@ class CompanionFileGenerator {
 
             // create an Image node in the ome-xml
             ome.addImage(makeImage(image, instrument, kvps, tags));
+            IJLogger.info(imageId+" added to the companion.ome file...");
         }
 
         // add annotation nodes

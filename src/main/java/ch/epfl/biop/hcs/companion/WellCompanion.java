@@ -21,6 +21,7 @@
  */
 package ch.epfl.biop.hcs.companion;
 
+import ch.epfl.biop.IJLogger;
 import ome.xml.model.Well;
 import ome.xml.model.primitives.NonNegativeInteger;
 
@@ -57,6 +58,8 @@ public class WellCompanion {
      * @return the Well object
      */
     protected Well createWell(){
+        IJLogger.info("Building well from well companion...");
+
         Well well;
         if(this.well != null) {
             well = this.well;
@@ -147,6 +150,7 @@ public class WellCompanion {
          * @return
          */
         public WellCompanion build(){
+            IJLogger.info("Creating new well companion...");
             checkIntegrity();
             return new WellCompanion(this.well,
                     this.row,

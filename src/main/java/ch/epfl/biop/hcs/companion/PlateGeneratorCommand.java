@@ -165,6 +165,7 @@ public class PlateGeneratorCommand implements Command {
         frame.dispose();
 
         // generate the file <--> well mapping
+        IJLogger.info("Building plate mapping and assigning images to the right wells...");
         Map<String, Map<String, Map<String, List<File>>>> finalFileMap = getPlateMapping(directoryMap, regexMap, modeMap, fileMap);
         Map<String, Map<String, Map<String, Map<String, List<File>>>>> screenMap = new LinkedHashMap<>();
         Map<String, String> screenOutputFolder = new LinkedHashMap<>();
@@ -174,7 +175,9 @@ public class PlateGeneratorCommand implements Command {
 
         // generate companion.ome file
         try {
+            IJLogger.info("Starting companion.ome file...");
             PlateGenerator.createCompanionFileFromImages(screenMap, screenOutputFolder, WellPlateLayout.WELL_PLATE_96);
+            IJLogger.info("Companion.ome file created !");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

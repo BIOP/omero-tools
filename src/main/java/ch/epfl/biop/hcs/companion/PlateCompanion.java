@@ -77,6 +77,8 @@ public class PlateCompanion {
      * @return the Plate object
      */
     protected Plate createPlate(){
+        IJLogger.info("Building plate from plate companion...");
+
         Plate plate;
         if(this.plate != null) {
             plate = this.plate;
@@ -235,6 +237,8 @@ public class PlateCompanion {
          * @return
          */
         public PlateCompanion build(){
+            IJLogger.info("Creating new plate companion...");
+
             // replace missing fields by their default values, when possible
             if(this.plate == null){
                 if(this.rows <= 0){
