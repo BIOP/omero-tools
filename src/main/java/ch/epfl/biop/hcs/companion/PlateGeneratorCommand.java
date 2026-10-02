@@ -304,7 +304,7 @@ public class PlateGeneratorCommand implements Command {
         scrollPane.add(wrapper);
         tui.content.add(scrollPane, BorderLayout.WEST);
 
-        Button newPAButton = new Button("New run");
+        Button newPAButton = new Button("+ New run");
         newPAButton.addActionListener(e -> addPA(tui));
         tui.paButtonsPanel.add(newPAButton);
 
@@ -482,7 +482,7 @@ public class PlateGeneratorCommand implements Command {
         }
 
         String display = tui.paNames.getOrDefault(paId, paId);
-        tui.infoLabel.setText("Selected PA: " + display);
+        tui.infoLabel.setText("Selected run: " + display);
 
         String mode = getMode(tui, paId);
         if (mode == null) mode = Mode.FOLDER.name;

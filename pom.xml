@@ -31,7 +31,7 @@
 
 	<developers>
 		<developer>
-			<id>RDornier</id>
+			<id>Rdornier</id>
 			<name>Rémy Dornier</name>
 			<url>https://www.epfl.ch/research/facilities/ptbiop/staff/</url>
 			<roles>
@@ -63,7 +63,7 @@
             <name>Rémy Dornier</name>
             <url>https://www.epfl.ch/research/facilities/ptbiop/staff/</url>
             <roles><role>founder</role></roles>
-            <properties><id>RDornier</id></properties>
+            <properties><id>Rdornier</id></properties>
         </contributor>
         <contributor>
             <name>Arne Seitz</name>
