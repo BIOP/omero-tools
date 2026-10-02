@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="99ad8baa-633e-49c9-9d4d-f2e4f694e3c7" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2016-06 http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd">
+    <Plate ColumnNamingConvention="number" Columns="12" ID="Plate:0" Name="plate#1" RowNamingConvention="letter" Rows="8">
+        <Description>plate#1</Description>
+        <Well Column="1" ID="Well:0:0" Row="1">
+            <WellSample ID="WellSample:0:0:0" Index="1">
+                <ImageRef ID="Image:0"/>
+            </WellSample>
+            <WellSample ID="WellSample:0:0:1" Index="7">
+                <ImageRef ID="Image:6"/>
+            </WellSample>
+        </Well>
+        <Well Column="1" ID="Well:0:1" Row="0">
+            <WellSample ID="WellSample:0:1:0" Index="2">
+                <ImageRef ID="Image:1"/>
+            </WellSample>
+            <WellSample ID="WellSample:0:1:1" Index="8">
+                <ImageRef ID="Image:7"/>
+            </WellSample>
+        </Well>
+        <Well Column="1" ID="Well:0:2" Row="2">
+            <WellSample ID="WellSample:0:2:0" Index="3">
+                <ImageRef ID="Image:2"/>
+            </WellSample>
+            <WellSample ID="WellSample:0:2:1" Index="12">
+                <ImageRef ID="Image:11"/>
+            </WellSample>
+        </Well>
+        <Well Column="2" ID="Well:0:3" Row="3">
+            <WellSample ID="WellSample:0:3:0" Index="4">
+                <ImageRef ID="Image:3"/>
+            </WellSample>
+        </Well>
+        <Well Column="3" ID="Well:0:4" Row="4">
+            <WellSample ID="WellSample:0:4:0" Index="5">
+                <ImageRef ID="Image:4"/>
+            </WellSample>
+        </Well>
+        <Well Column="4" ID="Well:0:5" Row="5">
+            <WellSample ID="WellSample:0:5:0" Index="6">
+                <ImageRef ID="Image:5"/>
+            </WellSample>
+        </Well>
+        <Well Column="9" ID="Well:0:6" Row="3">
+            <WellSample ID="WellSample:0:6:0" Index="9">
+                <ImageRef ID="Image:8"/>
+            </WellSample>
+        </Well>
+        <Well Column="7" ID="Well:0:7" Row="5">
+            <WellSample ID="WellSample:0:7:0" Index="10">
+                <ImageRef ID="Image:9"/>
+            </WellSample>
+        </Well>
+        <Well Column="8" ID="Well:0:8" Row="4">
+            <WellSample ID="WellSample:0:8:0" Index="11">
+                <ImageRef ID="Image:10"/>
+            </WellSample>
+        </Well>
+        <PlateAcquisition ID="PlateAcquisition:0" Name="run#1">
+            <WellSampleRef ID="WellSample:0:0:0"/>
+            <WellSampleRef ID="WellSample:0:1:0"/>
+            <WellSampleRef ID="WellSample:0:2:0"/>
+            <WellSampleRef ID="WellSample:0:3:0"/>
+            <WellSampleRef ID="WellSample:0:4:0"/>
+            <WellSampleRef ID="WellSample:0:5:0"/>
+        </PlateAcquisition>
+        <PlateAcquisition ID="PlateAcquisition:1" Name="run#2">
+            <WellSampleRef ID="WellSample:0:0:1"/>
+            <WellSampleRef ID="WellSample:0:1:1"/>
+            <WellSampleRef ID="WellSample:0:6:0"/>
+            <WellSampleRef ID="WellSample:0:7:0"/>
+            <WellSampleRef ID="WellSample:0:8:0"/>
+            <WellSampleRef ID="WellSample:0:2:1"/>
+        </PlateAcquisition>
+    </Plate>
+    <Image ID="Image:0" Name="image_B2.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:0" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:0:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#1/image_B2.tif">urn:uuid:537317a9-27b2-46c2-b48d-c84b58ff03ec</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:1" Name="image_A2.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:1" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:1:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#1/image_A2.tif">urn:uuid:47af3bcb-d1da-4b62-840b-e6cf4a537794</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:2" Name="image_C2.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:2" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:2:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#1/image_C2.tif">urn:uuid:62be7ef8-c1aa-4448-b8c5-3c869a801592</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:3" Name="image_D3.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:3" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:3:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#1/image_D3.tif">urn:uuid:09de6b2a-c17c-4404-8ad7-0dbb8a73468e</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:4" Name="image_E4.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:4" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:4:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#1/image_E4.tif">urn:uuid:c2eb4981-8a40-4689-b81b-550eed2712bb</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:5" Name="image_F5.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:5" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:5:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#1/image_F5.tif">urn:uuid:4ad2fcfc-0610-46ff-87ec-31969f3f7495</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:6" Name="image_B2.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:6" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:6:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#2/image_B2.tif">urn:uuid:5b5d3ac2-cf43-4738-8207-207ee419f3ac</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:7" Name="image_A2.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:7" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:7:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#2/image_A2.tif">urn:uuid:ce5fa717-557e-4b0c-b460-932e3d2120d8</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:8" Name="image_D10.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:8" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:8:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#2/image_D10.tif">urn:uuid:599b4ae7-bf86-4768-848a-7a63abc3e14c</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:9" Name="image_F8.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:9" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:9:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#2/image_F8.tif">urn:uuid:7946ede4-aaa1-4ca8-afe2-9c2c14eea2fd</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:10" Name="image_E9.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:10" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:10:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#2/image_E9.tif">urn:uuid:86f45784-69bf-4e00-a1b9-c5378e3d3765</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <Image ID="Image:11" Name="image_C2.tif">
+        <Description>
+ImageJ: 1.54f
+Compression: Uncompressed
+PhotometricInterpretation: RGB
+SamplesPerPixel: 3
+MetaMorph: no
+MetaDataPhotometricInterpretation: RGB
+ImageWidth: 28
+ImageLength: 28
+NumberOfChannels: 3
+NewSubfileType: 0
+BitsPerSample: 8</Description>
+        <Pixels BigEndian="true" DimensionOrder="XYCZT" ID="Pixels:11" Interleaved="false" SignificantBits="8" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:11:0" SamplesPerPixel="3">
+                <LightPath/>
+            </Channel>
+            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
+                <UUID FileName="/plate#1/run#2/image_C2.tif">urn:uuid:a0ad7aad-b9ca-4430-8239-19de6f685413</UUID>
+            </TiffData>
+        </Pixels>
+    </Image>
+    <StructuredAnnotations/>
+</OME>
