@@ -64,32 +64,31 @@ public class CreateOnePlate {
                 .build();
         String wellId2 = companionFileGenerator.addWell(wellCompanion2, plateId1);
 
-        List<File> fileList = new ArrayList<>();
-        File image1File = new File(parentFolderPath, "1a.tif");
-        fileList.add(image1File);
-        Map<File, PlateGenerator.ImageWithMetadata> OMEImageMap = Utils.readOMEImage(fileList);
+        Map<String, PlaneCompanion> fileMap = new HashMap<>();
+        fileMap.put("field1", new PlaneCompanion.Builder().setFile(new File(parentFolderPath, "1a.tif")).build());
+        Map<String, PlateGenerator.ImageWithMetadata> OMEImageMap = Utils.readOMEImage(fileMap);
 
         ImageCompanion imageCompanion1 = new ImageCompanion.Builder()
-                .setName(image1File.getName())
+                .setName("1a.tif")
                 .addGlobalMetadata(new HashMap<>())
                 .setPixelSizeX(new Length(5, UNITS.MICROMETER))
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
-                .addChannels(OMEImageMap.get(image1File).getImage().getPixels().copyChannelList())
+                .addChannels(OMEImageMap.get("field1").getImage().getPixels().copyChannelList())
                 .setSizeC(3)
                 .setSizeT(1)
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
+                .addPlane(fileMap.get("field1"))
                 .build();
         companionFileGenerator.addImage(imageCompanion1, wellId1, plateAcquisitionIdForPlate1);
 
-        fileList = new ArrayList<>();
-        File image2File = new File(parentFolderPath, "6b.tif");
-        fileList.add(image2File);
-        OMEImageMap = Utils.readOMEImage(fileList);
+        fileMap = new HashMap<>();
+        fileMap.put("field1", new PlaneCompanion.Builder().setFile(new File(parentFolderPath, "6b.tif")).build());
+        OMEImageMap = Utils.readOMEImage(fileMap);
 
         ImageCompanion imageCompanion2 = new ImageCompanion.Builder()
                 .setName("6b.tif")
@@ -98,12 +97,13 @@ public class CreateOnePlate {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
-                .addChannels(OMEImageMap.get(image2File).getImage().getPixels().copyChannelList())
+                .addChannels(OMEImageMap.get("field1").getImage().getPixels().copyChannelList())
                 .setSizeC(3)
                 .setSizeT(1)
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(fileMap.get("field1"))
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .build();
         companionFileGenerator.addImage(imageCompanion2, wellId2, plateAcquisitionIdForPlate1);

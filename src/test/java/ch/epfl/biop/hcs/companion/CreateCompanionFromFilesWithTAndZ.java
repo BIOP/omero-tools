@@ -4,7 +4,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CreateCompanionFromFiles {
+public class CreateCompanionFromFilesWithTAndZ {
 
     /**
      * Test to check if the parsing of the Operetta XML is correct
@@ -16,11 +16,11 @@ public class CreateCompanionFromFiles {
     }
 
     public static String build() throws  Exception{
-        String screen = "myScreen#1";
+        String screen = "myScreen#2";
         String plate1 = "myPlate#1";
-        String plate2 = "myPlate#2";
-        String run1 = "myRun#1";
-        String run2 = "myRun#2";
+        String run2 = "myRun#1";
+        String well1 = "A2";
+        String well2 = "B10";
         String screenPath = "D:\\Remy\\Github-projects\\omero-tools\\src\\main\\resources\\images";
 
         List<PlaneCompanion> planeCompanionList = new ArrayList<>();
@@ -28,9 +28,11 @@ public class CreateCompanionFromFiles {
                 .setFile(new File(screenPath,"1a.tif"))
                 .setScreen(screen)
                 .setPlate(plate1)
-                .setRun(run1)
-                .setWell("A2")
-                .setScreenPath(screenPath)
+                .setRun(run2)
+                .setWell(well1)
+           //     .setScreenPath(screenPath)
+                .setField(0)
+                .setT(0)
                 .build()
         );
         planeCompanionList.add(new PlaneCompanion.Builder()
@@ -38,23 +40,72 @@ public class CreateCompanionFromFiles {
                 .setScreen(screen)
                 .setPlate(plate1)
                 .setRun(run2)
-                .setWell("B2")
-                .setScreenPath(screenPath)
+                .setWell(well1)
+           //     .setScreenPath(screenPath)
+                .setField(0)
+                .setT(1)
+                .build()
+        );
+        planeCompanionList.add(new PlaneCompanion.Builder()
+                .setFile(new File(screenPath,"6b.tif"))
+                .setScreen(screen)
+                .setPlate(plate1)
+                .setRun(run2)
+                .setWell(well1)
+           //     .setScreenPath(screenPath)
+                .setField(0)
+                .setT(2)
                 .build()
         );
         planeCompanionList.add(new PlaneCompanion.Builder()
                 .setFile(new File(screenPath,"c2.tif"))
                 .setScreen(screen)
-                .setPlate(plate2)
-                .setRun(run1)
-                .setWell("C2")
-                .setScreenPath(screenPath)
+                .setPlate(plate1)
+                .setRun(run2)
+                .setWell(well1)
+             //   .setScreenPath(screenPath)
+                .setField(0)
+                .setT(3)
                 .build()
         );
 
-        PlateGenerator.createCompanionFileFromImages(planeCompanionList, WellPlateLayout.WELL_PLATE_96);
+        planeCompanionList.add(new PlaneCompanion.Builder()
+                .setFile(new File(screenPath,"sub/1b.tif"))
+                .setScreen(screen)
+                .setPlate(plate1)
+                .setRun(run2)
+                .setWell(well2)
+           //     .setScreenPath(screenPath)
+                .setField(0)
+                .setZ(0)
+                .build()
+        );
+        planeCompanionList.add(new PlaneCompanion.Builder()
+                .setFile(new File(screenPath,"sub/b3.tif"))
+                .setScreen(screen)
+                .setPlate(plate1)
+                .setRun(run2)
+                .setWell(well2)
+            //    .setScreenPath(screenPath)
+                .setField(0)
+                .setZ(1)
+                .build()
+        );
+        planeCompanionList.add(new PlaneCompanion.Builder()
+                .setFile(new File(screenPath,"sub/c3.tif"))
+                .setScreen(screen)
+                .setPlate(plate1)
+                .setRun(run2)
+                .setWell(well2)
+         //       .setScreenPath(screenPath)
+                .setField(0)
+                .setZ(2)
+                .build()
+        );
 
-        return screenPath + File.separator + "myScreen#1.companion.ome";
+        PlateGenerator.createCompanionFileFromImages(screenPath, planeCompanionList, WellPlateLayout.WELL_PLATE_96);
+
+        return screenPath + File.separator + screen+".companion.ome";
     }
 
 }

@@ -1,6 +1,7 @@
 package ch.epfl.biop;
 
 import ch.epfl.biop.bdv.img.omero.OmeroHelper;
+import ch.epfl.biop.hcs.companion.PlaneCompanion;
 import ch.epfl.biop.hcs.companion.PlateGenerator;
 import com.google.common.io.Files;
 import fr.igred.omero.Client;
@@ -227,11 +228,11 @@ public class Utils {
         return groupId;
     }
 
-    public static Map<File, PlateGenerator.ImageWithMetadata> readOMEImage(List<File> imageFileList){
+    public static Map<String, PlateGenerator.ImageWithMetadata> readOMEImage(Map<String, PlaneCompanion> planeCompanionMap){
         // read the image files with BioFormats reader and collect their Image object and global metadata
-        return imageFileList.parallelStream()
-                .map(imageFile -> {
-                    try (IFormatReader reader = getNewReader(imageFile.getAbsolutePath())) {
+        return planeCompanionMap.entrySet().parallelStream()
+                .map(plane -> {
+                    try (IFormatReader reader = getNewReader(plane.getValue().getFile().getAbsolutePath())) {
                         IMetadata omexmlMetadata = (IMetadata) reader.getMetadataStore();
                         OMEXMLMetadataRoot root = (OMEXMLMetadataRoot) omexmlMetadata.getRoot();
 
@@ -244,10 +245,10 @@ public class Utils {
                                 .stream()
                                 .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().toString()));
 
-                        return new AbstractMap.SimpleEntry<>(imageFile, new PlateGenerator.ImageWithMetadata(image, globalMetadataMap));
+                        return new AbstractMap.SimpleEntry<>(plane.getKey(), new PlateGenerator.ImageWithMetadata(image, globalMetadataMap));
                     } catch (Exception e) {
                         e.printStackTrace();
-                        return new AbstractMap.SimpleEntry<File, PlateGenerator.ImageWithMetadata>(imageFile, null);
+                        return new AbstractMap.SimpleEntry<String, PlateGenerator.ImageWithMetadata>(null, null);
                     }
                 })
                 .filter(entry -> entry.getValue() != null)

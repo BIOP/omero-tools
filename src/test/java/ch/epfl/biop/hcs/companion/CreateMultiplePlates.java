@@ -10,9 +10,7 @@ import ome.xml.model.primitives.Timestamp;
 import org.joda.time.Instant;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class CreateMultiplePlates {
@@ -70,10 +68,9 @@ public class CreateMultiplePlates {
                 .build();
         String wellId2 = companionFileGenerator.addWell(wellCompanion2, plateId2);
 
-        List<File> fileList = new ArrayList<>();
-        File image1File = new File(parentFolderPath, "1a.tif");
-        fileList.add(image1File);
-        Map<File, PlateGenerator.ImageWithMetadata> OMEImageMap = Utils.readOMEImage(fileList);
+        Map<String, PlaneCompanion> fileMap = new HashMap<>();
+        fileMap.put("field1", new PlaneCompanion.Builder().setFile(new File(parentFolderPath, "1a.tif")).build());
+        Map<String, PlateGenerator.ImageWithMetadata> OMEImageMap = Utils.readOMEImage(fileMap);
 
         // create the image object
         ImageCompanion imageCompanion1 = new ImageCompanion.Builder()
@@ -83,20 +80,20 @@ public class CreateMultiplePlates {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
-                .addChannels(OMEImageMap.get(image1File).getImage().getPixels().copyChannelList())
+                .addChannels(OMEImageMap.get("field1").getImage().getPixels().copyChannelList())
                 .setSizeC(3)
                 .setSizeT(1)
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(fileMap.get("field1"))
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .build();
         companionFileGenerator.addImage(imageCompanion1, wellId1, plateAcquisitionIdForPlate1);
 
-        fileList = new ArrayList<>();
-        File image2File = new File(parentFolderPath, "6b.tif");
-        fileList.add(image2File);
-        OMEImageMap = Utils.readOMEImage(fileList);
+        fileMap = new HashMap<>();
+        fileMap.put("field1", new PlaneCompanion.Builder().setFile(new File(parentFolderPath, "6b.tif")).build());
+        OMEImageMap = Utils.readOMEImage(fileMap);
 
         ImageCompanion imageCompanion2 = new ImageCompanion.Builder()
                 .setName("6b.tif")
@@ -105,12 +102,13 @@ public class CreateMultiplePlates {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
-                .addChannels(OMEImageMap.get(image2File).getImage().getPixels().copyChannelList())
+                .addChannels(OMEImageMap.get("field1").getImage().getPixels().copyChannelList())
                 .setSizeC(3)
                 .setSizeT(1)
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(fileMap.get("field1"))
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .build();
         companionFileGenerator.addImage(imageCompanion2, wellId2, plateAcquisitionIdForPlate2);

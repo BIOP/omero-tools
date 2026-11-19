@@ -176,7 +176,7 @@ public class PlateGeneratorCommand implements Command {
         // generate companion.ome file
         try {
             IJLogger.info("Starting companion.ome file...");
-            PlateGenerator.createCompanionFileFromImages(screenMap, screenOutputFolder, WellPlateLayout.WELL_PLATE_96);
+        //    PlateGenerator.createCompanionFileFromImages(screenMap, screenOutputFolder, WellPlateLayout.WELL_PLATE_96);
             IJLogger.info("Companion.ome file created !");
         } catch (Exception e) {
             throw new RuntimeException(e);

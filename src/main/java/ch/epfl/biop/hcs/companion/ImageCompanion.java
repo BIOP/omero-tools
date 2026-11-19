@@ -45,6 +45,7 @@ import ome.xml.model.primitives.NonNegativeInteger;
 import ome.xml.model.primitives.PositiveInteger;
 import ome.xml.model.primitives.Timestamp;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -56,7 +57,7 @@ import java.util.Map;
  */
 public class ImageCompanion {
     private final String name;
-    private final String path;
+    private final String screenPath;
     private final int id;
     private final Timestamp acquisitionDate;
     private final String description;
@@ -80,18 +81,17 @@ public class ImageCompanion {
     private final Time timeIncrement;
     private final List<String> tags;
     private final Map<String, Map<String, String>> kvpsMapByNS;
-    private final Image image;
     private final List<Channel> channels;
     private final Map<String, String> globalMetadata;
+    private final List<PlaneCompanion> planeList;
 
     /**
      * ImageCompanion Constructor. This constructor is private as you need to use the Builder class
      * to generate the ImageCompanion instance. {@link Builder}
      *
-     * @param image                 the Image object
      * @param id                    unique identifier of the image
      * @param name                  name of the image that will be displayed on OMERO
-     * @param path                  path of the image relative to the companion.ome file
+     * @param screenPath                  path of the image relative to the companion.ome file
      * @param description           description of the images that will be displayed on OMERO
      * @param sizeX                 image width
      * @param sizeY                 image height
@@ -116,11 +116,11 @@ public class ImageCompanion {
      * @param globalMetadata        Any metadata to add under the image description
      * @param tags                  List of tags to link to the image on OMERO
      * @param kvpsMapByNS           Map of metadata to add on OMERO, in the specified namespace
+     * @param planeList             List of all single planes to stack together
      */
-    private ImageCompanion(Image image,
-                           int id,
+    private ImageCompanion(int id,
                            String name,
-                           String path,
+                           String screenPath,
                            String description,
                            int sizeX,
                            int sizeY,
@@ -144,12 +144,12 @@ public class ImageCompanion {
                            List<Channel> channels,
                            Map<String, String> globalMetadata,
                            List<String> tags,
-                           Map<String, Map<String, String>> kvpsMapByNS){
+                           Map<String, Map<String, String>> kvpsMapByNS,
+                           List<PlaneCompanion> planeList){
 
-        this.image = image;
         this.id = id;
         this.name = name;
-        this.path = path;
+        this.screenPath = screenPath;
         this.description = description;
         this.sizeX = sizeX;
         this.sizeY = sizeY;
@@ -174,6 +174,7 @@ public class ImageCompanion {
         this.kvpsMapByNS = kvpsMapByNS;
         this.globalMetadata = globalMetadata;
         this.channels = channels;
+        this.planeList = planeList;
     }
 
 
@@ -184,12 +185,7 @@ public class ImageCompanion {
      * @return the Image object
      */
     protected Image createImage(){
-        Image image;
-        if(this.image != null) {
-            image = this.image;
-        }else{
-            image = new Image();
-        }
+        Image image = new Image();
 
         if(!this.name.isEmpty()) {
             image.setName(this.name);
@@ -242,7 +238,7 @@ public class ImageCompanion {
             image.setPixels(pixels);
         }
 
-        // update id => necessary to have coherent indexing in the final companion.ome
+        // update id =>. necessary to have coherent indexing in the final companion.ome
         pixels.setID("Pixels:" + this.id);
 
         if(this.sizeX > 0){
@@ -286,27 +282,30 @@ public class ImageCompanion {
             channelList = this.channels;
         }
 
-        // Create <TiffData/> under <Pixels/>
-        TiffData tiffData = new TiffData();
-        tiffData.setFirstC(new NonNegativeInteger(0));
-        tiffData.setFirstT(new NonNegativeInteger(0));
-        tiffData.setFirstZ(new NonNegativeInteger(0));
-        tiffData.setPlaneCount(new NonNegativeInteger(channelList.size() * pixels.getSizeT().getValue() * pixels.getSizeZ().getValue()));
+        for(PlaneCompanion planeCompanion: this.planeList) {
+            // Create <TiffData/> under <Pixels/>
+            TiffData tiffData = new TiffData();
+            tiffData.setFirstC(new NonNegativeInteger(planeCompanion.getC()));
+            tiffData.setFirstT(new NonNegativeInteger(planeCompanion.getT()));
+            tiffData.setFirstZ(new NonNegativeInteger(planeCompanion.getZ()));
+            tiffData.setPlaneCount(new NonNegativeInteger(planeCompanion.getPlaneCount() / this.samplesPerPixel));
 
-        // Create <UUID/> under <TiffData/>
-        UUID uuid = new UUID();
-        if(this.path.isEmpty()) {
-            uuid.setFileName(image.getName());
-        }else{
-            uuid.setFileName(this.path.replace("\\", "/"));
+            // Create <UUID/> under <TiffData/>
+            UUID uuid = new UUID();
+            File imageFile = planeCompanion.getFile();
+            if (this.screenPath.isEmpty()) {
+                uuid.setFileName(imageFile.getName());
+            } else {
+                uuid.setFileName(imageFile.getAbsolutePath().replace(this.screenPath, "").replace("\\", "/"));
+            }
+            uuid.setValue("urn:uuid:" + java.util.UUID.randomUUID());
+            tiffData.setUUID(uuid);
+
+            // Put <TiffData/> under <Pixels/>
+            pixels.addTiffData(tiffData);
         }
-        uuid.setValue("urn:uuid:"+java.util.UUID.randomUUID());
-        tiffData.setUUID(uuid);
 
-        // Put <TiffData/> under <Pixels/>
-        pixels.addTiffData(tiffData);
-
-        // remove channels to add them twice
+        // remove channels to not add them twice
         pixels.clearChannelList();
 
         // create channels
@@ -327,7 +326,6 @@ public class ImageCompanion {
             if (this.lightPath != null) {
                 channel.setLightPath(this.lightPath);
             }
-
             pixels.addChannel(channel);
         }
 
@@ -419,7 +417,7 @@ public class ImageCompanion {
      */
     public static class Builder{
         private String name = "";
-        private String path = "";
+        private String screenPath = "";
         private Timestamp acquisitionDate = null;
         private String description = "";
         private Instrument instrument = null;
@@ -441,11 +439,13 @@ public class ImageCompanion {
         private Time timeIncrement = null;
         private int samplesPerPixel = 0;
         private List<Channel> channels = new ArrayList<>();
+        private List<Channel> channelList = new ArrayList<>();
         private Map<String, String> globalMetadata = new HashMap<>();
         private List<String> tags = new ArrayList<>();
         private Map<String, Map<String, String>> kvpsMapByNS = new HashMap<>();
-        private Image image = null;
         private int id = -1;
+        private List<PlaneCompanion> planeList = new ArrayList<>();
+        private boolean fromImage = true;
 
         /**
          * id of the image ; should be unique across the whole companion.ome file
@@ -470,13 +470,13 @@ public class ImageCompanion {
         }
 
         /**
-         * Path of the image file relative to the companion.ome file. Default: image name
+         * Path to the companion.ome file. Default: empty string
          *
-         * @param path
+         * @param screenPath
          * @return
          */
-        public Builder setPath(String path) {
-            this.path = path;
+        public Builder setScreenPath(String screenPath) {
+            this.screenPath = screenPath;
             return this;
         }
 
@@ -706,8 +706,31 @@ public class ImageCompanion {
          * @param image
          * @return
          */
-        public Builder setImage(Image image){
-            this.image = image;
+        public Builder fromImage(Image image){
+            this.fromImage = true;
+            this.name = image.getName();
+            this.stageLabel = image.getStageLabel();
+            this.instrument = image.getLinkedInstrument();
+            this.imagingEnvironment = image.getImagingEnvironment();
+            this.description = image.getDescription();
+            this.acquisitionDate = image.getAcquisitionDate();
+            this.objectiveSettings = image.getObjectiveSettings();
+            Pixels pixels = image.getPixels();
+            //TODO add pixel object
+            this.sizeX = pixels.getSizeX().getValue();
+            this.sizeY = pixels.getSizeY().getValue();
+            this.sizeZ = pixels.getSizeZ().getValue();
+            this.sizeT = pixels.getSizeT().getValue();
+            this.sizeC = pixels.getSizeC().getValue();
+            this.pixelType = pixels.getType();
+            this.pixelSizeX = pixels.getPhysicalSizeX();
+            this.pixelSizeY = pixels.getPhysicalSizeY();
+            this.pixelSizeZ = pixels.getPhysicalSizeZ();
+            this.timeIncrement = pixels.getTimeIncrement();
+            this.dimensionOrder = pixels.getDimensionOrder();
+            this.channelList = pixels.copyChannelList();
+            this.samplesPerPixel = this.channelList.isEmpty() ? 1 : pixels.getChannel(0).getSamplesPerPixel().getValue();
+            //TODO add bigendian, intervlead, significant bits, pixelUnitXYZ
             return this;
         }
 
@@ -730,6 +753,28 @@ public class ImageCompanion {
          */
         public Builder addChannels(List<Channel> channels){
             this.channels.addAll(channels);
+            return this;
+        }
+
+        /**
+         * add a new plane to the image
+         *
+         * @param planeCompanion
+         * @return
+         */
+        public Builder addPlane(PlaneCompanion planeCompanion){
+            this.planeList.add(planeCompanion);
+            return this;
+        }
+
+        /**
+         * add multiple new planes to the image
+         *
+         * @param planeCompanionList
+         * @return
+         */
+        public Builder addPlanes(List<PlaneCompanion> planeCompanionList){
+            this.planeList.addAll(planeCompanionList);
             return this;
         }
 
@@ -824,6 +869,11 @@ public class ImageCompanion {
         public ImageCompanion build(){
             IJLogger.info("Creating new image companion...");
 
+            // if no channel is added by the user, take the channels from the Image object
+            if(this.channels.isEmpty()){
+                this.channels = this.channelList;
+            }
+
             // replace missing fields by their default values, when possible
             if(this.sizeZ == 0){
                 this.sizeZ = 1;
@@ -842,10 +892,9 @@ public class ImageCompanion {
 
             checkIntegrity();
 
-            return new ImageCompanion(this.image,
-                    this.id,
+            return new ImageCompanion(this.id,
                     this.name,
-                    this.path,
+                    this.screenPath,
                     this.description,
                     this.sizeX,
                     this.sizeY,
@@ -869,57 +918,61 @@ public class ImageCompanion {
                     this.channels,
                     this.globalMetadata,
                     this.tags,
-                    this.kvpsMapByNS
+                    this.kvpsMapByNS,
+                    this.planeList
             );
         }
 
         private void checkIntegrity(){
-            if(this.image == null){
-                if(this.name.isEmpty()){
+            if(!this.fromImage) {
+                if (this.name.isEmpty()) {
                     throw new RuntimeException("No name is given to the image. Please add .setName() to the builder");
                 }
-                if(this.pixelSizeX == null){
+                if (this.pixelSizeX == null) {
                     throw new RuntimeException("Pixel size in X is no provided for the image. Please add .setPixelSizeX() to the builder");
                 }
-                if(this.pixelSizeY == null){
+                if (this.pixelSizeY == null) {
                     throw new RuntimeException("Pixel size in Y is no provided for the image. Please add .setPixelSizeY() to the builder");
                 }
-                if(this.pixelSizeZ == null && this.sizeZ > 1){
+                if (this.pixelSizeZ == null && this.sizeZ > 1) {
                     throw new RuntimeException("Pixel size in Z is no provided for the image. Please add .setPixelSizeZ() to the builder");
                 }
-                if(this.timeIncrement == null && this.sizeT > 1){
+                if (this.timeIncrement == null && this.sizeT > 1) {
                     throw new RuntimeException("TimeIncrement is no provided for the image. Please add .setTimeIncrement() to the builder");
                 }
-                if(this.pixelType == null){
+                if (this.pixelType == null) {
                     throw new RuntimeException("PixelType is no provided for the image. Please add .setPixelType() to the builder");
                 }
-                if(this.dimensionOrder == null){
+                if (this.dimensionOrder == null) {
                     throw new RuntimeException("DimensionOrder is no provided for the image. Please add .setDimensionOrder() to the builder");
                 }
-                if(this.sizeX < 1){
+                if (this.sizeX < 1) {
                     throw new RuntimeException("Image width is no provided for the image. Please add .setSizeX() to the builder");
                 }
-                if(this.sizeY < 1){
+                if (this.sizeY < 1) {
                     throw new RuntimeException("Image height is no provided for the image. Please add .setSizeY() to the builder");
                 }
-                if(this.channels.isEmpty()){
+                if (this.channels.isEmpty()) {
                     throw new RuntimeException("No channels are no provided for the image. Please give least one channel by adding .addChannel() or .addChannels() to the builder");
                 }
-                if(this.instrument == null && this.objectiveSettings != null){
+                if (this.instrument == null && this.objectiveSettings != null) {
                     throw new RuntimeException("ObjectiveSettings are provided without any instrument. You also need to set the instrument");
                 }
-                if(this.instrument == null && this.lightSourceSettings != null){
+                if (this.instrument == null && this.lightSourceSettings != null) {
                     throw new RuntimeException("LightSourceSettings are provided without any instrument. You also need to set the instrument");
                 }
-                if(this.instrument == null && this.imagingEnvironment != null){
+                if (this.instrument == null && this.imagingEnvironment != null) {
                     throw new RuntimeException("ImagingEnvironment are provided without any instrument. You also need to set the instrument");
                 }
-                if(this.instrument == null && this.lightPath != null){
+                if (this.instrument == null && this.lightPath != null) {
                     throw new RuntimeException("LightPath are provided without any instrument. You also need to set the instrument");
                 }
-                if(this.instrument == null && this.stageLabel != null){
+                if (this.instrument == null && this.stageLabel != null) {
                     throw new RuntimeException("StageLabel are provided without any instrument. You also need to set the instrument");
                 }
+            }
+            if(this.planeList.isEmpty()){
+                throw new RuntimeException("There is no plane to add in the xml. Please add at least one image plane by using .addPlane() in the builder");
             }
         }
     }

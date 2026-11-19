@@ -84,6 +84,7 @@ public class TestMethods {
         List<Channel> channels = new ArrayList<>();
         channels.add(new Channel());
         channels.add(new Channel());
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .addGlobalMetadata(new HashMap<>())
                 .setPixelSizeX(new Length(5, UNITS.MICROMETER))
@@ -95,6 +96,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -105,6 +107,7 @@ public class TestMethods {
         List<Channel> channels = new ArrayList<>();
         channels.add(new Channel());
         channels.add(new Channel());
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(new HashMap<>())
@@ -116,6 +119,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -141,6 +145,7 @@ public class TestMethods {
         List<Channel> channels = new ArrayList<>();
         channels.add(new Channel());
         channels.add(new Channel());
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(new HashMap<>())
@@ -153,6 +158,7 @@ public class TestMethods {
                 .setSizeZ(3)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -163,6 +169,7 @@ public class TestMethods {
         List<Channel> channels = new ArrayList<>();
         channels.add(new Channel());
         channels.add(new Channel());
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(new HashMap<>())
@@ -174,6 +181,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -184,6 +192,7 @@ public class TestMethods {
         List<Channel> channels = new ArrayList<>();
         channels.add(new Channel());
         channels.add(new Channel());
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(new HashMap<>())
@@ -195,6 +204,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -205,6 +215,7 @@ public class TestMethods {
         List<Channel> channels = new ArrayList<>();
         channels.add(new Channel());
         channels.add(new Channel());
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(new HashMap<>())
@@ -216,6 +227,7 @@ public class TestMethods {
                 .setSizeT(1)
                 .setSizeZ(1)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -231,6 +243,7 @@ public class TestMethods {
                 .setSizeT(1)
                 .setSizeZ(1)
                 .setSizeY(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -241,6 +254,7 @@ public class TestMethods {
         List<Channel> channels = new ArrayList<>();
         channels.add(new Channel());
         channels.add(new Channel());
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(new HashMap<>())
@@ -253,6 +267,29 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
+                .setAcquisitionDate(new Timestamp(Instant.now()))
+                .addChannels(channels)
+                .build());
+    }
+
+    @Test
+    void testImageCompanionMissingPlane(){
+        List<Channel> channels = new ArrayList<>();
+        channels.add(new Channel());
+        channels.add(new Channel());
+        assertThrows(Exception.class, () -> new ImageCompanion.Builder()
+                .setName("Image")
+                .addGlobalMetadata(new HashMap<>())
+                .setPixelSizeY(new Length(5, UNITS.MICROMETER))
+                .setPixelSizeX(new Length(5, UNITS.MICROMETER))
+                .setPixelType(PixelType.UINT8)
+                .setDimensionOrder(DimensionOrder.XYCTZ)
+                .setSizeC(3)
+                .setSizeT(1)
+                .setSizeZ(1)
+                .setSizeY(28)
+                .setSizeX(28)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -260,6 +297,7 @@ public class TestMethods {
 
     @Test
     void testImageCompanionMissingChannels(){
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(new HashMap<>())
@@ -272,6 +310,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeX(28)
                 .setSizeY(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .build());
     }
@@ -283,6 +322,7 @@ public class TestMethods {
         channels.add(new Channel());
         Map<String, String> metadata = new HashMap<>();
         metadata.put("test,", "test");
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertDoesNotThrow(() -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(metadata)
@@ -295,6 +335,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .addChannels(channels)
                 .build());
@@ -305,6 +346,7 @@ public class TestMethods {
         List<Channel> channels = new ArrayList<>();
         channels.add(new Channel());
         channels.add(new Channel());
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().build();
         assertThrows(Exception.class, () -> new ImageCompanion.Builder()
                 .setName("Image")
                 .addGlobalMetadata(new HashMap<>())
@@ -317,6 +359,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .setObjectiveSettings(new ObjectiveSettings())
                 .addChannels(channels)
@@ -334,6 +377,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .setLightPath(new LightPath())
                 .addChannels(channels)
@@ -351,6 +395,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .setImagingEnvironment(new ImagingEnvironment())
                 .addChannels(channels)
@@ -368,6 +413,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .setLightSourceSettings(new LightSourceSettings())
                 .addChannels(channels)
@@ -385,6 +431,7 @@ public class TestMethods {
                 .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
+                .addPlane(planeCompanion)
                 .setAcquisitionDate(new Timestamp(Instant.now()))
                 .setStageLabel(new StageLabel())
                 .addChannels(channels)
