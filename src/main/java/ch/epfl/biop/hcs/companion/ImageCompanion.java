@@ -84,6 +84,10 @@ public class ImageCompanion {
     private final List<Channel> channels;
     private final Map<String, String> globalMetadata;
     private final List<PlaneCompanion> planeList;
+    private final Boolean interleaved;
+    private final Boolean bigEndian;
+    private final PositiveInteger significantBits;
+
 
     /**
      * ImageCompanion Constructor. This constructor is private as you need to use the Builder class
@@ -133,6 +137,9 @@ public class ImageCompanion {
                            Length pixelSizeY,
                            Length pixelSizeZ,
                            int samplesPerPixel,
+                           Boolean bigEndian,
+                           Boolean interleaved,
+                           PositiveInteger significantBits,
                            Time timeIncrement,
                            Timestamp acquisitionDate,
                            Instrument instrument,
@@ -162,6 +169,9 @@ public class ImageCompanion {
         this.pixelSizeY = pixelSizeY;
         this.pixelSizeZ = pixelSizeZ;
         this.samplesPerPixel = samplesPerPixel;
+        this.bigEndian = bigEndian;
+        this.interleaved = interleaved;
+        this.significantBits = significantBits;
         this.timeIncrement = timeIncrement;
         this.acquisitionDate = acquisitionDate;
         this.instrument = instrument;
@@ -273,6 +283,15 @@ public class ImageCompanion {
         }
         if(this.timeIncrement != null){
             pixels.setTimeIncrement(this.timeIncrement);
+        }
+        if(this.interleaved != null){
+            pixels.setInterleaved(this.interleaved);
+        }
+        if(this.bigEndian != null){
+            pixels.setBigEndian(this.bigEndian);
+        }
+        if(this.significantBits != null){
+            pixels.setSignificantBits(this.significantBits);
         }
 
         List<Channel> channelList;
@@ -446,6 +465,9 @@ public class ImageCompanion {
         private int id = -1;
         private List<PlaneCompanion> planeList = new ArrayList<>();
         private boolean fromImage = true;
+        private Boolean bigEndian = null;
+        private Boolean interleaved = null;
+        private PositiveInteger significantBits = null;
 
         /**
          * id of the image ; should be unique across the whole companion.ome file
@@ -701,6 +723,44 @@ public class ImageCompanion {
         }
 
         /**
+         * Pixel endianness.
+         * This is true if the pixels data was written in BigEndian order
+         * Default: null
+         *
+         * @param bigEndian
+         * @return
+         */
+        public Builder setBigEndian(boolean bigEndian) {
+            this.bigEndian = bigEndian;
+            return this;
+        }
+
+        /**
+         * How the channels are arranged within the data block:
+         * true if channels are stored RGBRGBRGB...;
+         * false if channels are stored RRR...GGG...BBB...
+         * Default: null
+         *
+         * @param interleaved
+         * @return
+         */
+        public Builder setInterleaved(Boolean interleaved) {
+            this.interleaved = interleaved;
+            return this;
+        }
+
+        /**
+         * How many bits are encoded in the image dynamic range. Default: null
+         *
+         * @param significantBits
+         * @return
+         */
+        public Builder setSignificantBits(PositiveInteger significantBits) {
+            this.significantBits = significantBits;
+            return this;
+        }
+
+        /**
          * ome.model.Image object representing the image file. Default: null
          *
          * @param image
@@ -716,7 +776,6 @@ public class ImageCompanion {
             this.acquisitionDate = image.getAcquisitionDate();
             this.objectiveSettings = image.getObjectiveSettings();
             Pixels pixels = image.getPixels();
-            //TODO add pixel object
             this.sizeX = pixels.getSizeX().getValue();
             this.sizeY = pixels.getSizeY().getValue();
             this.sizeZ = pixels.getSizeZ().getValue();
@@ -730,7 +789,10 @@ public class ImageCompanion {
             this.dimensionOrder = pixels.getDimensionOrder();
             this.channelList = pixels.copyChannelList();
             this.samplesPerPixel = this.channelList.isEmpty() ? 1 : pixels.getChannel(0).getSamplesPerPixel().getValue();
-            //TODO add bigendian, intervlead, significant bits, pixelUnitXYZ
+            this.bigEndian = pixels.getBigEndian();
+            this.interleaved = pixels.getInterleaved();
+            this.significantBits = pixels.getSignificantBits();
+
             return this;
         }
 
@@ -907,6 +969,9 @@ public class ImageCompanion {
                     this.pixelSizeY,
                     this.pixelSizeZ,
                     this.samplesPerPixel,
+                    this.bigEndian,
+                    this.interleaved,
+                    this.significantBits,
                     this.timeIncrement,
                     this.acquisitionDate,
                     this.instrument,
