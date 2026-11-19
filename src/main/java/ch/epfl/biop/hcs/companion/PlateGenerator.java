@@ -58,7 +58,7 @@ public class PlateGenerator {
             fieldPlaneMap.put(fieldId, fieldPlaneList);
 
             if(!screenSavingPath.containsKey(screenId)){
-                screenSavingPath.put(screenId, screenPath);//planeCompanion.getScreenPath());
+                screenSavingPath.put(screenId, screenPath);
             }
         }
 
@@ -152,7 +152,7 @@ public class PlateGenerator {
                     .setId(imageCounter++)
                     .addGlobalMetadata(imageWithMetadata.getMetadata())
                     .fromImage(image)
-                    .setScreenPath(screenPath)//planeCompanion.getScreenPath())
+                    .setScreenPath(screenPath)
                     .setSizeC(sizeC+1)
                     .setSizeZ(sizeZ+1)
                     .setSizeT(sizeT+1)
@@ -160,103 +160,7 @@ public class PlateGenerator {
                     .build();
             imageCompanionList.add(imageCompanion);
         }
-
         createCompanionFile(screenCompanionMap, screenSavingPath);
-
-
-
-
-
-
-
-
-
-
-        // loop over the screens
-       /* for(String screenId : screenMap.keySet()){
-            Map<String, Map<String, Map<String, List<PlaneCompanion>>>> plateMap = screenMap.get(screenId);
-            Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>> plateCompanionMap = new LinkedHashMap<>();
-            String screenPath = screenSavingPath.get(screenId);
-
-            // loop over the plates attached to the current screen
-            for(String plateId : plateMap.keySet()){
-                // create a plate companion
-                PlateCompanion plateCompanion = new PlateCompanion.Builder()
-                        .setName(plateId)
-                        .setNRows(wellPlateLayout.rows)
-                        .setNColumns(wellPlateLayout.columns)
-                        .setColumnNamingConvention(wellPlateLayout.columnNamingConvention)
-                        .setRowNamingConvention(wellPlateLayout.rowNamingConvention)
-                        .build();
-
-                Map<String, Map<String, List<PlaneCompanion>>> plateAcquisitionMap = plateMap.get(plateId);
-                Map<String, Map<WellCompanion, List<ImageCompanion>>> plateAcquisitionCompanionMap = new LinkedHashMap<>();
-
-                // loop over the plate acquisitions linked to the current plate
-                for(String plateAcquisitionId : plateAcquisitionMap.keySet()){
-                    Map<String, List<PlaneCompanion>> wellMap = plateAcquisitionMap.get(plateAcquisitionId);
-                    Map<WellCompanion, List<ImageCompanion>> wellCompanionMap = new LinkedHashMap<>();
-
-                    // loop over the wells linked to the current plate acquisition
-                    for(String wellId : wellMap.keySet()){
-                        WellCompanion wellCompanion;
-
-                        // Don't create a well if it already exists ; just pick-up it in the map
-                        if(createdWellCompanionMap.containsKey(wellId)){
-                            wellCompanion = createdWellCompanionMap.get(wellId);
-                        }else {
-                            // create a well companion if it doesn't already exist across the multiple plate acquisitions
-                            wellCompanion = new WellCompanion.Builder()
-                                    .setRow(((int)(wellId.charAt(0))) - 65) // starting at column 0
-                                    .setColumn(Integer.parseInt(wellId.substring(1)) - 1) // because indexing starts at 0, and well row at 1
-                                    .build();
-                            createdWellCompanionMap.put(wellId, wellCompanion);
-                        }
-
-                        List<PlaneCompanion> planeList = wellMap.get(wellId);
-                        List<ImageCompanion> imageCompanionList = new ArrayList<>();
-                        Map<Integer, List<PlaneCompanion>> planesByFieldMap = new HashMap<>();
-
-                        for(PlaneCompanion planeCompanion : planeList) {
-                            int field = planeCompanion.getField();
-                            List<PlaneCompanion> planeFieldList;
-                            if(planesByFieldMap.containsKey(field)){
-                                planeFieldList = planesByFieldMap.get(field);
-                            }else{
-                                planeFieldList = new ArrayList<>();
-                            }
-                            planeFieldList.add(planeCompanion);
-                            planesByFieldMap.put(field, planeFieldList);
-                        }
-
-                        // loop over the images linked to the current well
-                        for(int field : planesByFieldMap.keySet()) {
-                            // get image metadata
-                            ImageWithMetadata imageWithMetadata = masterImageMap.get(field);
-
-                            // get Image object
-                            Image image = imageWithMetadata.getImage();
-
-                            // create an ImageCompanion object
-                            ImageCompanion imageCompanion = new ImageCompanion.Builder()
-                                    .setId(imageCounter++)
-                                    .addGlobalMetadata(imageWithMetadata.getMetadata())
-                                    .setMasterImage(image)
-                                    .setScreenPath(screenPath)
-                                    .addPlanes(planesByFieldMap.get(field))
-                                    .build();
-                            imageCompanionList.add(imageCompanion);
-                        }
-                        wellCompanionMap.put(wellCompanion, imageCompanionList);
-                    }
-                    plateAcquisitionCompanionMap.put(plateAcquisitionId, wellCompanionMap);
-                }
-                plateCompanionMap.put(plateCompanion, plateAcquisitionCompanionMap);
-            }
-            screenCompanionMap.put(screenId, plateCompanionMap);
-        }
-        // link all companions together in a companion.ome file
-        createCompanionFile(screenCompanionMap, screenSavingPath);*/
     }
 
 

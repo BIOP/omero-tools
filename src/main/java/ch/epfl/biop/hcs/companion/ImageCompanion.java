@@ -240,13 +240,7 @@ public class ImageCompanion {
         }
 
         // setup all pixel info
-        Pixels pixels;
-        if(image.getPixels() != null){
-            pixels = image.getPixels();
-        }else{
-            pixels = new Pixels();
-            image.setPixels(pixels);
-        }
+        Pixels pixels = new Pixels();
 
         // update id =>. necessary to have coherent indexing in the final companion.ome
         pixels.setID("Pixels:" + this.id);
@@ -294,13 +288,6 @@ public class ImageCompanion {
             pixels.setSignificantBits(this.significantBits);
         }
 
-        List<Channel> channelList;
-        if(image.getPixels().sizeOfChannelList() > 0){
-            channelList = image.getPixels().copyChannelList();
-        }else{
-            channelList = this.channels;
-        }
-
         for(PlaneCompanion planeCompanion: this.planeList) {
             // Create <TiffData/> under <Pixels/>
             TiffData tiffData = new TiffData();
@@ -328,8 +315,8 @@ public class ImageCompanion {
         pixels.clearChannelList();
 
         // create channels
-        for (int i = 0; i < channelList.size(); i++) {
-            Channel channel = channelList.get(i);
+        for (int i = 0; i < this.channels.size(); i++) {
+            Channel channel = this.channels.get(i);
 
             // update id => necessary to have coherent indexing in the final companion.ome
             channel.setID("Channel:" + this.id + ":" + i);
