@@ -123,3 +123,8 @@ Choose an option to add images into the right wells
 |----------------------------|---------------------------------------------------------------------------------------------------------------------|
 | **xxx.companion.ome file** | The companion.ome file containing the screen/plates description that can be uploaded, as is, to OMERO, as a screen. |
 
+
+## Limitations
+
+- RGB single files cannot be stacking in multiples channels
+- Cannot mix RGB files with monochrome files in the same companion.ome

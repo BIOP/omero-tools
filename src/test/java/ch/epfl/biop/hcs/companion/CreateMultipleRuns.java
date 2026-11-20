@@ -3,6 +3,7 @@ package ch.epfl.biop.hcs.companion;
 import ch.epfl.biop.Utils;
 import ome.units.UNITS;
 import ome.units.quantity.Length;
+import ome.xml.model.Channel;
 import ome.xml.model.enums.DimensionOrder;
 import ome.xml.model.enums.NamingConvention;
 import ome.xml.model.enums.PixelType;
@@ -27,8 +28,7 @@ public class CreateMultipleRuns {
      * @throws Exception If something goes wrong in the OME XML parsing
      */
     public static void main(String... args) throws Exception {
-
-
+        build();
     }
 
     public static String build() throws Exception {
@@ -60,8 +60,10 @@ public class CreateMultipleRuns {
         String wellId2 = companionFileGenerator.addWell(wellCompanion2, plateId1);
 
         Map<String, PlaneCompanion> fileMap = new HashMap<>();
-        fileMap.put("field1", new PlaneCompanion.Builder().setFile(new File(parentFolderPath, "1a.tif")).build());
-        Map<String, PlateGenerator.ImageWithMetadata> OMEImageMap = Utils.readOMEImage(fileMap);
+        PlaneCompanion planeCompanion = new PlaneCompanion.Builder().setFile(new File(parentFolderPath, "1a.tif")).build();
+        Channel channel = new Channel();
+        planeCompanion.addChannel(channel);
+        fileMap.put("field1", planeCompanion);
 
         // create the image object
         ImageCompanion imageCompanion1 = new ImageCompanion.Builder()
@@ -71,10 +73,6 @@ public class CreateMultipleRuns {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
-                .addChannels(OMEImageMap.get("field1").getImage().getPixels().copyChannelList())
-                .setSizeC(3)
-                .setSizeT(1)
-                .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
                 .addPlane(fileMap.get("field1"))
@@ -83,8 +81,10 @@ public class CreateMultipleRuns {
         companionFileGenerator.addImage(imageCompanion1, wellId1, plateAcquisitionId1ForPlate2);
 
         fileMap = new HashMap<>();
-        fileMap.put("field1", new PlaneCompanion.Builder().setFile(new File(parentFolderPath, "6b.tif")).build());
-        OMEImageMap = Utils.readOMEImage(fileMap);
+        planeCompanion = new PlaneCompanion.Builder().setFile(new File(parentFolderPath, "6b.tif")).build();
+        channel = new Channel();
+        planeCompanion.addChannel(channel);
+        fileMap.put("field1", planeCompanion);
 
         ImageCompanion imageCompanion2 = new ImageCompanion.Builder()
                 .setName("6b.tif")
@@ -93,10 +93,6 @@ public class CreateMultipleRuns {
                 .setPixelSizeY(new Length(5, UNITS.MICROMETER))
                 .setDimensionOrder(DimensionOrder.XYCTZ)
                 .setPixelType(PixelType.UINT8)
-                .addChannels(OMEImageMap.get("field1").getImage().getPixels().copyChannelList())
-                .setSizeC(3)
-                .setSizeT(1)
-                .setSizeZ(1)
                 .setSizeY(28)
                 .setSizeX(28)
                 .addPlane(fileMap.get("field1"))

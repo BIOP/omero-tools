@@ -29,14 +29,14 @@ public class PlateGenerator {
      *
      * @throws Exception
      */
-    public static void createCompanionFileFromImages(String screenPath, List<PlaneCompanion> planeCompanionList, WellPlateLayout wellPlateLayout)
+    public static List<String> createCompanionFileFromImages(String screenPath, List<PlaneCompanion> planeCompanionList, WellPlateLayout wellPlateLayout)
             throws Exception {
         Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenCompanionMap = new LinkedHashMap<>();
         int imageCounter = 0;
 
-        Map<String, PlaneCompanion> masterPlaneMap = new HashMap<>();
-        Map<String, List<PlaneCompanion>> fieldPlaneMap = new HashMap<>();
-        Map<String, String> screenSavingPath = new HashMap<>();
+        Map<String, PlaneCompanion> masterPlaneMap = new LinkedHashMap<>();
+        Map<String, List<PlaneCompanion>> fieldPlaneMap = new LinkedHashMap<>();
+        Map<String, String> screenSavingPath = new LinkedHashMap<>();
 
         for(PlaneCompanion planeCompanion: planeCompanionList){
             String screenId = planeCompanion.getScreen();
@@ -63,8 +63,8 @@ public class PlateGenerator {
         }
 
         Map<String, ImageWithMetadata> masterImageMap = Utils.readOMEImage(masterPlaneMap);
-        Map<String, PlateCompanion> plateUniqueCompanionMap = new HashMap<>();
-        Map<String, WellCompanion> wellUniqueCompanionMap = new HashMap<>();
+        Map<String, PlateCompanion> plateUniqueCompanionMap = new LinkedHashMap<>();
+        Map<String, WellCompanion> wellUniqueCompanionMap = new LinkedHashMap<>();
 
         for(String fieldUniqueId: fieldPlaneMap.keySet()){
             PlaneCompanion planeCompanion = fieldPlaneMap.get(fieldUniqueId).get(0);
@@ -136,6 +136,7 @@ public class PlateGenerator {
                     // get the size of frames and slices
                     pc.setSizeT(px.getSizeT().getValue());
                     pc.setSizeZ(px.getSizeZ().getValue());
+                    pc.setSizeC(px.getSizeC().getValue());
 
                     // populate the channel list from the master image
                     if(pc.getChannels().isEmpty()){
@@ -154,7 +155,7 @@ public class PlateGenerator {
                     .build();
             imageCompanionList.add(imageCompanion);
         }
-        createCompanionFile(screenCompanionMap, screenSavingPath);
+        return createCompanionFile(screenCompanionMap, screenSavingPath);
     }
 
 
@@ -182,9 +183,10 @@ public class PlateGenerator {
      *
      * @throws Exception
      */
-    public static void createCompanionFile(Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenCompanionMap,
+    public static List<String> createCompanionFile(Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenCompanionMap,
                                            Map<String, String> screenSavingPath) throws Exception {
-        Map<WellCompanion, String> createdWellMap = new HashMap<>();
+        Map<WellCompanion, String> createdWellMap = new LinkedHashMap<>();
+        List<String> companionOmePathList = new ArrayList<>();
 
         // loop over the screens
         for(String screenName : screenCompanionMap.keySet()){
@@ -228,8 +230,9 @@ public class PlateGenerator {
                 }
             }
             // build and save the companion file
-            companionFileGenerator.buildCompanionFromImageFolder(screenSavingPath.get(screenName), screenName);
+            companionOmePathList.add(companionFileGenerator.buildCompanionFromImageFolder(screenSavingPath.get(screenName), screenName));
         }
+        return companionOmePathList;
     }
 
 

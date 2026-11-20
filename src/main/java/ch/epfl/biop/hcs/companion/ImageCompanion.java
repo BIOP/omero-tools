@@ -429,13 +429,13 @@ public class ImageCompanion {
         private Length pixelSizeY = null;
         private Length pixelSizeZ = null;
         private Time timeIncrement = null;
-        private int samplesPerPixel = 0;
+        private int samplesPerPixel = 1;
         private Map<String, String> globalMetadata = new HashMap<>();
         private List<String> tags = new ArrayList<>();
         private Map<String, Map<String, String>> kvpsMapByNS = new HashMap<>();
         private int id = -1;
         private List<PlaneCompanion> planeList = new ArrayList<>();
-        private boolean fromImage = true;
+        private boolean fromImage = false;
         private Boolean bigEndian = null;
         private Boolean interleaved = null;
         private PositiveInteger significantBits = null;

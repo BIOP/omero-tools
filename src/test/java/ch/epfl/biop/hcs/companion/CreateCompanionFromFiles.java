@@ -15,7 +15,7 @@ public class CreateCompanionFromFiles {
         build();
     }
 
-    public static String build() throws  Exception{
+    public static List<String> build() throws  Exception{
         String screen = "myScreen#1";
         String plate1 = "myPlate#1";
         String plate2 = "myPlate#2";
@@ -49,9 +49,7 @@ public class CreateCompanionFromFiles {
                 .build()
         );
 
-        PlateGenerator.createCompanionFileFromImages(screenPath, planeCompanionList, WellPlateLayout.WELL_PLATE_96);
-
-        return screenPath + File.separator + "myScreen#1.companion.ome";
+        return PlateGenerator.createCompanionFileFromImages(screenPath, planeCompanionList, WellPlateLayout.WELL_PLATE_96);
     }
 
 }

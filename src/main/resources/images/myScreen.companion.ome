@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="05a8d42f-e531-44e8-8e08-fc749fb34481" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2016-06 http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd">
+<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" UUID="81858a78-a5c3-4211-8056-ce8bddb31a49" xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2016-06 http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd">
     <Plate ColumnNamingConvention="number" Columns="12" ID="Plate:0" Name="MyPlate1" RowNamingConvention="letter" Rows="8">
         <Description>MyPlate1</Description>
         <Well Column="1" ID="Well:0:0" Row="1">
@@ -7,78 +7,36 @@
                 <ImageRef ID="Image:0"/>
             </WellSample>
         </Well>
-        <Well Column="3" ID="Well:0:1" Row="3">
-            <WellSample ID="WellSample:0:1:0" Index="2">
-                <ImageRef ID="Image:2"/>
-            </WellSample>
-        </Well>
         <PlateAcquisition ID="PlateAcquisition:0">
             <WellSampleRef ID="WellSample:0:0:0"/>
-        </PlateAcquisition>
-        <PlateAcquisition ID="PlateAcquisition:1">
-            <WellSampleRef ID="WellSample:0:1:0"/>
         </PlateAcquisition>
     </Plate>
     <Plate ColumnNamingConvention="number" Columns="12" ID="Plate:1" Name="MyPlate2" RowNamingConvention="letter" Rows="8">
         <Description>MyPlate2</Description>
         <Well Column="3" ID="Well:1:0" Row="3">
-            <WellSample ID="WellSample:1:0:0" Index="3">
+            <WellSample ID="WellSample:1:0:0" Index="2">
                 <ImageRef ID="Image:1"/>
             </WellSample>
         </Well>
-        <Well Column="2" ID="Well:1:1" Row="5">
-            <WellSample ID="WellSample:1:1:0" Index="4">
-                <ImageRef ID="Image:3"/>
-            </WellSample>
-        </Well>
-        <PlateAcquisition ID="PlateAcquisition:2">
+        <PlateAcquisition ID="PlateAcquisition:1">
             <WellSampleRef ID="WellSample:1:0:0"/>
-        </PlateAcquisition>
-        <PlateAcquisition ID="PlateAcquisition:3">
-            <WellSampleRef ID="WellSample:1:1:0"/>
         </PlateAcquisition>
     </Plate>
     <Image ID="Image:0" Name="1a.tif">
-        <AcquisitionDate>2026-10-15T11:18:23.829</AcquisitionDate>
-        <Pixels DimensionOrder="XYCTZ" ID="Pixels:-1" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:-1:0" SamplesPerPixel="3">
-                <LightPath/>
-            </Channel>
+        <AcquisitionDate>2026-11-20T16:59:28.909</AcquisitionDate>
+        <Pixels DimensionOrder="XYCTZ" ID="Pixels:-1" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:-1:0"/>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
-                <UUID FileName="1a.tif">urn:uuid:a59ea7a1-83e7-45f4-a97d-219e450e8e21</UUID>
+                <UUID FileName="1a.tif">urn:uuid:f7b8b053-3869-4ee6-b880-300b5b10dbba</UUID>
             </TiffData>
         </Pixels>
     </Image>
     <Image ID="Image:1" Name="6b.tif">
-        <AcquisitionDate>2026-10-15T11:18:23.967</AcquisitionDate>
-        <Pixels DimensionOrder="XYCTZ" ID="Pixels:-1" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:-1:0" SamplesPerPixel="3">
-                <LightPath/>
-            </Channel>
+        <AcquisitionDate>2026-11-20T16:59:28.909</AcquisitionDate>
+        <Pixels DimensionOrder="XYCTZ" ID="Pixels:-1" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="1" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
+            <Channel ID="Channel:-1:0"/>
             <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
-                <UUID FileName="6b.tif">urn:uuid:b5d532c6-4b05-45e4-b21c-eb6958cb4ca9</UUID>
-            </TiffData>
-        </Pixels>
-    </Image>
-    <Image ID="Image:2" Name="c2.tif">
-        <AcquisitionDate>2026-10-15T11:18:24.030</AcquisitionDate>
-        <Pixels DimensionOrder="XYCTZ" ID="Pixels:-1" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:-1:0" SamplesPerPixel="3">
-                <LightPath/>
-            </Channel>
-            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
-                <UUID FileName="c2.tif">urn:uuid:04cd027f-73e0-4ce7-81e5-8b66f0bbd305</UUID>
-            </TiffData>
-        </Pixels>
-    </Image>
-    <Image ID="Image:3" Name="a2.tif">
-        <AcquisitionDate>2026-10-15T11:18:24.097</AcquisitionDate>
-        <Pixels DimensionOrder="XYCTZ" ID="Pixels:-1" PhysicalSizeX="5" PhysicalSizeXUnit="µm" PhysicalSizeY="5" PhysicalSizeYUnit="µm" SizeC="3" SizeT="1" SizeX="28" SizeY="28" SizeZ="1" Type="uint8">
-            <Channel ID="Channel:-1:0" SamplesPerPixel="3">
-                <LightPath/>
-            </Channel>
-            <TiffData FirstC="0" FirstT="0" FirstZ="0" PlaneCount="1">
-                <UUID FileName="b2.tif">urn:uuid:ab280c5c-583c-433a-9ee5-bbf984d22c91</UUID>
+                <UUID FileName="6b.tif">urn:uuid:062f02a5-1efb-4de5-8d3e-ef8026c0ba10</UUID>
             </TiffData>
         </Pixels>
     </Image>

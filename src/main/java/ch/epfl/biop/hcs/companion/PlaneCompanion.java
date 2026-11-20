@@ -25,7 +25,7 @@ public class PlaneCompanion {
     private int nPlanes = 1;
     private int sizeT = 1;
     private int sizeZ = 1;
-
+    private int sizeC = 1;
 
     /**
      * PlaneCompanion Constructor. This constructor is private as you need to use the Builder class
@@ -114,7 +114,7 @@ public class PlaneCompanion {
      * @return
      */
     private void setPlaneCount() {
-        this.nPlanes = this.sizeT * this.sizeZ * this.channels.size();
+        this.nPlanes = this.sizeT * this.sizeZ * this.sizeC;
     }
 
     /**
@@ -136,6 +136,17 @@ public class PlaneCompanion {
      */
     protected void setSizeZ(int sizeZ) {
         this.sizeZ = sizeZ;
+        setPlaneCount();
+    }
+
+    /**
+     *  Number of channels. Default 1
+     *
+     * @param sizeC
+     * @return
+     */
+    protected void setSizeC(int sizeC) {
+        this.sizeC = sizeC;
         setPlaneCount();
     }
 
