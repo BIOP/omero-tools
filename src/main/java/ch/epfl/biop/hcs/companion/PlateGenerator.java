@@ -133,11 +133,14 @@ public class PlateGenerator {
 
             int sizeT = 0;
             int sizeZ = 0;
-            int sizeC = 0;
             for(PlaneCompanion pc : fieldPlaneMap.get(fieldUniqueId)){
                 sizeT = Math.max(pc.getT(), sizeT);
-                sizeC = Math.max(pc.getC(), sizeC);
                 sizeZ = Math.max(pc.getZ(), sizeZ);
+
+                // populate the channel list from the master image => each plane must have the same amount of channels
+                if(pc.getChannels().isEmpty() && px != null){
+                    pc.addChannels(px.copyChannelList());
+                }
 
                 // set the plane count directly in the planeCompanion, as this field is specific for each image
                 // the planeCount counts all planes (i.e. 3 planes for RGB image), and doesn't take into account
@@ -153,7 +156,6 @@ public class PlateGenerator {
                     .addGlobalMetadata(imageWithMetadata.getMetadata())
                     .fromImage(image)
                     .setScreenPath(screenPath)
-                    .setSizeC(sizeC+1)
                     .setSizeZ(sizeZ+1)
                     .setSizeT(sizeT+1)
                     .addPlanes(fieldPlaneMap.get(fieldUniqueId))

@@ -2,7 +2,11 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ch.epfl.biop.IJLogger;
+import ome.xml.model.Channel;
+
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Friendly class to handle the image planes i.e. field, channel, slice and frame,
@@ -14,7 +18,7 @@ public class PlaneCompanion {
     private final int t;
     private final File file;
     private final String screen;
-  //  private final String screenPath;
+    private final List<Channel> channels;
     private final String plate;
     private final String run;
     private final String well;
@@ -30,8 +34,8 @@ public class PlaneCompanion {
      * @param t the frame index
      * @param field the field index
      */
-    private PlaneCompanion(File file, int c, int z, int t, int field, String screen, /*String screenPath,*/
-                    String plate, String run, String well){
+    private PlaneCompanion(File file, int c, int z, int t, int field, String screen,
+                    String plate, String run, String well, List<Channel> channels){
         this.field = field;
         this.c = c;
         this.z = z;
@@ -41,7 +45,7 @@ public class PlaneCompanion {
         this.plate = plate;
         this.run = run;
         this.well = well;
-       // this.screenPath= screenPath;
+        this.channels = channels;
     }
 
     /**
@@ -75,10 +79,6 @@ public class PlaneCompanion {
         return screen;
     }
 
-   /* public String getScreenPath() {
-        return screenPath;
-    }*/
-
     public String getRun() {
         return run;
     }
@@ -91,6 +91,10 @@ public class PlaneCompanion {
         return nPlanes;
     }
 
+    public List<Channel> getChannels() {
+        return channels;
+    }
+
     /**
      * set the number of plane for the current image. Default: 1
      *
@@ -99,6 +103,27 @@ public class PlaneCompanion {
      */
     protected void setPlaneCount(int nPlanes) {
         this.nPlanes = nPlanes;
+    }
+
+    /**
+     * add one channel to the plane
+     *
+     * @param channel
+     * @return
+     */
+    protected void addChannel(Channel channel){
+        this.channels.add(channel);
+    }
+
+
+    /**
+     * add multiple channels to the plane
+     *
+     * @param channels
+     * @return
+     */
+    protected void addChannels(List<Channel> channels){
+        this.channels.addAll(channels);
     }
 
     /**
@@ -139,11 +164,11 @@ public class PlaneCompanion {
         private int z = 0;
         private int t = 0;
         private String screen = "screen#0";
-     //   private String screenPath = "";
         private String plate = "plate#0";
         private String run = "run#0";
         private String well = "A1";
         private File file = null;
+        private final List<Channel> channels = new ArrayList<>();
 
         /**
          * channel index of the image. Default: 0
@@ -245,16 +270,27 @@ public class PlaneCompanion {
         }
 
         /**
-         * attached screenPath. Default: empty string
+         * add one channel to the image
          *
-         * @param screenPath
+         * @param channel
          * @return
          */
-       /* public Builder setScreenPath(String screenPath) {
-            this.screenPath = screenPath;
+        public Builder addChannel(Channel channel){
+            this.channels.add(channel);
             return this;
-        }*/
+        }
 
+
+        /**
+         * add multiple channels to the image
+         *
+         * @param channels
+         * @return
+         */
+        public Builder addChannels(List<Channel> channels){
+            this.channels.addAll(channels);
+            return this;
+        }
 
         /**
          * build the PlaneCompanion object based on user inputs
@@ -270,10 +306,10 @@ public class PlaneCompanion {
                     this.t,
                     this.field,
                     this.screen,
-                 //   this.screenPath,
                     this.plate,
                     this.run,
-                    this.well);
+                    this.well,
+                    this.channels);
         }
 
         private void checkIntegrity(){

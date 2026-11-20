@@ -1,5 +1,8 @@
 package ch.epfl.biop.hcs.companion;
 
+import ome.xml.model.Channel;
+
+import javax.security.auth.callback.CallbackHandler;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;

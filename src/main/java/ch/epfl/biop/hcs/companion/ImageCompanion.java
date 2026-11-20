@@ -65,12 +65,9 @@ public class ImageCompanion {
     private final ObjectiveSettings objectiveSettings;
     private final ImagingEnvironment imagingEnvironment;
     private final StageLabel stageLabel;
-    private final LightSourceSettings lightSourceSettings;
-    private final LightPath lightPath;
     private final int sizeX;
     private final int sizeY;
     private final int sizeZ;
-    private final int sizeC;
     private final int sizeT;
     private final int samplesPerPixel;
     private final DimensionOrder dimensionOrder;
@@ -81,7 +78,6 @@ public class ImageCompanion {
     private final Time timeIncrement;
     private final List<String> tags;
     private final Map<String, Map<String, String>> kvpsMapByNS;
-    private final List<Channel> channels;
     private final Map<String, String> globalMetadata;
     private final List<PlaneCompanion> planeList;
     private final Boolean interleaved;
@@ -100,7 +96,6 @@ public class ImageCompanion {
      * @param sizeX                 image width
      * @param sizeY                 image height
      * @param sizeZ                 stack size
-     * @param sizeC                 nChannels
      * @param sizeT                 nTimepoints
      * @param dimensionOrder        The order of how XYCZT are saved for this image
      * @param pixelType             image bit depth
@@ -114,9 +109,6 @@ public class ImageCompanion {
      * @param imagingEnvironment    Linked imagingEnvironment object
      * @param objectiveSettings     Linked objectiveSettings object
      * @param stageLabel            Linked stageLabel object
-     * @param lightSourceSettings   Linked lightSourceSettings object
-     * @param lightPath             Linked lightPath object
-     * @param channels              list of Channel objects
      * @param globalMetadata        Any metadata to add under the image description
      * @param tags                  List of tags to link to the image on OMERO
      * @param kvpsMapByNS           Map of metadata to add on OMERO, in the specified namespace
@@ -129,7 +121,6 @@ public class ImageCompanion {
                            int sizeX,
                            int sizeY,
                            int sizeZ,
-                           int sizeC,
                            int sizeT,
                            DimensionOrder dimensionOrder,
                            PixelType pixelType,
@@ -146,9 +137,6 @@ public class ImageCompanion {
                            ImagingEnvironment imagingEnvironment,
                            ObjectiveSettings objectiveSettings,
                            StageLabel stageLabel,
-                           LightSourceSettings lightSourceSettings,
-                           LightPath lightPath,
-                           List<Channel> channels,
                            Map<String, String> globalMetadata,
                            List<String> tags,
                            Map<String, Map<String, String>> kvpsMapByNS,
@@ -161,7 +149,6 @@ public class ImageCompanion {
         this.sizeX = sizeX;
         this.sizeY = sizeY;
         this.sizeZ = sizeZ;
-        this.sizeC = sizeC;
         this.sizeT = sizeT;
         this.dimensionOrder = dimensionOrder;
         this.pixelType = pixelType;
@@ -178,12 +165,9 @@ public class ImageCompanion {
         this.imagingEnvironment = imagingEnvironment;
         this.objectiveSettings = objectiveSettings;
         this.stageLabel = stageLabel;
-        this.lightSourceSettings = lightSourceSettings;
-        this.lightPath = lightPath;
         this.tags = tags;
         this.kvpsMapByNS = kvpsMapByNS;
         this.globalMetadata = globalMetadata;
-        this.channels = channels;
         this.planeList = planeList;
     }
 
@@ -254,9 +238,6 @@ public class ImageCompanion {
         if(this.sizeZ > 0){
             pixels.setSizeZ(new PositiveInteger(this.sizeZ));
         }
-        if(this.sizeC > 0){
-            pixels.setSizeC(new PositiveInteger(this.sizeC));
-        }
         if(this.sizeT > 0){
             pixels.setSizeT(new PositiveInteger(this.sizeT));
         }
@@ -288,17 +269,32 @@ public class ImageCompanion {
             pixels.setSignificantBits(this.significantBits);
         }
 
-        for(PlaneCompanion planeCompanion: this.planeList) {
+        Map<Integer, List<Channel>> channelMap = new HashMap<>();
+
+        for(PlaneCompanion pc: this.planeList) {
             // Create <TiffData/> under <Pixels/>
             TiffData tiffData = new TiffData();
-            tiffData.setFirstC(new NonNegativeInteger(planeCompanion.getC()));
-            tiffData.setFirstT(new NonNegativeInteger(planeCompanion.getT()));
-            tiffData.setFirstZ(new NonNegativeInteger(planeCompanion.getZ()));
-            tiffData.setPlaneCount(new NonNegativeInteger(planeCompanion.getPlaneCount() / this.samplesPerPixel));
+            tiffData.setFirstC(new NonNegativeInteger(pc.getC()));
+            tiffData.setFirstT(new NonNegativeInteger(pc.getT()));
+            tiffData.setFirstZ(new NonNegativeInteger(pc.getZ()));
+            tiffData.setPlaneCount(new NonNegativeInteger(pc.getPlaneCount() / this.samplesPerPixel));
+
+            if(!channelMap.containsKey(pc.getC())){
+                channelMap.put(pc.getC(), pc.getChannels());
+            }
+
+            // TODO get the channel, if in the map, do not create it
+            //  if not on the map, update the channel ID with the right nameing convention
+            //  Sort the channels by their index:ID => and add then in the correct order before creating them
+            //  Update sizeC accordingly to the number of unique index:id
+            //  Do Z and T accordingly, but just for the size => remove sizeT/Z/C from builder and add it to the PlaneCompanion
+            //  Then, compute them with Somme(planeC.sizeT) for all the same index => can do this in the builder in fact
+            //  Shoudl check that the total sum for all indices are the same => otherwise, see what happen, but should add black images to not get error
+
 
             // Create <UUID/> under <TiffData/>
             UUID uuid = new UUID();
-            File imageFile = planeCompanion.getFile();
+            File imageFile = pc.getFile();
             if (this.screenPath.isEmpty()) {
                 uuid.setFileName(imageFile.getName());
             } else {
@@ -315,27 +311,28 @@ public class ImageCompanion {
         pixels.clearChannelList();
 
         // create channels
-        for (int i = 0; i < this.channels.size(); i++) {
-            Channel channel = this.channels.get(i);
+        List<Integer> channelIndices = new ArrayList<>(channelMap.keySet());
+        channelIndices.sort(null);
+        int uniqueIndex = 0;
 
-            // update id => necessary to have coherent indexing in the final companion.ome
-            channel.setID("Channel:" + this.id + ":" + i);
+        for(Integer channelIndex: channelIndices){
+            List<Channel> channels = channelMap.get(channelIndex);
+            for(Channel channel: channels){
+                // create new channel object => necessary because sometime points to the same object
+                Channel channel2 = new Channel(channel);
 
-            if(this.samplesPerPixel > 0){
-                channel.setSamplesPerPixel(new PositiveInteger(this.samplesPerPixel));
-            }
+                // update its ids according to the companion.ome indices
+                channel2.setID("Channel:" + this.id + ":" + (uniqueIndex++));
 
-            // Create <LightSourceSettings/> and link to <Channel/>
-            if (this.lightSourceSettings != null) {
-                channel.setLightSourceSettings(this.lightSourceSettings);
+                // add channel
+                pixels.addChannel(channel2);
             }
-            if (this.lightPath != null) {
-                channel.setLightPath(this.lightPath);
-            }
-            pixels.addChannel(channel);
         }
 
-         // Put <Pixels/> under <Image/>
+        // reset the channel size
+        pixels.setSizeC(new PositiveInteger(uniqueIndex));
+
+        // Put <Pixels/> under <Image/>
         image.setPixels(pixels);
 
         return image;
@@ -429,13 +426,10 @@ public class ImageCompanion {
         private Instrument instrument = null;
         private ObjectiveSettings objectiveSettings = null;
         private ImagingEnvironment imagingEnvironment = null;
-        private LightSourceSettings lightSourceSettings = null;
-        private LightPath lightPath = null;
         private StageLabel stageLabel = null;
         private int sizeX = 0;
         private int sizeY = 0;
         private int sizeZ = 0;
-        private int sizeC = 0;
         private int sizeT = 0;
         private DimensionOrder dimensionOrder = null;
         private PixelType pixelType = null;
@@ -523,17 +517,6 @@ public class ImageCompanion {
         }
 
         /**
-         * Number of channels for the image. Default 1
-         *
-         * @param sizeC
-         * @return
-         */
-        public Builder setSizeC(int sizeC) {
-            this.sizeC = sizeC;
-            return this;
-        }
-
-        /**
          * Number of frames. Default 1
          *
          * @param sizeT
@@ -607,28 +590,6 @@ public class ImageCompanion {
          */
         public Builder setStageLabel(StageLabel stageLabel) {
             this.stageLabel = stageLabel;
-            return this;
-        }
-
-        /**
-         * lightPath linked to the image. Default: null
-         *
-         * @param lightPath
-         * @return
-         */
-        public Builder setLightPath(LightPath lightPath) {
-            this.lightPath = lightPath;
-            return this;
-        }
-
-        /**
-         * lightPath linked to the image. Default: null
-         *
-         * @param lightSourceSettings
-         * @return
-         */
-        public Builder setLightSourceSettings(LightSourceSettings lightSourceSettings) {
-            this.lightSourceSettings = lightSourceSettings;
             return this;
         }
 
@@ -763,45 +724,21 @@ public class ImageCompanion {
             this.acquisitionDate = image.getAcquisitionDate();
             this.objectiveSettings = image.getObjectiveSettings();
             Pixels pixels = image.getPixels();
+            this.samplesPerPixel = pixels.sizeOfChannelList() <= 0 ? 1 : pixels.getChannel(0).getSamplesPerPixel().getValue();
             this.sizeX = pixels.getSizeX().getValue();
             this.sizeY = pixels.getSizeY().getValue();
             this.sizeZ = pixels.getSizeZ().getValue();
             this.sizeT = pixels.getSizeT().getValue();
-            this.sizeC = pixels.getSizeC().getValue();
             this.pixelType = pixels.getType();
             this.pixelSizeX = pixels.getPhysicalSizeX();
             this.pixelSizeY = pixels.getPhysicalSizeY();
             this.pixelSizeZ = pixels.getPhysicalSizeZ();
             this.timeIncrement = pixels.getTimeIncrement();
             this.dimensionOrder = pixels.getDimensionOrder();
-            this.channelList = pixels.copyChannelList();
-            this.samplesPerPixel = this.channelList.isEmpty() ? 1 : pixels.getChannel(0).getSamplesPerPixel().getValue();
             this.bigEndian = pixels.getBigEndian();
             this.interleaved = pixels.getInterleaved();
             this.significantBits = pixels.getSignificantBits();
 
-            return this;
-        }
-
-        /**
-         * add one channel to the image
-         *
-         * @param channel
-         * @return
-         */
-        public Builder addChannel(Channel channel){
-            this.channels.add(channel);
-            return this;
-        }
-
-        /**
-         * add multiple channels to the image
-         *
-         * @param channels
-         * @return
-         */
-        public Builder addChannels(List<Channel> channels){
-            this.channels.addAll(channels);
             return this;
         }
 
@@ -927,14 +864,7 @@ public class ImageCompanion {
             if(this.sizeZ == 0){
                 this.sizeZ = 1;
             }
-            if(this.sizeC == 0){
-                if(this.channels.isEmpty()) {
-                    this.sizeC = 1;
-                }else{
-                    IJLogger.warn("Image Companion", "The sizeC for the image is not provided ; use "+this.channels.size()+" instead");
-                    this.sizeC = this.channels.size();
-                }
-            }
+
             if(this.sizeT == 0){
                 this.sizeT = 1;
             }
@@ -948,7 +878,6 @@ public class ImageCompanion {
                     this.sizeX,
                     this.sizeY,
                     this.sizeZ,
-                    this.sizeC,
                     this.sizeT,
                     this.dimensionOrder,
                     this.pixelType,
@@ -965,9 +894,6 @@ public class ImageCompanion {
                     this.imagingEnvironment,
                     this.objectiveSettings,
                     this.stageLabel,
-                    this.lightSourceSettings,
-                    this.lightPath,
-                    this.channels,
                     this.globalMetadata,
                     this.tags,
                     this.kvpsMapByNS,
@@ -1004,20 +930,11 @@ public class ImageCompanion {
                 if (this.sizeY < 1) {
                     throw new RuntimeException("Image height is no provided for the image. Please add .setSizeY() to the builder");
                 }
-                if (this.channels.isEmpty()) {
-                    throw new RuntimeException("No channels are no provided for the image. Please give least one channel by adding .addChannel() or .addChannels() to the builder");
-                }
                 if (this.instrument == null && this.objectiveSettings != null) {
                     throw new RuntimeException("ObjectiveSettings are provided without any instrument. You also need to set the instrument");
                 }
-                if (this.instrument == null && this.lightSourceSettings != null) {
-                    throw new RuntimeException("LightSourceSettings are provided without any instrument. You also need to set the instrument");
-                }
                 if (this.instrument == null && this.imagingEnvironment != null) {
                     throw new RuntimeException("ImagingEnvironment are provided without any instrument. You also need to set the instrument");
-                }
-                if (this.instrument == null && this.lightPath != null) {
-                    throw new RuntimeException("LightPath are provided without any instrument. You also need to set the instrument");
                 }
                 if (this.instrument == null && this.stageLabel != null) {
                     throw new RuntimeException("StageLabel are provided without any instrument. You also need to set the instrument");
