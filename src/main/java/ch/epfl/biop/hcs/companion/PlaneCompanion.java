@@ -23,6 +23,9 @@ public class PlaneCompanion {
     private final String run;
     private final String well;
     private int nPlanes = 1;
+    private int sizeT = 1;
+    private int sizeZ = 1;
+
 
     /**
      * PlaneCompanion Constructor. This constructor is private as you need to use the Builder class
@@ -72,37 +75,68 @@ public class PlaneCompanion {
     }
 
     public String getPlate() {
-        return plate;
+        return this.plate;
     }
 
     public String getScreen() {
-        return screen;
+        return this.screen;
     }
 
     public String getRun() {
-        return run;
+        return this.run;
     }
 
     public String getWell() {
-        return well;
+        return this.well;
     }
 
     public int getPlaneCount() {
-        return nPlanes;
+        return this.nPlanes;
     }
 
     public List<Channel> getChannels() {
-        return channels;
+        return this.channels;
+    }
+
+    public int getSizeT() {
+        return this.sizeT;
+    }
+
+    public int getSizeZ() {
+        return this.sizeZ;
     }
 
     /**
-     * set the number of plane for the current image. Default: 1
+     * set the plane count
+     * the planeCount counts all planes (i.e. 3 planes for RGB image), and doesn't take into account
+     * the samplePerPixel
      *
-     * @param nPlanes
      * @return
      */
-    protected void setPlaneCount(int nPlanes) {
-        this.nPlanes = nPlanes;
+    private void setPlaneCount() {
+        this.nPlanes = this.sizeT * this.sizeZ * this.channels.size();
+    }
+
+    /**
+     *  Number of frames. Default 1
+     *
+     * @param sizeT
+     * @return
+     */
+    protected void setSizeT(int sizeT) {
+        this.sizeT = sizeT;
+        setPlaneCount();
+    }
+
+    /**
+     *  Number of slices. Default 1
+     *
+     * @param sizeZ
+     * @return
+     */
+    protected void setSizeZ(int sizeZ) {
+        this.sizeZ = sizeZ;
+        setPlaneCount();
     }
 
     /**
@@ -113,6 +147,7 @@ public class PlaneCompanion {
      */
     protected void addChannel(Channel channel){
         this.channels.add(channel);
+        setPlaneCount();
     }
 
 
@@ -124,6 +159,7 @@ public class PlaneCompanion {
      */
     protected void addChannels(List<Channel> channels){
         this.channels.addAll(channels);
+        setPlaneCount();
     }
 
     /**

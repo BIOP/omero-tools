@@ -30,7 +30,6 @@ public class CreateCompanionFromFiles {
                 .setPlate(plate1)
                 .setRun(run1)
                 .setWell("A2")
-            //    .setScreenPath(screenPath)
                 .build()
         );
         planeCompanionList.add(new PlaneCompanion.Builder()
@@ -39,7 +38,6 @@ public class CreateCompanionFromFiles {
                 .setPlate(plate1)
                 .setRun(run2)
                 .setWell("B2")
-              //  .setScreenPath(screenPath)
                 .build()
         );
         planeCompanionList.add(new PlaneCompanion.Builder()
@@ -48,7 +46,6 @@ public class CreateCompanionFromFiles {
                 .setPlate(plate2)
                 .setRun(run1)
                 .setWell("C2")
-              //  .setScreenPath(screenPath)
                 .build()
         );
 

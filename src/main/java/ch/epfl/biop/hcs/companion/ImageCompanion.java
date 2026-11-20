@@ -29,8 +29,6 @@ import ome.xml.model.Channel;
 import ome.xml.model.Image;
 import ome.xml.model.ImagingEnvironment;
 import ome.xml.model.Instrument;
-import ome.xml.model.LightPath;
-import ome.xml.model.LightSourceSettings;
 import ome.xml.model.MapAnnotation;
 import ome.xml.model.MapPair;
 import ome.xml.model.ObjectiveSettings;
@@ -67,8 +65,6 @@ public class ImageCompanion {
     private final StageLabel stageLabel;
     private final int sizeX;
     private final int sizeY;
-    private final int sizeZ;
-    private final int sizeT;
     private final int samplesPerPixel;
     private final DimensionOrder dimensionOrder;
     private final PixelType pixelType;
@@ -95,8 +91,6 @@ public class ImageCompanion {
      * @param description           description of the images that will be displayed on OMERO
      * @param sizeX                 image width
      * @param sizeY                 image height
-     * @param sizeZ                 stack size
-     * @param sizeT                 nTimepoints
      * @param dimensionOrder        The order of how XYCZT are saved for this image
      * @param pixelType             image bit depth
      * @param pixelSizeX            Physical size x
@@ -120,8 +114,6 @@ public class ImageCompanion {
                            String description,
                            int sizeX,
                            int sizeY,
-                           int sizeZ,
-                           int sizeT,
                            DimensionOrder dimensionOrder,
                            PixelType pixelType,
                            Length pixelSizeX,
@@ -148,8 +140,6 @@ public class ImageCompanion {
         this.description = description;
         this.sizeX = sizeX;
         this.sizeY = sizeY;
-        this.sizeZ = sizeZ;
-        this.sizeT = sizeT;
         this.dimensionOrder = dimensionOrder;
         this.pixelType = pixelType;
         this.pixelSizeX = pixelSizeX;
@@ -235,12 +225,6 @@ public class ImageCompanion {
         if(this.sizeY > 0){
             pixels.setSizeY(new PositiveInteger(this.sizeY));
         }
-        if(this.sizeZ > 0){
-            pixels.setSizeZ(new PositiveInteger(this.sizeZ));
-        }
-        if(this.sizeT > 0){
-            pixels.setSizeT(new PositiveInteger(this.sizeT));
-        }
         if(this.dimensionOrder != null){
             pixels.setDimensionOrder(this.dimensionOrder);
         }
@@ -270,6 +254,8 @@ public class ImageCompanion {
         }
 
         Map<Integer, List<Channel>> channelMap = new HashMap<>();
+        Map<Integer, Integer> zMap = new HashMap<>();
+        Map<Integer, Integer> tMap = new HashMap<>();
 
         for(PlaneCompanion pc: this.planeList) {
             // Create <TiffData/> under <Pixels/>
@@ -278,19 +264,25 @@ public class ImageCompanion {
             tiffData.setFirstT(new NonNegativeInteger(pc.getT()));
             tiffData.setFirstZ(new NonNegativeInteger(pc.getZ()));
             tiffData.setPlaneCount(new NonNegativeInteger(pc.getPlaneCount() / this.samplesPerPixel));
+            int currentZSize = pc.getSizeZ();
+            int currentTSize = pc.getSizeT();
 
+            // update channels size
             if(!channelMap.containsKey(pc.getC())){
                 channelMap.put(pc.getC(), pc.getChannels());
             }
 
-            // TODO get the channel, if in the map, do not create it
-            //  if not on the map, update the channel ID with the right nameing convention
-            //  Sort the channels by their index:ID => and add then in the correct order before creating them
-            //  Update sizeC accordingly to the number of unique index:id
-            //  Do Z and T accordingly, but just for the size => remove sizeT/Z/C from builder and add it to the PlaneCompanion
-            //  Then, compute them with Somme(planeC.sizeT) for all the same index => can do this in the builder in fact
-            //  Shoudl check that the total sum for all indices are the same => otherwise, see what happen, but should add black images to not get error
+            // update slices size
+            if(zMap.containsKey(pc.getZ())){
+                currentZSize = Math.max(zMap.get(pc.getZ()), currentZSize);
+            }
+            zMap.put(pc.getZ(), currentZSize);
 
+            // update frames size
+            if(tMap.containsKey(pc.getT())){
+                currentTSize = Math.max(tMap.get(pc.getT()), currentTSize);
+            }
+            tMap.put(pc.getT(), currentTSize);
 
             // Create <UUID/> under <TiffData/>
             UUID uuid = new UUID();
@@ -329,8 +321,10 @@ public class ImageCompanion {
             }
         }
 
-        // reset the channel size
+        // set the c/z/t size for the new image
         pixels.setSizeC(new PositiveInteger(uniqueIndex));
+        pixels.setSizeT(new PositiveInteger(tMap.values().stream().mapToInt(Integer::intValue).sum()));
+        pixels.setSizeZ(new PositiveInteger(zMap.values().stream().mapToInt(Integer::intValue).sum()));
 
         // Put <Pixels/> under <Image/>
         image.setPixels(pixels);
@@ -429,8 +423,6 @@ public class ImageCompanion {
         private StageLabel stageLabel = null;
         private int sizeX = 0;
         private int sizeY = 0;
-        private int sizeZ = 0;
-        private int sizeT = 0;
         private DimensionOrder dimensionOrder = null;
         private PixelType pixelType = null;
         private Length pixelSizeX = null;
@@ -438,8 +430,6 @@ public class ImageCompanion {
         private Length pixelSizeZ = null;
         private Time timeIncrement = null;
         private int samplesPerPixel = 0;
-        private List<Channel> channels = new ArrayList<>();
-        private List<Channel> channelList = new ArrayList<>();
         private Map<String, String> globalMetadata = new HashMap<>();
         private List<String> tags = new ArrayList<>();
         private Map<String, Map<String, String>> kvpsMapByNS = new HashMap<>();
@@ -505,27 +495,6 @@ public class ImageCompanion {
             return this;
         }
 
-        /**
-         * Stack size. Default 1
-         *
-         * @param sizeZ
-         * @return
-         */
-        public Builder setSizeZ(int sizeZ) {
-            this.sizeZ = sizeZ;
-            return this;
-        }
-
-        /**
-         * Number of frames. Default 1
-         *
-         * @param sizeT
-         * @return
-         */
-        public Builder setSizeT(int sizeT) {
-            this.sizeT = sizeT;
-            return this;
-        }
 
         /**
          * Description of the image that will be displayed on OMERO. Default: empty
@@ -727,8 +696,6 @@ public class ImageCompanion {
             this.samplesPerPixel = pixels.sizeOfChannelList() <= 0 ? 1 : pixels.getChannel(0).getSamplesPerPixel().getValue();
             this.sizeX = pixels.getSizeX().getValue();
             this.sizeY = pixels.getSizeY().getValue();
-            this.sizeZ = pixels.getSizeZ().getValue();
-            this.sizeT = pixels.getSizeT().getValue();
             this.pixelType = pixels.getType();
             this.pixelSizeX = pixels.getPhysicalSizeX();
             this.pixelSizeY = pixels.getPhysicalSizeY();
@@ -854,21 +821,6 @@ public class ImageCompanion {
          */
         public ImageCompanion build(){
             IJLogger.info("Creating new image companion...");
-
-            // if no channel is added by the user, take the channels from the Image object
-            if(this.channels.isEmpty()){
-                this.channels = this.channelList;
-            }
-
-            // replace missing fields by their default values, when possible
-            if(this.sizeZ == 0){
-                this.sizeZ = 1;
-            }
-
-            if(this.sizeT == 0){
-                this.sizeT = 1;
-            }
-
             checkIntegrity();
 
             return new ImageCompanion(this.id,
@@ -877,8 +829,6 @@ public class ImageCompanion {
                     this.description,
                     this.sizeX,
                     this.sizeY,
-                    this.sizeZ,
-                    this.sizeT,
                     this.dimensionOrder,
                     this.pixelType,
                     this.pixelSizeX,
@@ -911,12 +861,6 @@ public class ImageCompanion {
                 }
                 if (this.pixelSizeY == null) {
                     throw new RuntimeException("Pixel size in Y is no provided for the image. Please add .setPixelSizeY() to the builder");
-                }
-                if (this.pixelSizeZ == null && this.sizeZ > 1) {
-                    throw new RuntimeException("Pixel size in Z is no provided for the image. Please add .setPixelSizeZ() to the builder");
-                }
-                if (this.timeIncrement == null && this.sizeT > 1) {
-                    throw new RuntimeException("TimeIncrement is no provided for the image. Please add .setTimeIncrement() to the builder");
                 }
                 if (this.pixelType == null) {
                     throw new RuntimeException("PixelType is no provided for the image. Please add .setPixelType() to the builder");
