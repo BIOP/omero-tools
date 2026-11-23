@@ -1,6 +1,5 @@
 package ch.epfl.biop.hcs.companion;
 
-import ch.epfl.biop.Utils;
 import ome.units.UNITS;
 import ome.units.quantity.Length;
 import ome.xml.model.Channel;
@@ -11,9 +10,7 @@ import ome.xml.model.primitives.Timestamp;
 import org.joda.time.Instant;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 

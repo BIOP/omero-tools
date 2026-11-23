@@ -16,6 +16,9 @@ public class CreateCompanionFromFiles {
     }
 
     public static List<String> build() throws  Exception{
+        /*
+         * DO NOT MODIFY THE VARIABLES ; THEY ARE USED IN THE TEST
+         */
         String screen = "myScreen#1";
         String plate1 = "myPlate#1";
         String plate2 = "myPlate#2";

@@ -71,21 +71,7 @@ public class CreateCompanionFromFilesWithCMissingZ {
                 .build()
         );
 
-
         // second z
-        /*planeCompanionList.add(new PlaneCompanion.Builder()
-                .setFile(new File(screenPath,"sub/1b-8.tif"))
-                .setScreen(screen)
-                .setPlate(plate1)
-                .setRun(run2)
-                .setWell(well1)
-                .setField(0)
-                .setZ(1)
-                .setC(0)
-                .addChannel(channel1)
-                .build()
-        );*/
-
         planeCompanionList.add(new PlaneCompanion.Builder()
                 .setFile(new File(screenPath,"sub/b3-8.tif"))
                 .setScreen(screen)
@@ -98,20 +84,18 @@ public class CreateCompanionFromFilesWithCMissingZ {
                 .addChannel(channel2)
                 .build()
         );
-
         planeCompanionList.add(new PlaneCompanion.Builder()
                 .setFile(new File(screenPath,"sub/c3-8.tif"))
                 .setScreen(screen)
                 .setPlate(plate1)
                 .setRun(run2)
                 .setWell(well1)
+                .setField(0)
                 .setZ(1)
                 .setC(2)
                 .addChannel(channel3)
                 .build()
         );
-
-
 
         PlateGenerator.createCompanionFileFromImages(screenPath, planeCompanionList, WellPlateLayout.WELL_PLATE_96);
 

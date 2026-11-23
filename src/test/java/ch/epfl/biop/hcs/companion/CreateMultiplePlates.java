@@ -1,6 +1,5 @@
 package ch.epfl.biop.hcs.companion;
 
-import ch.epfl.biop.Utils;
 import ome.units.UNITS;
 import ome.units.quantity.Length;
 import ome.xml.model.Channel;
