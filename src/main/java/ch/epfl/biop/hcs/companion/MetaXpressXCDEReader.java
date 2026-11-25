@@ -93,7 +93,6 @@ public class MetaXpressXCDEReader extends FormatReader {
     private MinimalTiffReader tiffReader;
     private List<Double> emWaves, exWaves;
     private List<String> channelNames;
-    private int totalImages;
     private transient int imagesNumber;
     private int imageWidth, imageHeight;
     private String creationDate;
@@ -301,7 +300,6 @@ public class MetaXpressXCDEReader extends FormatReader {
         if (!fileOnly) {
             imageFiles = null;
             tiffReader = null;
-            totalImages = 0;
             imagesNumber = 0;
             emWaves = exWaves = null;
             channelNames = null;
@@ -444,48 +442,6 @@ public class MetaXpressXCDEReader extends FormatReader {
 
         // TODO: remove all other methods that we don't care (overrides)
 
-        if (getSizeZ() == 0) ms0.sizeZ = 1;
-        if (getSizeC() == 0) ms0.sizeC = 1;
-        if (getSizeT() == 0) ms0.sizeT = 1;
-
-        if (totalImages == 0) {
-            ms0.imageCount = getSizeC() * getSizeZ() * getSizeT();
-            totalImages = getImageCount() * wellRows * wellCols * fieldCount;
-            Location parent = new Location(currentId).getAbsoluteFile().getParentFile();
-
-            for (int row=0; row<wellRows; row++) {
-                for (int col=0; col<wellCols; col++) {
-                    plateMap[row][col] = true;
-                    for (int field=0; field<fieldCount; field++) {
-                        for (int t=0; t<getSizeT(); t++) {
-                            for (int image=0; image<getSizeC() * getSizeZ(); image++) {
-                                // this could be expanded to allow for timepoint indexes
-                                // in the file name, as well as allowing the filter names to
-                                // be omitted
-                                int channel = getZCTCoords(image)[1];
-                                Image plane = new Image();
-                                String filename = FormatTools.getWellRowName(row) + " - " +
-                                        (col + 1) + "(fld " + (field + 1) +
-                                        " wv " + exFilters.get(channel) + " - " + emFilters.get(channel) + ").tif";
-                                Location path = new Location(parent, filename);
-                                if (path.exists()) {
-                                    plane.filename = path.getAbsolutePath();
-                                }
-                                else {
-                                    LOGGER.debug("Missing file {}", filename);
-                                }
-
-                                imageFiles[row * wellCols + col][field][t][image] = plane;
-                            }
-                        }
-                    }
-                }
-            }
-        } else if (totalImages != imagesNumber) {
-            LOGGER.warn("Inconsistent number of Images {}: expected {} but found {}",
-                    id, imagesNumber, totalImages);
-        }
-
         for (int t=imageFiles[0][0].length-1; t>=0; t--) {
             boolean allNull = true;
             for (int well=0; well<imageFiles.length; well++) {
@@ -527,7 +483,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                     }
                 }
             }
-            int expectedSeries = totalImages / (getSizeZ() * getSizeC() * getSizeT());
+            int expectedSeries = imagesNumber / (getSizeZ() * getSizeC() * getSizeT());
             if (expectedSeries > 0) {
                 if (variableZ) {
                     // we know that different channels may have different Z sizes,
@@ -543,7 +499,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                 }
             }
         }
-        else seriesCount = totalImages / (getSizeZ() * getSizeC() * getSizeT());
+        else seriesCount = imagesNumber / (getSizeZ() * getSizeC() * getSizeT());
 
         totalChannels = getSizeC();
 
@@ -560,7 +516,7 @@ public class MetaXpressXCDEReader extends FormatReader {
             for (Integer timepoint : channelsPerTimepoint) {
                 imageCount += timepoint.intValue() * getSizeZ();
             }
-            seriesCount = (totalImages / imageCount) * getSizeT();
+            seriesCount = (imagesNumber / imageCount) * getSizeT();
         }
 
         int sizeT = getSizeT();
