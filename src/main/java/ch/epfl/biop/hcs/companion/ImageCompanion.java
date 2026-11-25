@@ -684,6 +684,7 @@ public class ImageCompanion {
          * @return
          */
         public Builder fromImage(Image image){
+            //TODO checl if we can use the MinimalTiffReader instead
             this.fromImage = true;
             this.name = image.getName();
             this.stageLabel = image.getStageLabel();

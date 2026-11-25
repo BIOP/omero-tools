@@ -27,9 +27,13 @@ package ch.epfl.biop.hcs.companion;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,7 +54,17 @@ import loci.formats.in.MinimalTiffReader;
 import loci.formats.meta.IMinMaxStore;
 import loci.formats.meta.MetadataStore;
 
+import ome.xml.model.Channel;
+import ome.xml.model.Detector;
+import ome.xml.model.DetectorSettings;
+import ome.xml.model.Filter;
+import ome.xml.model.Instrument;
+import ome.xml.model.LightSourceSettings;
+import ome.xml.model.Objective;
 import ome.xml.model.enums.Binning;
+import ome.xml.model.enums.DimensionOrder;
+import ome.xml.model.enums.NamingConvention;
+import ome.xml.model.enums.PixelType;
 import ome.xml.model.primitives.NonNegativeInteger;
 import ome.xml.model.primitives.PositiveInteger;
 import ome.xml.model.primitives.Timestamp;
@@ -60,6 +74,7 @@ import ome.units.quantity.Temperature;
 import ome.units.quantity.Time;
 import ome.units.UNITS;
 
+import org.joda.time.DateTimeZone;
 import org.xml.sax.Attributes;
 import org.xml.sax.helpers.DefaultHandler;
 
@@ -91,11 +106,12 @@ public class MetaXpressXCDEReader extends FormatReader {
     private String plateName;
     private Image[][][][] imageFiles;
     private MinimalTiffReader tiffReader;
-    private List<Double> emWaves, exWaves;
+    private Map<String, Double> emWaves;
     private List<String> channelNames;
     private transient int imagesNumber;
     private int imageWidth, imageHeight;
     private String creationDate;
+    private int creationDateOffset;
     private String rowName = "A", colName = "1";
     private int fieldCount = 1;
 
@@ -113,19 +129,17 @@ public class MetaXpressXCDEReader extends FormatReader {
     private List<String> metadataFiles;
 
     private Binning bin;
-    private Length x, y;
-    private Double gain;
+    //private Double gain;
     private Double temperature;
     private Double refractive;
     private Double objectiveNA;
     private Double pixelSizeX;
     private Double pixelSizeY;
+    private Double pixelSizeZ;
     private String pixelSizeUnit;
     private Double magnification;
     private String objectiveName;
 
-    private List<String> exFilters = new ArrayList<String>();
-    private List<String> emFilters = new ArrayList<String>();
 
     private transient boolean variableZ = false;
     private boolean isXdce = false;
@@ -145,24 +159,24 @@ public class MetaXpressXCDEReader extends FormatReader {
 
     // -- InCellReader API methods --
 
-    public boolean duplicatePlanes() {
-        MetadataOptions options = getMetadataOptions();
-        if (options instanceof DynamicMetadataOptions) {
-            return ((DynamicMetadataOptions) options).getBoolean(
-                    DUPLICATE_PLANES_KEY, DUPLICATE_PLANES_DEFAULT);
-        }
-        return DUPLICATE_PLANES_DEFAULT;
-    }
+//    public boolean duplicatePlanes() {
+//        MetadataOptions options = getMetadataOptions();
+//        if (options instanceof DynamicMetadataOptions) {
+//            return ((DynamicMetadataOptions) options).getBoolean(
+//                    DUPLICATE_PLANES_KEY, DUPLICATE_PLANES_DEFAULT);
+//        }
+//        return DUPLICATE_PLANES_DEFAULT;
+//    }
 
     // -- IFormatReader API methods --
 
     /* @see loci.formats.IFormatReader#isThisType(String, boolean) */
     @Override
     public boolean isThisType(String name, boolean open) {
-        if (checkSuffix(name, "xdce") || checkSuffix(name, "xml")) {
-            return super.isThisType(name, open);
-        }
-        return false;
+//        if (checkSuffix(name, "xdce") || checkSuffix(name, "xml")) {
+//            return super.isThisType(name, open);
+//        }
+        return true;
     }
 
     /* @see loci.formats.IFormatReader#isSingleFile(String) */
@@ -174,12 +188,13 @@ public class MetaXpressXCDEReader extends FormatReader {
     /* @see loci.formats.IFormatReader#isThisType(RandomAccessInputStream) */
     @Override
     public boolean isThisType(RandomAccessInputStream stream) throws IOException {
-        final int blockLen = 2048;
+     /*   final int blockLen = 2048;
         if (!FormatTools.validStream(stream, blockLen, false)) return false;
         String check = stream.readString(blockLen);
         return check.indexOf(INCELL_MAGIC_STRING) >= 0 ||
                 check.indexOf(CYTELL_MAGIC_STRING) >= 0 ||
-                (check.contains(XDCE_MAGIC_STRING) && check.contains("PlateID"));
+                (check.contains(XDCE_MAGIC_STRING) && check.contains("PlateID"));*/
+        return true;
     }
 
     /* @see loci.formats.IFormatReader#fileGroupOption(String) */
@@ -191,15 +206,17 @@ public class MetaXpressXCDEReader extends FormatReader {
     /* @see loci.formats.IFormatReader#get8BitLookupTable() */
     @Override
     public byte[][] get8BitLookupTable() throws FormatException, IOException {
-        FormatTools.assertId(currentId, true, 1);
-        return tiffReader == null ? null : tiffReader.get8BitLookupTable();
+        /*FormatTools.assertId(currentId, true, 1);
+        return tiffReader == null ? null : tiffReader.get8BitLookupTable();*/
+        return null;
     }
 
     /* @see loci.formats.IFormatReader#get16BitLookupTable() */
     @Override
     public short[][] get16BitLookupTable() throws FormatException, IOException {
-        FormatTools.assertId(currentId, true, 1);
-        return tiffReader == null ? null : tiffReader.get16BitLookupTable();
+//        FormatTools.assertId(currentId, true, 1);
+//        return tiffReader == null ? null : tiffReader.get16BitLookupTable();
+        return null;
     }
 
     /**
@@ -209,99 +226,101 @@ public class MetaXpressXCDEReader extends FormatReader {
     public byte[] openBytes(int no, byte[] buf, int x, int y, int w, int h)
             throws FormatException, IOException
     {
-        FormatTools.checkPlaneParameters(this, no, buf.length, x, y, w, h);
-
-        int[] coordinates = getZCTCoords(no);
-
-        int well = getWellFromSeries(getSeries());
-        int field = getFieldFromSeries(getSeries());
-        int timepoint = oneTimepointPerSeries ?
-                getSeries() % channelsPerTimepoint.size() : coordinates[2];
-        int image = getIndex(coordinates[0], coordinates[1], 0);
-
-        if (imageFiles[well][field][timepoint][image] == null) {
-            // unless otherwise configured, copy the first Z section
-            // to any other planes in the Z stack that are missing
-            if (duplicatePlanes() && coordinates[0] > 0) {
-                return openBytes(getIndex(0, coordinates[1], coordinates[2]), buf, x, y, w, h);
-            }
-            return buf;
-        }
-        String filename = imageFiles[well][field][timepoint][image].filename;
-        if (filename == null || !(new Location(filename).exists())) {
-            return buf;
-        }
-
-        if (imageFiles[well][field][timepoint][image].isTiff) {
-            try {
-                tiffReader.setId(filename);
-                return tiffReader.openBytes(0, buf, x, y, w, h);
-            }
-            catch (FormatException e) {
-                LOGGER.debug("", e);
-            }
-            catch (IOException e) {
-                LOGGER.debug("", e);
-            }
-            return buf;
-        }
-
-        // pixels are stored in .im files
-        RandomAccessInputStream s = new RandomAccessInputStream(filename);
-        if (s.length() > FormatTools.getPlaneSize(this)) {
-            s.seek(128);
-            readPlane(s, x, y, w, h, buf);
-        }
-        s.close();
-        return buf;
+//        FormatTools.checkPlaneParameters(this, no, buf.length, x, y, w, h);
+//
+//        int[] coordinates = getZCTCoords(no);
+//
+//        int well = getWellFromSeries(getSeries());
+//        int field = getFieldFromSeries(getSeries());
+//        int timepoint = oneTimepointPerSeries ?
+//                getSeries() % channelsPerTimepoint.size() : coordinates[2];
+//        int image = getIndex(coordinates[0], coordinates[1], 0);
+//
+//        if (imageFiles[well][field][timepoint][image] == null) {
+//            // unless otherwise configured, copy the first Z section
+//            // to any other planes in the Z stack that are missing
+//            if (duplicatePlanes() && coordinates[0] > 0) {
+//                return openBytes(getIndex(0, coordinates[1], coordinates[2]), buf, x, y, w, h);
+//            }
+//            return buf;
+//        }
+//        String filename = imageFiles[well][field][timepoint][image].filename;
+//        if (filename == null || !(new Location(filename).exists())) {
+//            return buf;
+//        }
+//
+//        if (imageFiles[well][field][timepoint][image].isTiff) {
+//            try {
+//                tiffReader.setId(filename);
+//                return tiffReader.openBytes(0, buf, x, y, w, h);
+//            }
+//            catch (FormatException e) {
+//                LOGGER.debug("", e);
+//            }
+//            catch (IOException e) {
+//                LOGGER.debug("", e);
+//            }
+//            return buf;
+//        }
+//
+//        // pixels are stored in .im files
+//        RandomAccessInputStream s = new RandomAccessInputStream(filename);
+//        if (s.length() > FormatTools.getPlaneSize(this)) {
+//            s.seek(128);
+//            readPlane(s, x, y, w, h, buf);
+//        }
+//        s.close();
+//        return buf;
+        return null;
     }
 
     /* @see loci.formats.IFormatReader#getSeriesUsedFiles(boolean) */
     @Override
     public String[] getSeriesUsedFiles(boolean noPixels) {
-        FormatTools.assertId(currentId, true, 1);
-        final List<String> files = new ArrayList<String>();
-        files.add(currentId);
-        files.addAll(metadataFiles);
-        if (!noPixels && imageFiles != null) {
-            int well = getWellFromSeries(getSeries());
-            int field = getFieldFromSeries(getSeries());
-            for (Image[] timepoints : imageFiles[well][field]) {
-                for (Image plane : timepoints) {
-                    if (plane != null && plane.filename != null) {
-                        if (new Location(plane.filename).exists()) {
-                            files.add(plane.filename);
-                        }
-                        if (plane.thumbnailFile != null && new Location(plane.thumbnailFile).exists()) {
-                            files.add(plane.thumbnailFile);
-                        }
-                    }
-                }
-            }
-        }
-        return files.toArray(new String[files.size()]);
+//        FormatTools.assertId(currentId, true, 1);
+//        final List<String> files = new ArrayList<String>();
+//        files.add(currentId);
+//        files.addAll(metadataFiles);
+//        if (!noPixels && imageFiles != null) {
+//            int well = getWellFromSeries(getSeries());
+//            int field = getFieldFromSeries(getSeries());
+//            for (Image[] timepoints : imageFiles[well][field]) {
+//                for (Image plane : timepoints) {
+//                    if (plane != null && plane.filename != null) {
+//                        if (new Location(plane.filename).exists()) {
+//                            files.add(plane.filename);
+//                        }
+//                        if (plane.thumbnailFile != null && new Location(plane.thumbnailFile).exists()) {
+//                            files.add(plane.thumbnailFile);
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//        return files.toArray(new String[files.size()]);
+        return null;
     }
 
     /* @see loci.formats.IFormatReader#reopenFile() */
     @Override
     public void reopenFile() throws IOException {
-        super.reopenFile();
-        if (tiffReader != null && tiffReader.getCurrentFile() != null) {
-            tiffReader.reopenFile();
-        }
+//        super.reopenFile();
+//        if (tiffReader != null && tiffReader.getCurrentFile() != null) {
+//            tiffReader.reopenFile();
+//        }
     }
 
     /* @see loci.formats.IFormatReader#close(boolean) */
     @Override
     public void close(boolean fileOnly) throws IOException {
         super.close(fileOnly);
-        if (tiffReader != null) tiffReader.close(fileOnly);
+//        if (tiffReader != null) tiffReader.close(fileOnly);
 
         if (!fileOnly) {
             imageFiles = null;
             tiffReader = null;
             imagesNumber = 0;
-            emWaves = exWaves = null;
+            emWaves = null;
             channelNames = null;
             wellCoordinates = null;
             posX = null;
@@ -320,13 +339,8 @@ public class MetaXpressXCDEReader extends FormatReader {
             totalChannels = 0;
             plateMap = null;
             bin = null;
-            x = null;
-            y = null;
-            gain = null;
             temperature = null;
             refractive = null;
-            emFilters.clear();
-            exFilters.clear();
             variableZ = false;
         }
     }
@@ -334,43 +348,45 @@ public class MetaXpressXCDEReader extends FormatReader {
     /* @see loci.formats.IFormatReader#getOptimalTileWidth() */
     @Override
     public int getOptimalTileWidth() {
-        FormatTools.assertId(currentId, true, 1);
-        for (Image[][][] well : imageFiles) {
-            for (Image[][] field : well) {
-                for (Image[] timepoint : field) {
-                    for (Image img : timepoint) {
-                        if (img != null) {
-                            if (img.isTiff && tiffReader != null) {
-                                return tiffReader.getOptimalTileWidth();
-                            }
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        return super.getOptimalTileWidth();
+//        FormatTools.assertId(currentId, true, 1);
+//        for (Image[][][] well : imageFiles) {
+//            for (Image[][] field : well) {
+//                for (Image[] timepoint : field) {
+//                    for (Image img : timepoint) {
+//                        if (img != null) {
+//                            if (img.isTiff && tiffReader != null) {
+//                                return tiffReader.getOptimalTileWidth();
+//                            }
+//                            break;
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//        return super.getOptimalTileWidth();
+        return -1;
     }
 
     /* @see loci.formats.IFormatReader#getOptimalTileHeight() */
     @Override
     public int getOptimalTileHeight() {
-        FormatTools.assertId(currentId, true, 1);
-        for (Image[][][] well : imageFiles) {
-            for (Image[][] field : well) {
-                for (Image[] timepoint : field) {
-                    for (Image img : timepoint) {
-                        if (img != null) {
-                            if (img.isTiff && tiffReader != null) {
-                                return tiffReader.getOptimalTileHeight();
-                            }
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        return super.getOptimalTileHeight();
+//        FormatTools.assertId(currentId, true, 1);
+//        for (Image[][][] well : imageFiles) {
+//            for (Image[][] field : well) {
+//                for (Image[] timepoint : field) {
+//                    for (Image img : timepoint) {
+//                        if (img != null) {
+//                            if (img.isTiff && tiffReader != null) {
+//                                return tiffReader.getOptimalTileHeight();
+//                            }
+//                            break;
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//        return super.getOptimalTileHeight();
+        return -1;
     }
 
     // -- Internal FormatReader API methods --
@@ -378,9 +394,10 @@ public class MetaXpressXCDEReader extends FormatReader {
     /* @see loci.formats.FormatReader#getAvailableOptions() */
     @Override
     protected ArrayList<String> getAvailableOptions() {
-        ArrayList<String> optionsList = super.getAvailableOptions();
-        optionsList.add(DUPLICATE_PLANES_KEY);
-        return optionsList;
+//        ArrayList<String> optionsList = super.getAvailableOptions();
+//        optionsList.add(DUPLICATE_PLANES_KEY);
+//        return optionsList;
+        return null;
     }
 
     /* @see loci.formats.FormatReader#initFile(String) */
@@ -413,17 +430,16 @@ public class MetaXpressXCDEReader extends FormatReader {
         super.initFile(id);
         in = new RandomAccessInputStream(id);
 
-        channelNames = new ArrayList<String>();
-        emWaves = new ArrayList<Double>();
-        exWaves = new ArrayList<Double>();
-        channelsPerTimepoint = new ArrayList<Integer>();
-        metadataFiles = new ArrayList<String>();
+        channelNames = new ArrayList<>();
+        emWaves = new HashMap<>();
+        channelsPerTimepoint = new ArrayList<>();
+        metadataFiles = new ArrayList<>();
 
         // parse metadata from the .xdce or .xml file
 
-        wellCoordinates = new HashMap<Integer, int[]>();
-        posX = new HashMap<Integer, Length>();
-        posY = new HashMap<Integer, Length>();
+        wellCoordinates = new HashMap<>();
+        posX = new HashMap<>();
+        posY = new HashMap<>();
         offsetPointCounter = 0;
 
         byte[] b = new byte[(int) in.length()];
@@ -442,89 +458,94 @@ public class MetaXpressXCDEReader extends FormatReader {
 
         // TODO: remove all other methods that we don't care (overrides)
 
-        for (int t=imageFiles[0][0].length-1; t>=0; t--) {
-            boolean allNull = true;
-            for (int well=0; well<imageFiles.length; well++) {
-                for (int field=0; field<imageFiles[well].length; field++) {
-                    for (int p=0; p<imageFiles[well][field][t].length; p++) {
-                        if (imageFiles[well][field][t][p] != null) {
-                            allNull = false;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (allNull) {
-                ms0.sizeT--;
-            }
-        }
 
-        int seriesCount = 0;
+//        if (getSizeZ() == 0) ms0.sizeZ = 1;
+//        if (getSizeC() == 0) ms0.sizeC = 1;
+//        if (getSizeT() == 0) ms0.sizeT = 1;
+//
+//        for (int t=imageFiles[0][0].length-1; t>=0; t--) {
+//            boolean allNull = true;
+//            for (int well=0; well<imageFiles.length; well++) {
+//                for (int field=0; field<imageFiles[well].length; field++) {
+//                    for (int p=0; p<imageFiles[well][field][t].length; p++) {
+//                        if (imageFiles[well][field][t][p] != null) {
+//                            allNull = false;
+//                            break;
+//                        }
+//                    }
+//                }
+//            }
+//            if (allNull) {
+//                ms0.sizeT--;
+//            }
+//        }
+//
+//        int seriesCount = 0;
+//
+//        if (exclude != null) {
+//            for (int row=0; row<wellRows; row++) {
+//                for (int col=0; col<wellCols; col++) {
+//                    if (!exclude[row][col]) {
+//                        int well = row * wellCols + col;
+//                        boolean hasNonNullImage = false;
+//                        for (int field=0; field<imageFiles[well].length; field++) {
+//                            for (int t=0; t<imageFiles[well][field].length; t++) {
+//                                for (int p=0; p<imageFiles[well][field][t].length; p++) {
+//                                    if (imageFiles[well][field][t][p] != null) {
+//                                        hasNonNullImage = true;
+//                                        break;
+//                                    }
+//                                }
+//                            }
+//                        }
+//                        if (hasNonNullImage) {
+//                            seriesCount += imageFiles[well].length;
+//                        }
+//                    }
+//                }
+//            }
+//            int expectedSeries = imagesNumber / (getSizeZ() * getSizeC() * getSizeT());
+//            if (expectedSeries > 0) {
+//                if (variableZ) {
+//                    // we know that different channels may have different Z sizes,
+//                    // so don't try to recalculate the series count based on
+//                    // SizeZ * SizeC
+//                    LOGGER.warn("Using series count {} but plane count indicates {}",
+//                            seriesCount, expectedSeries);
+//                } else {
+//                    // we expect all channels to have the same Z size,
+//                    // so recalculate the series count based on the expected number of planes
+//                    seriesCount = (int) Math.min(seriesCount, expectedSeries);
+//                }
+//            }
+//        } else {
+//            seriesCount = imagesNumber / (getSizeZ() * getSizeC() * getSizeT());
+//        }
+//
+//        totalChannels = getSizeC();
+//
+//        oneTimepointPerSeries = false;
+//        for (int i=1; i<channelsPerTimepoint.size(); i++) {
+//            if (!channelsPerTimepoint.get(i).equals(channelsPerTimepoint.get(i - 1)))
+//            {
+//                oneTimepointPerSeries = true;
+//                break;
+//            }
+//        }
+//        if (oneTimepointPerSeries) {
+//            int imageCount = 0;
+//            for (Integer timepoint : channelsPerTimepoint) {
+//                imageCount += timepoint.intValue() * getSizeZ();
+//            }
+//            seriesCount = (imagesNumber / imageCount) * getSizeT();
+//        }
 
-        if (exclude != null) {
-            for (int row=0; row<wellRows; row++) {
-                for (int col=0; col<wellCols; col++) {
-                    if (!exclude[row][col]) {
-                        int well = row * wellCols + col;
-                        boolean hasNonNullImage = false;
-                        for (int field=0; field<imageFiles[well].length; field++) {
-                            for (int t=0; t<imageFiles[well][field].length; t++) {
-                                for (int p=0; p<imageFiles[well][field][t].length; p++) {
-                                    if (imageFiles[well][field][t][p] != null) {
-                                        hasNonNullImage = true;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                        if (hasNonNullImage) {
-                            seriesCount += imageFiles[well].length;
-                        }
-                    }
-                }
-            }
-            int expectedSeries = imagesNumber / (getSizeZ() * getSizeC() * getSizeT());
-            if (expectedSeries > 0) {
-                if (variableZ) {
-                    // we know that different channels may have different Z sizes,
-                    // so don't try to recalculate the series count based on
-                    // SizeZ * SizeC
-                    LOGGER.warn("Using series count {} but plane count indicates {}",
-                            seriesCount, expectedSeries);
-                }
-                else {
-                    // we expect all channels to have the same Z size,
-                    // so recalculate the series count based on the expected number of planes
-                    seriesCount = (int) Math.min(seriesCount, expectedSeries);
-                }
-            }
-        }
-        else seriesCount = imagesNumber / (getSizeZ() * getSizeC() * getSizeT());
+//        int sizeT = getSizeT();
+//        int sizeC = getSizeC();
+//        int z = getSizeZ();
+//        int t = oneTimepointPerSeries ? 1 : getSizeT();
 
-        totalChannels = getSizeC();
-
-        oneTimepointPerSeries = false;
-        for (int i=1; i<channelsPerTimepoint.size(); i++) {
-            if (!channelsPerTimepoint.get(i).equals(channelsPerTimepoint.get(i - 1)))
-            {
-                oneTimepointPerSeries = true;
-                break;
-            }
-        }
-        if (oneTimepointPerSeries) {
-            int imageCount = 0;
-            for (Integer timepoint : channelsPerTimepoint) {
-                imageCount += timepoint.intValue() * getSizeZ();
-            }
-            seriesCount = (imagesNumber / imageCount) * getSizeT();
-        }
-
-        int sizeT = getSizeT();
-        int sizeC = getSizeC();
-        int z = getSizeZ();
-        int t = oneTimepointPerSeries ? 1 : getSizeT();
-
-        core.clear();
+       /* core.clear();
         for (int i=0; i<seriesCount; i++) {
             int c = oneTimepointPerSeries ?
                     channelsPerTimepoint.get(i % sizeT).intValue() : sizeC;
@@ -536,15 +557,15 @@ public class MetaXpressXCDEReader extends FormatReader {
             ms.sizeT = t;
             ms.imageCount = z * c * t;
             ms.dimensionOrder = "XYZCT";
-        }
+        }*/
 
-        int wellIndex = getWellFromSeries(0);
-        int fieldIndex = getFieldFromSeries(0);
+//        int wellIndex = getWellFromSeries(0);
+//        int fieldIndex = getFieldFromSeries(0);
 
-        String filename = imageFiles[wellIndex][fieldIndex][0][0].filename;
-        boolean isTiff = imageFiles[wellIndex][fieldIndex][0][0].isTiff;
+//        String filename = imageFiles[wellIndex][fieldIndex][0][0].filename;
+//        boolean isTiff = imageFiles[wellIndex][fieldIndex][0][0].isTiff;
 
-        if (isTiff && filename != null) {
+       /* if (isTiff && filename != null) {
             tiffReader = new MinimalTiffReader();
             tiffReader.setId(filename);
             for (int i=0; i<seriesCount; i++) {
@@ -577,216 +598,320 @@ public class MetaXpressXCDEReader extends FormatReader {
 //            handler = new MinimalXdceHandler(store);
 //            XMLTools.parseXML(b, handler);
 //        }
+*/
 
-        String rowNaming =
-                Character.isDigit(rowName.charAt(0)) ? "Number" : "Letter";
-        String colNaming =
-                Character.isDigit(colName.charAt(0)) ? "Number" : "Letter";
+        // just skip the retractive index => not in the MetaXpress file
+//        Objective objective = new Objective();
+//        if (this.magnification != null) {
+//            objective.setNominalMagnification(this.magnification);
+//        }
+//        if (this.objectiveNA != null) {
+//            objective.setLensNA(this.objectiveNA);
+//        }
+//        if (this.objectiveName != null) {
+//            objective.setModel(this.objectiveName);
+//        }
 
-        String plateName = currentId;
-        int begin = plateName.lastIndexOf(File.separator) + 1;
-        int end = plateName.lastIndexOf(".");
-        plateName = plateName.substring(begin, end);
+      /*  Detector detector = new Detector();
+        DetectorSettings detectorSettings = new DetectorSettings();
+        detectorSettings.setBinning(bin);
+        detectorSettings.setDetector(detector);
 
-        store.setPlateID(MetadataTools.createLSID("Plate", 0), 0);
-        store.setPlateName(plateName, 0);
-        store.setPlateRowNamingConvention(MetadataTools.getNamingConvention(rowNaming), 0);
-        store.setPlateColumnNamingConvention(MetadataTools.getNamingConvention(colNaming), 0);
-        store.setPlateRows(new PositiveInteger(wellRows), 0);
-        store.setPlateColumns(new PositiveInteger(wellCols), 0);
+        Instrument instrument = new Instrument();
+        instrument.setDetector(0, detector);
+        instrument.setObjective(0, objective);*/
 
-        String plateAcqID = MetadataTools.createLSID("PlateAcquisition", 0, 0);
-        store.setPlateAcquisitionID(plateAcqID, 0, 0);
+        Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenMap = new HashMap<>();
+        Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>> plateMap = new HashMap<>();
+        Map<String, Map<WellCompanion, List<ImageCompanion>>> runMap = new HashMap<>();
+        Map<WellCompanion, List<ImageCompanion>> wellMap = new HashMap<>();
+        Map<Integer, WellCompanion> wellUniqueCompanionMap = new LinkedHashMap<>();
 
-        PositiveInteger maxFieldCount = FormatTools.getMaxFieldCount(fieldCount);
-        if (maxFieldCount != null) {
-            store.setPlateAcquisitionMaximumFieldCount(maxFieldCount, 0, 0);
-        }
+        // create plate companion
+        NamingConvention rowNaming =
+                Character.isDigit(rowName.charAt(0)) ? NamingConvention.NUMBER : NamingConvention.LETTER;
+        NamingConvention colNaming =
+                Character.isDigit(colName.charAt(0)) ? NamingConvention.NUMBER : NamingConvention.LETTER;
 
-        // populate Image data
+        PlateCompanion plateCompanion = new PlateCompanion.Builder()
+                .setName(plateName)
+                .setNRows(wellRows)
+                .setNColumns(wellCols)
+                .setColumnNamingConvention(colNaming)
+                .setRowNamingConvention(rowNaming)
+                .build();
+        String screen = plateName;
+        String screenPath = new File(id).getParent();
+        Map<String, String> screenPathMap = new HashMap<>();
+        screenPathMap.put(screen, screenPath);
+        String runId = "Run#0";
+        screenMap.put(screen, plateMap);
+        plateMap.put(plateCompanion, runMap);
+        runMap.put(runId, wellMap);
 
-        String instrumentID = MetadataTools.createLSID("Instrument", 0);
-        String experimentID = MetadataTools.createLSID("Experiment", 0);
-        store.setInstrumentID(instrumentID, 0);
-        store.setExperimentID(experimentID, 0);
+        int imageCounter = 0;
+        for (int row = 0; row < wellRows; row++) {
+            for (int col = 0; col < wellCols; col++) {
+                if (!exclude[row][col]) {
+                    int well = row * wellCols + col;
 
-        String objectiveID = MetadataTools.createLSID("Objective", 0, 0);
-        store.setObjectiveID(objectiveID, 0, 0);
+                    for (int field = 0; field < imageFiles[well].length; field++) {
+                        List<PlaneCompanion> planeCompanionList = new ArrayList<>();
+                        for (int t = 0; t < imageFiles[well][field].length; t++) {
+                            for (int p = 0; p < imageFiles[well][field][t].length; p++) {
+                                if (imageFiles[well][field][t][p] != null) {
 
-        String detectorID = MetadataTools.createLSID("Detector", 0, 0);
-        store.setDetectorID(detectorID, 0, 0);
+                                   Image image = imageFiles[well][field][t][p];
+                                   Channel channel = new Channel();
+                                   channel.setName(image.em);
+                                   channel.setEmissionWavelength(FormatTools.getEmissionWavelength(emWaves.get(image.em)));
+                                   PlaneCompanion planeCompanion = new PlaneCompanion.Builder()
+                                            .setScreen(screen)
+                                            .setFile(new File(screenPath, image.filename))
+                                            .setPlate(plateName)
+                                            .setRun(runId)
+                                            .setWell(String.valueOf(well))
+                                            .setField(field)
+                                            .setZ(image.z)
+                                            .setC(image.wave)
+                                            .setT(image.timeIndex)
+                                            .addChannel(channel)
+                                           .build();
 
-        int prevWell = -1;
-        for (int i=0; i<seriesCount; i++) {
-            store.setObjectiveSettingsID(objectiveID, i);
-
-            if (refractive != null) {
-                store.setObjectiveSettingsRefractiveIndex(refractive, i);
-            }
-            if (x != null) {
-                store.setPixelsPhysicalSizeX(x, i);
-            }
-            if (y != null) {
-                store.setPixelsPhysicalSizeY(y, i);
-            }
-
-            int well = getWellFromSeries(i);
-            int field = getFieldFromSeries(i);
-            int totalTimepoints =
-                    oneTimepointPerSeries ? channelsPerTimepoint.size() : 1;
-            int timepoint = oneTimepointPerSeries ? (i % totalTimepoints) + 1 : -1;
-
-            String imageID = MetadataTools.createLSID("Image", i);
-            store.setImageID(imageID, i);
-            store.setImageInstrumentRef(instrumentID, i);
-            store.setImageExperimentRef(experimentID, i);
-
-            int wellRow = well / wellCols;
-            int wellCol = well % wellCols;
-            wellIndex = i / (fieldCount * totalTimepoints);
-
-            if (well != prevWell) {
-                String wellID = MetadataTools.createLSID("Well", 0, wellIndex);
-                store.setWellID(wellID, 0, wellIndex);
-                store.setWellRow(new NonNegativeInteger(wellRow), 0, wellIndex);
-                store.setWellColumn(new NonNegativeInteger(wellCol), 0, wellIndex);
-                prevWell = well;
-            }
-
-            char rowChar = rowName.charAt(rowName.length() - 1);
-            char colChar = colName.charAt(colName.length() - 1);
-            String row = rowName.substring(0, rowName.length() - 1);
-            String col = colName.substring(0, colName.length() - 1);
-
-            if (Character.isDigit(rowChar)) {
-                row += wellRow + Integer.parseInt(String.valueOf(rowChar));
-            }
-            else row += (char) (rowChar + wellRow);
-
-            if (Character.isDigit(colChar)) {
-                col += wellCol + Integer.parseInt(String.valueOf(colChar));
-            }
-            else col += (char) (colChar + wellCol);
-
-            String imageName = "Well " + row + "-" + col + ", Field #" + (field + 1);
-            if (timepoint >= 0) {
-                imageName += ", Timepoint #" + timepoint;
-            }
-
-            store.setImageName(imageName, i);
-            if (creationDate != null) {
-                store.setImageAcquisitionDate(new Timestamp(creationDate), i);
-            }
-
-            timepoint--;
-            if (timepoint < 0) timepoint = 0;
-            int sampleIndex = field * totalTimepoints + timepoint;
-
-            String wellSampleID =
-                    MetadataTools.createLSID("WellSample", 0, wellIndex, sampleIndex);
-            store.setWellSampleID(wellSampleID, 0, wellIndex, sampleIndex);
-            store.setWellSampleIndex(new NonNegativeInteger(i), 0, wellIndex, sampleIndex);
-            store.setWellSampleImageRef(imageID, 0, wellIndex, sampleIndex);
-            if (posX.containsKey(field)) {
-                store.setWellSamplePositionX(posX.get(field), 0, wellIndex, sampleIndex);
-            }
-            if (posY.containsKey(field)) {
-                store.setWellSamplePositionY(posY.get(field), 0, wellIndex, sampleIndex);
-            }
-
-            store.setPlateAcquisitionWellSampleRef(wellSampleID, 0, 0, i);
-        }
-
-        if (getMetadataOptions().getMetadataLevel() != MetadataLevel.MINIMUM) {
-            // populate PlaneTiming data
-
-            for (int i=0; i<seriesCount; i++) {
-                setSeries(i);
-
-                int well = getWellFromSeries(i);
-                int field = getFieldFromSeries(i);
-                int timepoint = oneTimepointPerSeries ?
-                        i % channelsPerTimepoint.size() : 0;
-                Double[][] minMax = new Double[getEffectiveSizeC()][2];
-                for (int time=0; time<getSizeT(); time++) {
-                    if (!oneTimepointPerSeries) timepoint = time;
-                    int c = channelsPerTimepoint.get(timepoint).intValue();
-                    for (int q=0; q<getSizeZ()*c; q++) {
-                        Image img = imageFiles[well][field][timepoint][q];
-                        if (img == null) continue;
-                        int plane = time * getSizeZ() * c + q;
-                        if (img.deltaT != null) {
-                            store.setPlaneDeltaT(new Time(img.deltaT, UNITS.SECOND), i, plane);
+                                    planeCompanionList.add(planeCompanion);
+                                }
+                            }
                         }
-                        if (img.exposure != null) {
-                            store.setPlaneExposureTime(new Time(img.exposure, UNITS.SECOND), i, plane);
+                        List<ImageCompanion> imageCompanionList = new ArrayList<>();
+
+                        if(wellUniqueCompanionMap.containsKey(well)){
+                            imageCompanionList = wellMap.get(wellUniqueCompanionMap.get(well));
+                        }else{
+                            // create a well companion if it doesn't already exist across the multiple plate acquisitions
+                            WellCompanion wellCompanion = new WellCompanion.Builder()
+                                    .setColumn(col)
+                                    .setRow(row)
+                                    .build();
+
+                            wellMap.put(wellCompanion, imageCompanionList);
+                            wellUniqueCompanionMap.put(well, wellCompanion);
                         }
 
-                        store.setPlanePositionX(posX.get(field), i, plane);
-                        store.setPlanePositionY(posY.get(field), i, plane);
-                        store.setPlanePositionZ(img.zPosition, i, plane);
 
-                        int channel = getZCTCoords(plane)[1];
-                        if (img.min != null && (minMax[channel][0] == null ||
-                                img.min < minMax[channel][0]))
-                        {
-                            minMax[channel][0] = img.min;
+                        ImageCompanion.Builder imageCompanionBuilder = new ImageCompanion.Builder()
+                                .setId(imageCounter++)
+                                .setName(getImageName(row, col, field))
+                     //           .setInstrument(instrument)
+                                .setPixelSizeX(FormatTools.getPhysicalSizeX(pixelSizeX, pixelSizeUnit))
+                                .setPixelSizeY(FormatTools.getPhysicalSizeX(pixelSizeY, pixelSizeUnit))
+                                .setSizeY(imageHeight)
+                                .setSizeX(imageWidth)
+                                .setDimensionOrder(DimensionOrder.XYCTZ) // 2D plane only
+                                .setPixelType(PixelType.UINT8) // no info on the xcde file => default uint8
+                                .setScreenPath(screenPath)
+                                .addPlanes(planeCompanionList);
+                        if (creationDate != null) {
+                            imageCompanionBuilder.setAcquisitionDate(new Timestamp(creationDate));
                         }
-                        if (img.max != null && (minMax[channel][1] == null ||
-                                img.max > minMax[channel][1]))
-                        {
-                            minMax[channel][1] = img.max;
+                        if (pixelSizeZ != null) {
+                            imageCompanionBuilder.setPixelSizeZ(FormatTools.getPhysicalSizeZ(pixelSizeZ));
                         }
-                    }
-                }
+                        // TODO check hwo is encoded time
 
-                // populate LogicalChannel data
-                for (int q=0; q<getEffectiveSizeC(); q++) {
-                    if (q < channelNames.size()) {
-                        store.setChannelName(channelNames.get(q), i, q);
-                    }
-                    if (q < emWaves.size()) {
-                        Double wave = emWaves.get(q);
-                        Length emission = FormatTools.getEmissionWavelength(wave);
-                        if (emission != null) {
-                            store.setChannelEmissionWavelength(emission, i, q);
-                        }
-                    }
-                    if (q < exWaves.size()) {
-                        Double wave = exWaves.get(q);
-                        Length excitation = FormatTools.getExcitationWavelength(wave);
-                        if (excitation != null) {
-                            store.setChannelExcitationWavelength(excitation, i, q);
-                        }
+                        ImageCompanion imageCompanion = imageCompanionBuilder.build();
+                        imageCompanionList.add(imageCompanion);
                     }
 
-                    if (detectorID != null) {
-                        store.setDetectorSettingsID(detectorID, i, q);
-                        if (bin != null) {
-                            store.setDetectorSettingsBinning(bin, i, q);
-                        }
-                        if (gain != null) {
-                            store.setDetectorSettingsGain(gain, i, q);
-                        }
-                    }
-                    LOGGER.trace("series {} channel {}: min = {}, max = {}", i, q, minMax[q][0], minMax[q][1]);
-                    if (store instanceof IMinMaxStore) {
-                        IMinMaxStore minMaxStore = (IMinMaxStore) store;
-                        minMaxStore.setChannelGlobalMinMax(q, minMax[q][0], minMax[q][1], i);
-                    }
-                }
-                if (temperature != null) {
-                    store.setImagingEnvironmentTemperature(
-                            new Temperature(temperature, UNITS.CELSIUS), i);
                 }
             }
-            setSeries(0);
 
-            // populate Plate data
 
-            store.setPlateWellOriginX(new Length(0.5, UNITS.MICROMETER), 0);
-            store.setPlateWellOriginY(new Length(0.5, UNITS.MICROMETER), 0);
+            try {
+                PlateGenerator.createCompanionFile(screenMap, screenPathMap);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+
+//
+//            String plateAcqID = MetadataTools.createLSID("PlateAcquisition", 0, 0);
+//            store.setPlateAcquisitionID(plateAcqID, 0, 0);
+//
+//            PositiveInteger maxFieldCount = FormatTools.getMaxFieldCount(fieldCount);
+//            if (maxFieldCount != null) {
+//                store.setPlateAcquisitionMaximumFieldCount(maxFieldCount, 0, 0);
+//            }
+//
+//            // populate Image data
+//
+//            String instrumentID = MetadataTools.createLSID("Instrument", 0);
+//            String experimentID = MetadataTools.createLSID("Experiment", 0);
+//            store.setInstrumentID(instrumentID, 0);
+//            store.setExperimentID(experimentID, 0);
+//
+//            String objectiveID = MetadataTools.createLSID("Objective", 0, 0);
+//            store.setObjectiveID(objectiveID, 0, 0);
+//
+//            String detectorID = MetadataTools.createLSID("Detector", 0, 0);
+//            store.setDetectorID(detectorID, 0, 0);
+//
+//            int prevWell = -1;
+//            for (int i = 0; i < seriesCount; i++) {
+//                store.setObjectiveSettingsID(objectiveID, i);
+//
+//                if (refractive != null) {
+//                    store.setObjectiveSettingsRefractiveIndex(refractive, i);
+//                }
+//
+//
+//                int well = getWellFromSeries(i);
+//                int field = getFieldFromSeries(i);
+//                int totalTimepoints =
+//                        oneTimepointPerSeries ? channelsPerTimepoint.size() : 1;
+//                int timepoint = oneTimepointPerSeries ? (i % totalTimepoints) + 1 : -1;
+//
+//                String imageID = MetadataTools.createLSID("Image", i);
+//                store.setImageID(imageID, i);
+//                store.setImageInstrumentRef(instrumentID, i);
+//                store.setImageExperimentRef(experimentID, i);
+//
+//
+//                int wellIndex = i / (fieldCount * totalTimepoints);
+//
+//                if (well != prevWell) {
+//                    String wellID = MetadataTools.createLSID("Well", 0, wellIndex);
+//                    store.setWellID(wellID, 0, wellIndex);
+//                    store.setWellRow(new NonNegativeInteger(wellRow), 0, wellIndex);
+//                    store.setWellColumn(new NonNegativeInteger(wellCol), 0, wellIndex);
+//                    prevWell = well;
+//                }
+//
+//
+//                // store.setImageName(imageName, i);
+//                if (creationDate != null) {
+//                    store.setImageAcquisitionDate(new Timestamp(creationDate), i);
+//                }
+//
+//                timepoint--;
+//                if (timepoint < 0) timepoint = 0;
+//                int sampleIndex = field * totalTimepoints + timepoint;
+//
+//                String wellSampleID =
+//                        MetadataTools.createLSID("WellSample", 0, wellIndex, sampleIndex);
+//                store.setWellSampleID(wellSampleID, 0, wellIndex, sampleIndex);
+//                store.setWellSampleIndex(new NonNegativeInteger(i), 0, wellIndex, sampleIndex);
+//                store.setWellSampleImageRef(imageID, 0, wellIndex, sampleIndex);
+//                if (posX.containsKey(field)) {
+//                    store.setWellSamplePositionX(posX.get(field), 0, wellIndex, sampleIndex);
+//                }
+//                if (posY.containsKey(field)) {
+//                    store.setWellSamplePositionY(posY.get(field), 0, wellIndex, sampleIndex);
+//                }
+//
+//                store.setPlateAcquisitionWellSampleRef(wellSampleID, 0, 0, i);
+//            }
+//
+//            if (getMetadataOptions().getMetadataLevel() != MetadataLevel.MINIMUM) {
+//                // populate PlaneTiming data
+//
+//                for (int i = 0; i < seriesCount; i++) {
+//                    setSeries(i);
+//
+//                    int well = getWellFromSeries(i);
+//                    int field = getFieldFromSeries(i);
+//                    int timepoint = oneTimepointPerSeries ?
+//                            i % channelsPerTimepoint.size() : 0;
+//                    Double[][] minMax = new Double[getEffectiveSizeC()][2];
+//                    for (int time = 0; time < getSizeT(); time++) {
+//                        if (!oneTimepointPerSeries) timepoint = time;
+//                        int c = channelsPerTimepoint.get(timepoint).intValue();
+//                        for (int q = 0; q < getSizeZ() * c; q++) {
+//                            Image img = imageFiles[well][field][timepoint][q];
+//                            if (img == null) continue;
+//                            int plane = time * getSizeZ() * c + q;
+//                            if (img.deltaT != null) {
+//                                store.setPlaneDeltaT(new Time(img.deltaT, UNITS.SECOND), i, plane);
+//                            }
+//                            if (img.exposure != null) {
+//                                store.setPlaneExposureTime(new Time(img.exposure, UNITS.SECOND), i, plane);
+//                            }
+//
+//                            store.setPlanePositionX(posX.get(field), i, plane);
+//                            store.setPlanePositionY(posY.get(field), i, plane);
+//                            store.setPlanePositionZ(img.zPosition, i, plane);
+//
+//                            int channel = getZCTCoords(plane)[1];
+//                            if (img.min != null && (minMax[channel][0] == null ||
+//                                    img.min < minMax[channel][0])) {
+//                                minMax[channel][0] = img.min;
+//                            }
+//                            if (img.max != null && (minMax[channel][1] == null ||
+//                                    img.max > minMax[channel][1])) {
+//                                minMax[channel][1] = img.max;
+//                            }
+//                        }
+//                    }
+//
+//                    // populate LogicalChannel data
+//                    for (int q = 0; q < getEffectiveSizeC(); q++) {
+//                        if (q < channelNames.size()) {
+//                            store.setChannelName(channelNames.get(q), i, q);
+//                        }
+//                       /* if (q < emWaves.size()) {
+//                            Double wave = emWaves.get(q);
+//                            Length emission = FormatTools.getEmissionWavelength(wave);
+//                            if (emission != null) {
+//                                store.setChannelEmissionWavelength(emission, i, q);
+//                            }
+//                        }*/
+//
+//
+//                        if (detectorID != null) {
+//                            store.setDetectorSettingsID(detectorID, i, q);
+//                            if (bin != null) {
+//                                store.setDetectorSettingsBinning(bin, i, q);
+//                            }
+//                            if (gain != null) {
+//                                store.setDetectorSettingsGain(gain, i, q);
+//                            }
+//                        }
+//                        LOGGER.trace("series {} channel {}: min = {}, max = {}", i, q, minMax[q][0], minMax[q][1]);
+//                        if (store instanceof IMinMaxStore) {
+//                            IMinMaxStore minMaxStore = (IMinMaxStore) store;
+//                            minMaxStore.setChannelGlobalMinMax(q, minMax[q][0], minMax[q][1], i);
+//                        }
+//                    }
+//                    if (temperature != null) {
+//                        store.setImagingEnvironmentTemperature(
+//                                new Temperature(temperature, UNITS.CELSIUS), i);
+//                    }
+//                }
+//                setSeries(0);
+//
+//                // populate Plate data
+//
+//                store.setPlateWellOriginX(new Length(0.5, UNITS.MICROMETER), 0);
+//                store.setPlateWellOriginY(new Length(0.5, UNITS.MICROMETER), 0);
+//            }
         }
+    }
+
+    private String getImageName(int wellRow, int wellCol, int field){
+        char rowChar = rowName.charAt(rowName.length() - 1);
+        char colChar = colName.charAt(colName.length() - 1);
+        String row = rowName.substring(0, rowName.length() - 1);
+        String col = colName.substring(0, colName.length() - 1);
+
+        if (Character.isDigit(rowChar)) {
+            row += wellRow + Integer.parseInt(String.valueOf(rowChar));
+        }
+        else row += (char) (rowChar + wellRow);
+
+        if (Character.isDigit(colChar)) {
+            col += wellCol + Integer.parseInt(String.valueOf(colChar));
+        }
+        else col += (char) (colChar + wellCol);
+
+        return "Well " + row + "-" + col + ", Field #" + (field + 1);
     }
 
     // -- Helper methods --
@@ -816,7 +941,7 @@ public class MetaXpressXCDEReader extends FormatReader {
     }
 
 
-
+//TODO check the implementation of the qNameChecks to be error proof => set defaul values at some point
     /**
      * SAX handler for the first pass over an "ImageStack" (MetaXpress-style)
      * xdce/xml document.  Mirrors MinimalInCellHandler's role: figure out
@@ -837,7 +962,7 @@ public class MetaXpressXCDEReader extends FormatReader {
         // scratch state while inside an <Image> element
         private String currentFilename;
         private int curRow = -1, curCol = -1;
-        private int curField = -1, curTimeIndex = -1, curWave = -1, curZ = -1;
+        private Integer curField = -1, curTimeIndex = -1, curWave = -1, curZ = -1;
         private Double curMin, curMax;
 
         // running maxima, discovered by scanning every <Image>
@@ -876,8 +1001,12 @@ public class MetaXpressXCDEReader extends FormatReader {
             if (qName.equals("Creation")) {
                 String date = attributes.getValue("date");
                 String time = attributes.getValue("time");
+                String timeZoneOffset = attributes.getValue("timezoneoffset");
                 if (date != null && time != null) {
-                    creationDate = date + " " + time;
+                    creationDate = date + "T" + time;
+                }
+                if(timeZoneOffset != null){
+                    creationDateOffset = DataTools.parseInteger(timeZoneOffset);
                 }
             }
             else if (qName.equals("Binning")) {
@@ -887,17 +1016,21 @@ public class MetaXpressXCDEReader extends FormatReader {
                 }
                 catch (FormatException e) { }
             }
-            else if (qName.equals("Gain")) {
-                String value = attributes.getValue("value");
-                if (value == null) {
-                    return;
-                }
-                try {
-                    gain = DataTools.parseDouble(value);
-                }
-                catch (NumberFormatException e) {
-                    LOGGER.debug("Could not parse gain '" + value + "'", e);
-                }
+//            else if (qName.equals("Gain")) {
+//                String value = attributes.getValue("value");
+//                if (value == null) {
+//                    return;
+//                }
+//                try {
+//                    gain = DataTools.parseDouble(value);
+//                }
+//                catch (NumberFormatException e) {
+//                    LOGGER.debug("Could not parse gain '" + value + "'", e);
+//                }
+//            }
+            else if (qName.equals("Size")) {
+                imageWidth = DataTools.parseInteger(attributes.getValue("width"));
+                imageHeight = DataTools.parseInteger(attributes.getValue("height"));
             }
             else if (qName.equals("PlateTemperature")) {
                 temperature = DataTools.parseDouble(attributes.getValue("value"));
@@ -919,8 +1052,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                 String name = attributes.getValue("name");
                 String wavelength = attributes.getValue("wavelength");
                 if (headerSizeC >= 0) {
-                    channelNames.add(name);
-                    emWaves.add(wavelength == null ? null : DataTools.parseDouble(wavelength));
+                    emWaves.put(name, wavelength == null ? null : DataTools.parseDouble(wavelength));
                 }
             }
             else if (qName.equals("FocusPosition")) {
@@ -965,8 +1097,9 @@ public class MetaXpressXCDEReader extends FormatReader {
                 String slices = attributes.getValue("number_of_slices");
                 zEnabled = enabled == null || Boolean.parseBoolean(enabled);
                 if (slices != null) {
-                    headerSizeZ = zEnabled ? Integer.parseInt(slices) : 1;
+                    headerSizeZ = zEnabled ? DataTools.parseInteger(slices) : 1;
                 }
+                pixelSizeZ = DataTools.parseDouble(attributes.getValue("step"));
             }
             else if (qName.equals("TimePoint")) {
                 headerSizeT++;
@@ -986,10 +1119,10 @@ public class MetaXpressXCDEReader extends FormatReader {
                 curCol = Integer.parseInt(attributes.getValue("number")) - 1;
             }
             else if (qName.equals("Identifier") && currentFilename != null) {
-                curField = Integer.parseInt(attributes.getValue("field_index"));
-                curTimeIndex = Integer.parseInt(attributes.getValue("time_index"));
-                curWave = Integer.parseInt(attributes.getValue("wave_index"));
-                curZ = Integer.parseInt(attributes.getValue("z_index"));
+                curField = DataTools.parseInteger(attributes.getValue("field_index"));
+                curTimeIndex = DataTools.parseInteger(attributes.getValue("time_index"));
+                curWave = DataTools.parseInteger(attributes.getValue("wave_index"));
+                curZ = DataTools.parseInteger(attributes.getValue("z_index"));
             }
             else if (qName.equals("MinMaxMean") && currentFilename != null) {
                 String min = attributes.getValue("min");
@@ -1017,9 +1150,9 @@ public class MetaXpressXCDEReader extends FormatReader {
                     rec.row = curRow;
                     rec.col = curCol;
                     rec.field = curField;
-                    rec.timeIndex = Math.max(curTimeIndex, 0);
-                    rec.wave = Math.max(curWave, 0);
-                    rec.z = Math.max(curZ, 0);
+                    rec.timeIndex = curTimeIndex == null ? 0 : Math.max(curTimeIndex, 0);
+                    rec.wave = curWave == null ? 0 : Math.max(curWave, 0);
+                    rec.z = curZ == null ? 0 : Math.max(curZ, 0);
                     rec.min = curMin;
                     rec.max = curMax;
                     rec.ex = curExFilterName;
@@ -1085,6 +1218,9 @@ public class MetaXpressXCDEReader extends FormatReader {
                     img.max = rec.max;
                     img.ex =  rec.ex;
                     img.em =  rec.em;
+                    img.z = rec.z;
+                    img.wave = rec.wave;
+                    img.timeIndex = rec.timeIndex;
                     img.exposureUnit =  rec.exposureUnit;
                     img.exposure =  rec.exposure;
                     img.focusZ =  rec.focusZ;
@@ -1508,8 +1644,7 @@ public class MetaXpressXCDEReader extends FormatReader {
         public String em;
         public String ex;
         public String exposureUnit;
-
-
+        public int timeIndex, wave, z;
     }
 
 }
