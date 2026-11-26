@@ -22,6 +22,7 @@
 package ch.epfl.biop.hcs.companion;
 
 import ch.epfl.biop.IJLogger;
+import loci.formats.MetadataTools;
 import ome.xml.model.Well;
 import ome.xml.model.primitives.NonNegativeInteger;
 
@@ -57,7 +58,7 @@ public class WellCompanion {
      *
      * @return the Well object
      */
-    protected Well createWell(){
+    protected Well createWell(int... ids){
         IJLogger.info("Building well from well companion...");
 
         Well well;
@@ -66,6 +67,10 @@ public class WellCompanion {
         }else{
             well = new Well();
         }
+
+        // setup id
+        well.setID(MetadataTools.createLSID("Well", ids));
+
         if(this.row >= 0){
             well.setRow(new NonNegativeInteger(this.row));
         }

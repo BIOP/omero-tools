@@ -55,7 +55,7 @@ public class TestMethods {
         PlateCompanion pc = new PlateCompanion.Builder()
                 .setName("MyPlate")
                 .build();
-        Plate plate = pc.createPlate();
+        Plate plate = pc.createPlate(0);
         assertEquals(8, plate.getRows().getValue());
         assertEquals(12, plate.getColumns().getValue());
         assertEquals(NamingConvention.LETTER, plate.getRowNamingConvention());
@@ -69,7 +69,7 @@ public class TestMethods {
                 .setNRows(2)
                 .setColumnNamingConvention(NamingConvention.LETTER)
                 .build();
-        Plate plate = pc.createPlate();
+        Plate plate = pc.createPlate(0);
         assertEquals(2, plate.getRows().getValue());
         assertEquals(12, plate.getColumns().getValue());
         assertEquals(NamingConvention.LETTER, plate.getRowNamingConvention());

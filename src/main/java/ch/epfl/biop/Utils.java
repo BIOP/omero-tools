@@ -16,6 +16,7 @@ import ome.xml.meta.OMEXMLMetadataRoot;
 import ome.xml.model.Image;
 import ome.xml.model.MapAnnotation;
 import ome.xml.model.MapPair;
+import ome.xml.model.TagAnnotation;
 import omero.gateway.Gateway;
 import omero.gateway.LoginCredentials;
 import omero.gateway.exception.DSAccessException;
@@ -281,16 +282,19 @@ public class Utils {
         }
     }
 
+
     /**
      * Transform the key-values into a list of MapAnnotation objects,
      * compatible with a companion.ome file
      * Create <MapAnnotations/> tag
      *
+     * @param kvpsMapByNS Map of key-value pairs sorted by namespace
+     *
      * @return
      */
     public static List<MapAnnotation> createMapAnnotations(Map<String, Map<String, String>> kvpsMapByNS){
         List<MapAnnotation> mapAnnotationList = new ArrayList<>();
-        int i = 0;
+
         for(String namespace : kvpsMapByNS.keySet()) {
             List<MapPair> kvp = new ArrayList<>();
             Map<String, String> kvpByNS = kvpsMapByNS.get(namespace);
@@ -298,7 +302,6 @@ public class Utils {
                 kvp.add(new MapPair(kvpKey, kvpByNS.get(kvpKey)));
             }
             MapAnnotation mapAnnotation = new MapAnnotation();
-            mapAnnotation.setID("MapAnnotation:" + i++);
             mapAnnotation.setNamespace(namespace);
             mapAnnotation.setValue(kvp);
             mapAnnotationList.add(mapAnnotation);
@@ -306,6 +309,29 @@ public class Utils {
 
         return mapAnnotationList;
     }
+
+
+    /**
+     * Transform the tags into a list of TagAnnotation objects,
+     * compatible with a companion.ome file
+     * Create <TagAnnotations/> for tags
+     *
+     * @param tags list of tags
+     *
+     * @return
+     */
+    public static  List<TagAnnotation> createTagAnnotations(List<String> tags){
+        List<TagAnnotation> tagAnnotationList = new ArrayList<>();
+
+        for(String tag : tags) {
+            TagAnnotation tagAnnotation = new TagAnnotation();
+            tagAnnotation.setValue(tag);
+            tagAnnotationList.add(tagAnnotation);
+        }
+
+        return tagAnnotationList;
+    }
+
 
     /**
      * Initializes the reader for this series and makes sure to use Memoization

@@ -248,7 +248,7 @@ public class MetaXpressXCDEReader extends FormatReader {
         detector.setID(MetadataTools.createLSID("Detector", 0, 0));
 
         DetectorSettings detectorSettings = new DetectorSettings();
-        detectorSettings.setID(MetadataTools.createLSID("Detector",0, 0));
+        detectorSettings.setID(detector.getID());
         if (this.bin != null) {
             detectorSettings.setBinning(bin);
         }
@@ -258,7 +258,6 @@ public class MetaXpressXCDEReader extends FormatReader {
         detectorSettings.setDetector(detector);
 
         Instrument instrument = new Instrument();
-        instrument.setID(MetadataTools.createLSID("Instrument", 0));
         instrument.addDetector(detector);
         instrument.addObjective(objective);
 
@@ -288,12 +287,11 @@ public class MetaXpressXCDEReader extends FormatReader {
         String screenPath = new File(id).getParent();
         Map<String, String> screenPathMap = new LinkedHashMap<>();
         screenPathMap.put(screen, screenPath);
-        String runId = "Run#0";
+        String runName = "Run#0";
         screenMap.put(screen, plateMap);
         plateMap.put(plateCompanion, runMap);
-        runMap.put(runId, wellMap);
+        runMap.put(runName, wellMap);
 
-        int imageCounter = 0;
         for (int row = 0; row < wellRows; row++) {
             for (int col = 0; col < wellCols; col++) {
                 if (!exclude[row][col]) {
@@ -314,7 +312,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                                             .setScreen(screen)
                                             .setFile(new File(screenPath, image.filename))
                                             .setPlate(plateName)
-                                            .setRun(runId)
+                                            .setRun(runName)
                                             .setWell(String.valueOf(well))
                                             .setField(field)
                                             .setZ(image.z)
@@ -348,7 +346,6 @@ public class MetaXpressXCDEReader extends FormatReader {
 
 
                         ImageCompanion.Builder imageCompanionBuilder = new ImageCompanion.Builder()
-                                .setId(imageCounter++)
                                 .setName(getImageName(row, col, field))
                                 .setInstrument(instrument)
                                 .setPixelSizeX(FormatTools.getPhysicalSizeX(pixelSizeX, pixelSizeUnit))
@@ -518,7 +515,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                 curPlateY = DataTools.parseDouble(attributes.getValue("y"));
             }
             else if (qName.equals("Exposure")) {
-                curExposureTime = Double.parseDouble(attributes.getValue("time"));
+                curExposureTime = DataTools.parseDouble(attributes.getValue("time"));
                 curExposureUnit = attributes.getValue("unit");
 
                 // treat time.unit as a single fractional millisecond value instead of "time ms"
@@ -540,8 +537,8 @@ public class MetaXpressXCDEReader extends FormatReader {
                 String rows = attributes.getValue("rows");
                 String cols = attributes.getValue("columns");
                 plateType = attributes.getValue("name");
-                if (rows != null) headerRows = Integer.parseInt(rows);
-                if (cols != null) headerCols = Integer.parseInt(cols);
+                if (rows != null) headerRows = DataTools.parseInteger(rows);
+                if (cols != null) headerCols = DataTools.parseInteger(cols);
             }
             else if (qName.equals("Wavelength")) {
                 inWavelength = true;
@@ -568,10 +565,10 @@ public class MetaXpressXCDEReader extends FormatReader {
                 if (ts != null) curTimestampSec = DataTools.parseDouble(ts);
             }
             else if (qName.equals("Row") && currentFilename != null) {
-                curRow = Integer.parseInt(attributes.getValue("number")) - 1;
+                curRow = DataTools.parseInteger(attributes.getValue("number")) - 1;
             }
             else if (qName.equals("Column") && currentFilename != null) {
-                curCol = Integer.parseInt(attributes.getValue("number")) - 1;
+                curCol = DataTools.parseInteger(attributes.getValue("number")) - 1;
             }
             else if (qName.equals("Identifier") && currentFilename != null) {
                 curField = DataTools.parseInteger(attributes.getValue("field_index"));

@@ -24,6 +24,7 @@ package ch.epfl.biop.hcs.companion;
 
 import ch.epfl.biop.IJLogger;
 import ch.epfl.biop.Utils;
+import loci.formats.MetadataTools;
 import ome.xml.model.MapAnnotation;
 import ome.xml.model.Plate;
 import ome.xml.model.enums.NamingConvention;
@@ -86,7 +87,7 @@ public class PlateCompanion {
      *
      * @return the Plate object
      */
-    protected Plate createPlate(){
+    protected Plate createPlate(int id){
         IJLogger.info("Building plate from plate companion...");
 
         Plate plate;
@@ -95,6 +96,9 @@ public class PlateCompanion {
         }else{
             plate = new Plate();
         }
+
+        // setup id
+        plate.setID(MetadataTools.createLSID("Plate", id));
 
         if(!this.name.isEmpty()) {
             plate.setName(this.name);

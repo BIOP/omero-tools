@@ -59,7 +59,6 @@ import java.util.Map;
 public class ImageCompanion {
     private final String name;
     private final String screenPath;
-    private final int id;
     private final Timestamp acquisitionDate;
     private final String description;
     private final Instrument instrument;
@@ -88,7 +87,6 @@ public class ImageCompanion {
      * ImageCompanion Constructor. This constructor is private as you need to use the Builder class
      * to generate the ImageCompanion instance. {@link Builder}
      *
-     * @param id                    unique identifier of the image
      * @param name                  name of the image that will be displayed on OMERO
      * @param screenPath                  path of the image relative to the companion.ome file
      * @param description           description of the images that will be displayed on OMERO
@@ -111,8 +109,7 @@ public class ImageCompanion {
      * @param kvpsMapByNS           Map of metadata to add on OMERO, in the specified namespace
      * @param planeList             List of all single planes to stack together
      */
-    private ImageCompanion(int id,
-                           String name,
+    private ImageCompanion(String name,
                            String screenPath,
                            String description,
                            int sizeX,
@@ -137,7 +134,6 @@ public class ImageCompanion {
                            Map<String, Map<String, String>> kvpsMapByNS,
                            List<PlaneCompanion> planeList){
 
-        this.id = id;
         this.name = name;
         this.screenPath = screenPath;
         this.description = description;
@@ -171,17 +167,15 @@ public class ImageCompanion {
      *
      * @return the Image object
      */
-    protected Image createImage(){
+    protected Image createImage(int id){
         Image image = new Image();
 
         if(!this.name.isEmpty()) {
             image.setName(this.name);
         }
 
-        // update id => necessary to have coherent indexing in the final companion.ome
-        if(this.id >= 0){
-            image.setID("Image:" + id);
-        }
+        // setup id
+        image.setID(MetadataTools.createLSID("Image", id));
 
         // setup image description
         if(!this.description.isEmpty()) {
@@ -220,7 +214,7 @@ public class ImageCompanion {
         Pixels pixels = new Pixels();
 
         // update id =>. necessary to have coherent indexing in the final companion.ome
-        pixels.setID("Pixels:" + this.id);
+        pixels.setID(MetadataTools.createLSID("Pixels", id));
 
         if(this.sizeX > 0){
             pixels.setSizeX(new PositiveInteger(this.sizeX));
@@ -335,7 +329,7 @@ public class ImageCompanion {
                 Channel channel2 = new Channel(channel);
 
                 // update its ids according to the companion.ome indices
-                channel2.setID(MetadataTools.createLSID("Channel",this.id, uniqueIndex++));
+                channel2.setID(MetadataTools.createLSID("Channel",id, uniqueIndex++));
 
                 // add channel
                 pixels.addChannel(channel2);
@@ -361,16 +355,7 @@ public class ImageCompanion {
      * @return
      */
     protected List<TagAnnotation> createTagAnnotations(){
-        // Create <TagAnnotations/> for tags
-        List<TagAnnotation> tagAnnotationList = new ArrayList<>();
-        int i = 0;
-        for(String tag : this.tags) {
-            TagAnnotation tagAnnotation = new TagAnnotation();
-            tagAnnotation.setID("TagAnnotation:" + i++);
-            tagAnnotation.setValue(tag);
-            tagAnnotationList.add(tagAnnotation);
-        }
-        return tagAnnotationList;
+        return Utils.createTagAnnotations(this.tags);
     }
 
 
@@ -438,23 +423,12 @@ public class ImageCompanion {
         private Map<String, String> globalMetadata = new LinkedHashMap<>();
         private List<String> tags = new ArrayList<>();
         private Map<String, Map<String, String>> kvpsMapByNS = new LinkedHashMap<>();
-        private int id = -1;
         private List<PlaneCompanion> planeList = new ArrayList<>();
         private boolean fromImage = false;
         private Boolean bigEndian = null;
         private Boolean interleaved = null;
         private PositiveInteger significantBits = null;
 
-        /**
-         * id of the image ; should be unique across the whole companion.ome file
-         *
-         * @param id
-         * @return
-         */
-        public Builder setId(int id) {
-            this.id = id;
-            return this;
-        }
 
         /**
          * name of the image that will be displayed on OMERO
@@ -812,8 +786,7 @@ public class ImageCompanion {
             IJLogger.info("Creating new image companion...");
             checkIntegrity();
 
-            return new ImageCompanion(this.id,
-                    this.name,
+            return new ImageCompanion(this.name,
                     this.screenPath,
                     this.description,
                     this.sizeX,

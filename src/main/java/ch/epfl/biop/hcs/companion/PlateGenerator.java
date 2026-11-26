@@ -5,7 +5,6 @@ import ome.xml.model.Image;
 import ome.xml.model.Pixels;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +31,6 @@ public class PlateGenerator {
     public static List<String> createCompanionFileFromImages(String screenPath, List<PlaneCompanion> planeCompanionList, WellPlateLayout wellPlateLayout)
             throws Exception {
         Map<String, Map<PlateCompanion, Map<String, Map<WellCompanion, List<ImageCompanion>>>>> screenCompanionMap = new LinkedHashMap<>();
-        int imageCounter = 0;
 
         Map<String, PlaneCompanion> masterPlaneMap = new LinkedHashMap<>();
         Map<String, List<PlaneCompanion>> fieldPlaneMap = new LinkedHashMap<>();
@@ -147,7 +145,6 @@ public class PlateGenerator {
 
             // create an ImageCompanion object
             ImageCompanion imageCompanion = new ImageCompanion.Builder()
-                    .setId(imageCounter++)
                     .addGlobalMetadata(imageWithMetadata.getMetadata())
                     .fromImage(image)
                     .setScreenPath(screenPath)

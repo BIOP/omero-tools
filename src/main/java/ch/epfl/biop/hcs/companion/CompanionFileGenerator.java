@@ -65,6 +65,8 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ch.epfl.biop.IJLogger;
+import loci.common.DataTools;
+import loci.formats.MetadataTools;
 import ome.xml.model.Image;
 import ome.xml.model.Instrument;
 import ome.xml.model.MapAnnotation;
@@ -124,12 +126,14 @@ class CompanionFileGenerator {
     /** XML schema location. */
     private static final String SCHEMA_LOCATION = "http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd";
 
+    /** Separator used by MetadataTools.createLSID() */
+    private static final String LSID_SEPARATOR = ":";
+
     Map<String, List<String>> platePlateAcquisitionMap = new LinkedHashMap<>();
     Map<String, Plate> plateMap = new LinkedHashMap<>();
     Map<String, PlateAcquisition> plateAcquisitionMap = new LinkedHashMap<>();
     Map<String, Well> wellMap = new LinkedHashMap<>();
     Map<String, Image> imageMap = new LinkedHashMap<>();
-    Instrument instrument =null;
     Map<String, String> imagePlateAcquisitionMap = new LinkedHashMap<>();
     Map<String, String> imageWellMap = new LinkedHashMap<>();
     Map<String, List<MapAnnotation>> imageKVPsMap = new LinkedHashMap<>();
@@ -138,10 +142,11 @@ class CompanionFileGenerator {
     Map<String, List<String>> plateWellMap = new LinkedHashMap<>();
     Map<String, Integer> plateWellIdsMap = new HashMap<>();
     Map<String, Integer> wellWellSampleIdsMap = new HashMap<>();
-    int plateIndex = 0;
-    int plateAcquisitionIndex = 0;
-    int wellSampleIndex = 1;
-    int imageIndex = 0;
+    Instrument instrument = null;
+    int globalPlateIndex = 0;
+    int globalPlateAcquisitionIndex = 0;
+    int globalWellSampleIndex = 1;
+    int globalImageIndex = 0;
     int instrumentIndex = 0;
 
     protected CompanionFileGenerator(){
@@ -155,20 +160,22 @@ class CompanionFileGenerator {
      * @return the plate ID
      */
     protected String addPlate(PlateCompanion plateCompanion){
-        String id = "Plate:"+plateIndex;
-        Plate plate = plateCompanion.createPlate();
-        IJLogger.info(id+" with name '"+plate.getName()+"' created");
-        plate.setID(id);
-        plateMap.put(id, plate);
-        plateWellIdsMap.put(String.valueOf(plateIndex++), 0);
+        int plateIndex = globalPlateIndex;
+        Plate plate = plateCompanion.createPlate(plateIndex);
+        String plateId = plate.getID();
+        IJLogger.info(plateId+" with name '"+plate.getName()+"' created");
+
+        plateMap.put(plateId, plate);
+        plateWellIdsMap.put(plateId, 0);
 
         // create key-value pairs
         List<MapAnnotation> keyValues = plateCompanion.createMapAnnotations();
         if(keyValues != null && !keyValues.isEmpty()) {
-            plateKVPsMap.put(id, keyValues);
+            plateKVPsMap.put(plateId, keyValues);
         }
 
-        return id;
+        this.globalPlateIndex++;
+        return plateId;
     }
 
     /**
@@ -179,18 +186,19 @@ class CompanionFileGenerator {
      * @return the well iD
      */
     protected String addWell(WellCompanion wellCompanion, String plateId){
-        String plateIndex = plateId.replace("Plate:","");
-        int wellIndex = plateWellIdsMap.get(plateIndex);
-        String id = "Well:"+plateIndex+":"+wellIndex;
-        Well well = wellCompanion.createWell();
-        IJLogger.info(id+" at position R"+well.getRow().getValue()+" C"+well.getColumn().getValue()+" created and linked to "+plateId);
+        String[] plateIndexParts = parseLSID(plateId);
+        int plateIndex = DataTools.parseInteger(plateIndexParts[1]);
 
-        well.setID(id);
-        wellMap.put(id, well);
-        wellWellSampleIdsMap.put(plateIndex+":"+wellIndex, 0);
-        plateWellIdsMap.put(plateIndex, ++wellIndex);
+        int wellIndex = plateWellIdsMap.get(plateId);
+        Well well = wellCompanion.createWell(plateIndex, wellIndex);
+        String wellId = well.getID();
+        IJLogger.info(wellIndex+" at position R"+well.getRow().getValue()+" C"+well.getColumn().getValue()+" created and linked to "+plateId);
 
-        return id;
+        wellMap.put(wellId, well);
+        wellWellSampleIdsMap.put(plateIndex + LSID_SEPARATOR + wellIndex, 0);
+        plateWellIdsMap.put(plateId, ++wellIndex);
+
+        return wellId;
     }
 
     /**
@@ -209,27 +217,29 @@ class CompanionFileGenerator {
             throw new RuntimeException("You first need to set the plate by calling addPlate() method");
         }
 
-        String id = "PlateAcquisition:"+ plateAcquisitionIndex++;
+        int plateAcquisitionIndex = globalPlateAcquisitionIndex;
+        String plateAcquisitionId = MetadataTools.createLSID("PlateAcquisition", plateAcquisitionIndex);
         PlateAcquisition plateAcquisition = new PlateAcquisition();
-        plateAcquisition.setID(id);
+        plateAcquisition.setID(plateAcquisitionId);
         plateAcquisition.setName(plateAcquisitionName);
 
         // link the plate acquisition to the current plate
         plateAcquisition.setPlate(plate);
         plate.addPlateAcquisition(plateAcquisition);
 
-        plateAcquisitionMap.put(id, plateAcquisition);
+        plateAcquisitionMap.put(plateAcquisitionId, plateAcquisition);
         List<String> paIdList;
         if(!platePlateAcquisitionMap.containsKey(plate.getID())){
             paIdList = new ArrayList<>();
         }else{
             paIdList = platePlateAcquisitionMap.get(plate.getID());
         }
-        paIdList.add(id);
+        paIdList.add(plateAcquisitionId);
         platePlateAcquisitionMap.put(plate.getID(), paIdList);
-        IJLogger.info(id+" with name '"+plateAcquisitionName+"' created and linked to "+plateId);
+        IJLogger.info(plateAcquisitionId+" with name '"+plateAcquisitionName+"' created and linked to "+plateId);
 
-        return id;
+        globalPlateAcquisitionIndex++;
+        return plateAcquisitionId;
     }
 
     /**
@@ -241,28 +251,30 @@ class CompanionFileGenerator {
      * @return the image ID
      */
     protected String addImage(ImageCompanion imageCompanion, String wellId, String plateAcquisitionId){
-        String id = "Image:"+imageIndex++;
-        Image image = imageCompanion.createImage();
-        image.setID(id);
-        imageMap.put(id, image);
-        imageWellMap.put(id, wellId);
-        imagePlateAcquisitionMap.put(id, plateAcquisitionId);
-        IJLogger.info(id+" with name '"+image.getName()+"' created and linked to "+wellId+" and "+plateAcquisitionId);
+        int imageIndex = globalImageIndex;
+        Image image = imageCompanion.createImage(imageIndex);
+        String imageId = image.getID();
+        imageMap.put(imageId, image);
+        imageWellMap.put(imageId, wellId);
+        imagePlateAcquisitionMap.put(imageId, plateAcquisitionId);
+        IJLogger.info(imageId+" with name '"+image.getName()+"' created and linked to "+wellId+" and "+plateAcquisitionId);
 
         // create tags and key-value pairs
         List<MapAnnotation> keyValues = imageCompanion.createMapAnnotations();
         List<TagAnnotation> tags = imageCompanion.createTagAnnotations();
         if(keyValues != null && !keyValues.isEmpty()) {
-            imageKVPsMap.put(id, keyValues);
+            imageKVPsMap.put(imageId, keyValues);
         }
         if(tags != null && !tags.isEmpty()) {
-            imageTagsMap.put(id, tags);
+            imageTagsMap.put(imageId, tags);
         }
 
         if(this.instrument == null && image.getLinkedInstrument() != null){
             setInstrument(image.getLinkedInstrument());
         }
-        return id;
+
+        globalImageIndex++;
+        return imageId;
     }
 
     /**
@@ -271,10 +283,10 @@ class CompanionFileGenerator {
      * @param instrument
      */
     private void setInstrument(Instrument instrument){
-        String id = "Instrument:"+instrumentIndex;
-        instrument.setID(id);
+        String instrumentId = MetadataTools.createLSID("Instrument", instrumentIndex);
+        instrument.setID(instrumentId);
         this.instrument = instrument;
-        IJLogger.info(id+" created and set for all images");
+        IJLogger.info(instrumentId+" created and set for all images");
     }
 
     /**
@@ -376,14 +388,14 @@ class CompanionFileGenerator {
     private Image makeImage(Image image, Instrument instrument, List<MapAnnotation> keyValues, List<TagAnnotation> tags) {
         int currentSize = annotations.sizeOfTagAnnotationList();
         for(TagAnnotation tagAnnotation: tags) {
-            tagAnnotation.setID("TagAnnotation:"+currentSize++);
+            tagAnnotation.setID(MetadataTools.createLSID("TagAnnotation", currentSize++));
             annotations.addTagAnnotation(tagAnnotation);
             image.linkAnnotation(tagAnnotation);
         }
 
         currentSize = annotations.sizeOfMapAnnotationList();
         for(MapAnnotation mapAnnotation: keyValues) {
-            mapAnnotation.setID("MapAnnotation:"+currentSize++);
+            mapAnnotation.setID(MetadataTools.createLSID("MapAnnotation:", currentSize++));
             annotations.addMapAnnotation(mapAnnotation); // add the KeyValues to the general structured annotation element
             image.linkAnnotation(mapAnnotation);
         }
@@ -431,12 +443,16 @@ class CompanionFileGenerator {
                 }
 
                 // Create <WellSample/>
-                String wellIndex = wellId.replace("Well:","");
-                int wellSampleIDIndex = wellWellSampleIdsMap.get(wellIndex);
+                String[] wellIndexParts = parseLSID(wellId);
+                int plateIndex = DataTools.parseInteger(wellIndexParts[1]);
+                int wellIndex = DataTools.parseInteger(wellIndexParts[2]);
+                String wellUniqueIndex = plateIndex + LSID_SEPARATOR + wellIndex;
+                int wellSampleIndex = wellWellSampleIdsMap.get(wellUniqueIndex);
+
                 WellSample sample = new WellSample();
-                sample.setID("WellSample:" + wellIndex+":"+wellSampleIDIndex);
-                sample.setIndex(new NonNegativeInteger(wellSampleIndex++));
-                wellWellSampleIdsMap.put(wellIndex, ++wellSampleIDIndex);
+                sample.setID(MetadataTools.createLSID("WellSample", plateIndex, wellIndex, wellSampleIndex));
+                sample.setIndex(new NonNegativeInteger(this.globalWellSampleIndex++));
+                wellWellSampleIdsMap.put(wellUniqueIndex, ++wellSampleIndex);
 
                 // link the wellSample to the current image
                 sample.linkImage(imageMap.get(imageId));
@@ -462,7 +478,7 @@ class CompanionFileGenerator {
 
         int currentSize = annotations.sizeOfMapAnnotationList();
         for(MapAnnotation mapAnnotation: keyValues) {
-            mapAnnotation.setID("MapAnnotation:"+currentSize++);
+            mapAnnotation.setID(MetadataTools.createLSID("MapAnnotation", currentSize++));
             annotations.addMapAnnotation(mapAnnotation); // add the KeyValues to the general structured annotation element
             plate.linkAnnotation(mapAnnotation);
         }
@@ -507,5 +523,9 @@ class CompanionFileGenerator {
         root.setAttribute("xsi:schemaLocation", XML_NS + " " + SCHEMA_LOCATION);
         root.setAttribute("UUID", java.util.UUID.randomUUID().toString());
         document.appendChild(root);
+    }
+
+    private static String[] parseLSID(String lsid) {
+        return lsid.split(LSID_SEPARATOR);
     }
 }
