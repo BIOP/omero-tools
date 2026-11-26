@@ -2,6 +2,8 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ch.epfl.biop.IJLogger;
+import ome.units.quantity.Length;
+import ome.units.quantity.Time;
 import ome.xml.model.Channel;
 
 import java.io.File;
@@ -22,10 +24,15 @@ public class PlaneCompanion {
     private final String plate;
     private final String run;
     private final String well;
+    private final Time exposure;
+    private final Length positionX, positionY;
     private int nPlanes = 1;
     private int sizeT = 1;
     private int sizeZ = 1;
     private int sizeC = 1;
+
+
+
 
     /**
      * PlaneCompanion Constructor. This constructor is private as you need to use the Builder class
@@ -38,7 +45,8 @@ public class PlaneCompanion {
      * @param field the field index
      */
     private PlaneCompanion(File file, int c, int z, int t, int field, String screen,
-                    String plate, String run, String well, List<Channel> channels){
+                    String plate, String run, String well, List<Channel> channels, Time exposure,
+                           Length positionX, Length positionY){
         this.field = field;
         this.c = c;
         this.z = z;
@@ -49,6 +57,9 @@ public class PlaneCompanion {
         this.run = run;
         this.well = well;
         this.channels = channels;
+        this.exposure = exposure;
+        this.positionX = positionX;
+        this.positionY = positionY;
     }
 
     /**
@@ -104,6 +115,18 @@ public class PlaneCompanion {
 
     public int getSizeZ() {
         return this.sizeZ;
+    }
+
+    public Time getExposure() {
+        return exposure;
+    }
+
+    public Length getPositionX() {
+        return positionX;
+    }
+
+    public Length getPositionY() {
+        return positionY;
     }
 
     /**
@@ -210,11 +233,14 @@ public class PlaneCompanion {
         private int c = 0;
         private int z = 0;
         private int t = 0;
+        private Time exposure = null;
         private String screen = "screen#0";
         private String plate = "plate#0";
         private String run = "run#0";
         private String well = "A1";
         private File file = null;
+        private Length positionX, positionY = null;
+
         private final List<Channel> channels = new ArrayList<>();
 
         /**
@@ -225,6 +251,39 @@ public class PlaneCompanion {
          */
         public Builder setC(int c) {
             this.c = c;
+            return this;
+        }
+
+        /**
+         * channel exposureTime Default: null
+         *
+         * @param exposure
+         * @return
+         */
+        public Builder setExposureTime(Time exposure) {
+            this.exposure = exposure;
+            return this;
+        }
+
+        /**
+         * X position of the plane in the well Default: null
+         *
+         * @param positionX
+         * @return
+         */
+        public Builder setPositionX(Length positionX) {
+            this.positionX = positionX;
+            return this;
+        }
+
+        /**
+         * Y position of the plane in the well Default: null
+         *
+         * @param positionY
+         * @return
+         */
+        public Builder setPositionY(Length positionY) {
+            this.positionY = positionY;
             return this;
         }
 
@@ -356,7 +415,10 @@ public class PlaneCompanion {
                     this.plate,
                     this.run,
                     this.well,
-                    this.channels);
+                    this.channels,
+                    this.exposure,
+                    this.positionX,
+                    this.positionY);
         }
 
         private void checkIntegrity(){

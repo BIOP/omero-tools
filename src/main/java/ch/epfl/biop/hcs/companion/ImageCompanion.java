@@ -23,9 +23,12 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ch.epfl.biop.IJLogger;
+import loci.formats.FormatTools;
+import loci.formats.MetadataTools;
 import ome.units.quantity.Length;
 import ome.units.quantity.Time;
 import ome.xml.model.Channel;
+import ome.xml.model.DetectorSettings;
 import ome.xml.model.Image;
 import ome.xml.model.ImagingEnvironment;
 import ome.xml.model.Instrument;
@@ -33,6 +36,7 @@ import ome.xml.model.MapAnnotation;
 import ome.xml.model.MapPair;
 import ome.xml.model.ObjectiveSettings;
 import ome.xml.model.Pixels;
+import ome.xml.model.Plane;
 import ome.xml.model.StageLabel;
 import ome.xml.model.TagAnnotation;
 import ome.xml.model.TiffData;
@@ -297,6 +301,21 @@ public class ImageCompanion {
 
             // Put <TiffData/> under <Pixels/>
             pixels.addTiffData(tiffData);
+
+            Plane plane = new Plane();
+            if(pc.getExposure() != null ){
+                plane.setExposureTime(pc.getExposure());
+            }
+            if(pc.getPositionX() != null){
+                plane.setPositionX(pc.getPositionX());
+            }
+            if(pc.getPositionY() != null){
+                plane.setPositionY(pc.getPositionY());
+            }
+            plane.setTheZ(new NonNegativeInteger(pc.getZ()));
+            plane.setTheC(new NonNegativeInteger(pc.getC()));
+            plane.setTheT(new NonNegativeInteger(pc.getT()));
+            pixels.addPlane(plane);
         }
 
         // remove channels to not add them twice
@@ -314,7 +333,7 @@ public class ImageCompanion {
                 Channel channel2 = new Channel(channel);
 
                 // update its ids according to the companion.ome indices
-                channel2.setID("Channel:" + this.id + ":" + (uniqueIndex++));
+                channel2.setID(MetadataTools.createLSID("Channel",this.id, uniqueIndex++));
 
                 // add channel
                 pixels.addChannel(channel2);

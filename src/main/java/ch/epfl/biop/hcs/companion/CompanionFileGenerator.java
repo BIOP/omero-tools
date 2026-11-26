@@ -65,10 +65,13 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ch.epfl.biop.IJLogger;
+import ome.units.UNITS;
+import ome.units.quantity.Length;
 import ome.xml.model.Image;
 import ome.xml.model.Instrument;
 import ome.xml.model.MapAnnotation;
 import ome.xml.model.OME;
+import ome.xml.model.Plane;
 import ome.xml.model.Plate;
 import ome.xml.model.PlateAcquisition;
 import ome.xml.model.StructuredAnnotations;
@@ -426,6 +429,15 @@ class CompanionFileGenerator {
                 // link the wellSample to the current image
                 sample.linkImage(imageMap.get(imageId));
                 imageMap.get(imageId).linkWellSample(sample);
+
+                // link the position of the image in the plate map
+                if(imageMap.get(imageId).getPixels().sizeOfPlaneList() > 0){
+                    Plane plane = imageMap.get(imageId).getPixels().getPlane(0);
+                    if(plane.getPositionX() != null && plane.getPositionY() != null){
+                        sample.setPositionX(plane.getPositionX());
+                        sample.setPositionY(plane.getPositionY());
+                    }
+                }
 
                 // link the well sample to the plate acquisition
                 sample.linkPlateAcquisition(plateAcquisition);
