@@ -25,7 +25,7 @@ public class PlaneCompanion {
     private final String run;
     private final String well;
     private final Time exposure;
-    private final Length positionX, positionY;
+    private final Length positionX, positionY, positionZ;
     private int nPlanes = 1;
     private int sizeT = 1;
     private int sizeZ = 1;
@@ -46,7 +46,7 @@ public class PlaneCompanion {
      */
     private PlaneCompanion(File file, int c, int z, int t, int field, String screen,
                     String plate, String run, String well, List<Channel> channels, Time exposure,
-                           Length positionX, Length positionY){
+                           Length positionX, Length positionY, Length positionZ){
         this.field = field;
         this.c = c;
         this.z = z;
@@ -60,6 +60,7 @@ public class PlaneCompanion {
         this.exposure = exposure;
         this.positionX = positionX;
         this.positionY = positionY;
+        this.positionZ = positionZ;
     }
 
     /**
@@ -127,6 +128,10 @@ public class PlaneCompanion {
 
     public Length getPositionY() {
         return positionY;
+    }
+
+    public Length getPositionZ() {
+        return positionZ;
     }
 
     /**
@@ -239,7 +244,7 @@ public class PlaneCompanion {
         private String run = "run#0";
         private String well = "A1";
         private File file = null;
-        private Length positionX, positionY = null;
+        private Length positionX, positionY, positionZ = null;
 
         private final List<Channel> channels = new ArrayList<>();
 
@@ -284,6 +289,17 @@ public class PlaneCompanion {
          */
         public Builder setPositionY(Length positionY) {
             this.positionY = positionY;
+            return this;
+        }
+
+        /**
+         * Z position of the plane in the well Default: null
+         *
+         * @param positionZ
+         * @return
+         */
+        public Builder setPositionZ(Length positionZ) {
+            this.positionZ = positionZ;
             return this;
         }
 
@@ -418,7 +434,8 @@ public class PlaneCompanion {
                     this.channels,
                     this.exposure,
                     this.positionX,
-                    this.positionY);
+                    this.positionY,
+                    this.positionZ);
         }
 
         private void checkIntegrity(){

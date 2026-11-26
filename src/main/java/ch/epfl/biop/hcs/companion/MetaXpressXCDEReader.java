@@ -324,6 +324,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                                             .setExposureTime(FormatTools.getTime(image.exposure, image.exposureUnit))
                                             .setPositionX(FormatTools.getPhysicalSizeX(image.plateX))
                                             .setPositionY(FormatTools.getPhysicalSizeY(image.plateY))
+                                            .setPositionZ(FormatTools.getPhysicalSizeY(image.plateZ))
                                             .build();
 
                                     planeCompanionList.add(planeCompanion);
@@ -432,11 +433,10 @@ public class MetaXpressXCDEReader extends FormatReader {
         private int maxZIndex = -1;
         private int maxTimeIndex = -1;
 
-        private Double curFocusZ;
-        private Double curPlateX, curPlateY;
+        private Double curPlateX, curPlateY, curPlateZ;
         private Double curTimestampSec;
         private Double curExposureTime;
-        private String curExposureUnit, curFocusZUnit;
+        private String curExposureUnit;
         private String curEmFilterName, curExFilterName;
 
         // plate/ or image-level creation date fallback for xdce format
@@ -511,8 +511,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                 }
             }
             else if (qName.equals("FocusPosition")) {
-                curFocusZ = DataTools.parseDouble(attributes.getValue("z"));
-                curFocusZUnit = attributes.getValue("unit");
+                curPlateZ = DataTools.parseDouble(attributes.getValue("z"));
             }
             else if (qName.equals("PlatePosition_um")) {
                 curPlateX = DataTools.parseDouble(attributes.getValue("x"));
@@ -563,7 +562,7 @@ public class MetaXpressXCDEReader extends FormatReader {
             else if (qName.equals("Image") && attributes.getValue("filename") != null) {
                 currentFilename = attributes.getValue("filename");
                 curRow = curCol = curField = curTimeIndex = -1;
-                curExposureTime = curFocusZ = curPlateX = curPlateY = curTimestampSec = null;
+                curExposureTime = curPlateZ = curPlateX = curPlateY = curTimestampSec = null;
                 curExposureUnit = curEmFilterName = curExFilterName = null;
                 String ts = attributes.getValue("timestamp_sec");
                 if (ts != null) curTimestampSec = DataTools.parseDouble(ts);
@@ -615,9 +614,9 @@ public class MetaXpressXCDEReader extends FormatReader {
                     rec.em = curEmFilterName;
                     rec.exposureUnit = curExposureUnit;
                     rec.exposure = curExposureTime;
-                    rec.focusZ = curFocusZ;
                     rec.plateX = curPlateX;
                     rec.plateY = curPlateY;
+                    rec.plateZ = curPlateZ;
                     rec.timestampSec = curTimestampSec;
                     records.add(rec);
 
@@ -673,9 +672,9 @@ public class MetaXpressXCDEReader extends FormatReader {
                     img.timeIndex = rec.timeIndex;
                     img.exposureUnit =  rec.exposureUnit;
                     img.exposure =  rec.exposure;
-                    img.focusZ =  rec.focusZ;
                     img.plateX =  rec.plateX;
                     img.plateY =  rec.plateY;
+                    img.plateZ = rec.plateZ;
                     img.timestampSec =  rec.timestampSec;
                     imageFiles[well][rec.field][rec.timeIndex][index] = img;
                 }
@@ -686,7 +685,7 @@ public class MetaXpressXCDEReader extends FormatReader {
         class XdceImageRecord {
             String filename;
             int row, col, field, timeIndex, wave, z;
-            Double min, max, exposure, focusZ, plateX, plateY, timestampSec;
+            Double min, max, exposure, plateX, plateY, plateZ, timestampSec;
             String em, ex, exposureUnit;
         }
     }
@@ -695,7 +694,7 @@ public class MetaXpressXCDEReader extends FormatReader {
         public String filename;
         public String thumbnailFile;
         public boolean isTiff;
-        public Double deltaT, exposure, focusZ, plateX, plateY, timestampSec;;
+        public Double deltaT, exposure, plateX, plateY, plateZ, timestampSec;;
         public Length zPosition;
         public Double min;
         public Double max;

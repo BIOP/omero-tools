@@ -311,6 +311,9 @@ public class ImageCompanion {
             if(pc.getPositionY() != null){
                 plane.setPositionY(pc.getPositionY());
             }
+            if(pc.getPositionZ() != null){
+                plane.setPositionZ(pc.getPositionZ());
+            }
             plane.setTheZ(new NonNegativeInteger(pc.getZ()));
             plane.setTheC(new NonNegativeInteger(pc.getC()));
             plane.setTheT(new NonNegativeInteger(pc.getT()));
