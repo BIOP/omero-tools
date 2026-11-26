@@ -214,7 +214,6 @@ public class MetaXpressXCDEReader extends FormatReader {
     /* @see loci.formats.FormatReader#initFile(String) */
     @Override
     public void initFile(String id) throws FormatException, IOException {
-
         super.initFile(id);
         in = new RandomAccessInputStream(id);
 
@@ -226,7 +225,7 @@ public class MetaXpressXCDEReader extends FormatReader {
 
         CoreMetadata ms0 = core.get(0);
 
-        ms0.dimensionOrder = "XYZCT";
+        ms0.dimensionOrder = DimensionOrder.XYZCT.getValue();
 
         DefaultHandler handler = new MinimalXdceHandler();
         XMLTools.parseXML(b, handler);
@@ -362,7 +361,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                         if (pixelSizeZ != null) {
                             imageCompanionBuilder.setPixelSizeZ(FormatTools.getPhysicalSizeZ(pixelSizeZ));
                         }
-                        // TODO check hwo is encoded time
+                        // TODO check how is encoded time
 
                         ImageCompanion imageCompanion = imageCompanionBuilder.build();
                         imageCompanionList.add(imageCompanion);
@@ -399,8 +398,6 @@ public class MetaXpressXCDEReader extends FormatReader {
         return "Well " + row + "-" + col + ", Field #" + (field + 1);
     }
 
-
-//TODO check the implementation of the qNameChecks to be error proof => set defaul values at some point
     /**
      * SAX handler for the first pass over an "ImageStack" (MetaXpress-style)
      * xdce/xml document.  Mirrors MinimalInCellHandler's role: figure out
@@ -420,9 +417,8 @@ public class MetaXpressXCDEReader extends FormatReader {
 
         // scratch state while inside an <Image> element
         private String currentFilename;
-        private int curRow = -1, curCol = -1;
+        private Integer curRow = -1, curCol = -1;
         private Integer curField = -1, curTimeIndex = -1, curWave = -1, curZ = -1;
-        private Double curMin, curMax;
 
         // running maxima, discovered by scanning every <Image>
         private int maxField = -1;
@@ -435,9 +431,6 @@ public class MetaXpressXCDEReader extends FormatReader {
         private Double curExposureTime;
         private String curExposureUnit;
         private String curEmFilterName, curExFilterName;
-
-        // plate/ or image-level creation date fallback for xdce format
-
 
         // temporary list of fully-parsed image records, resolved into
         // 'imageFiles' once we know final dimensions (we don't know
@@ -469,19 +462,16 @@ public class MetaXpressXCDEReader extends FormatReader {
                 try {
                     bin = MetadataTools.getBinning(binning);
                 }
-                catch (FormatException e) { }
+                catch (FormatException e) {
+                    LOGGER.debug("Could not parse binning '{}'", binning, e);
+                }
             }
             else if (qName.equals("Gain")) {
                 String value = attributes.getValue("value");
                 if (value == null) {
                     return;
                 }
-                try {
-                    gain = DataTools.parseDouble(value);
-                }
-                catch (NumberFormatException e) {
-                    LOGGER.debug("Could not parse gain '" + value + "'", e);
-                }
+                gain = DataTools.parseDouble(value);
             }
             else if (qName.equals("Size")) {
                 imageWidth = DataTools.parseInteger(attributes.getValue("width"));
@@ -493,35 +483,36 @@ public class MetaXpressXCDEReader extends FormatReader {
                 pixelSizeUnit = attributes.getValue("unit");
                 objectiveName = attributes.getValue("objective_name");
                 magnification = DataTools.parseDouble(attributes.getValue("magnification"));
-                // not present in this format -- leave null rather than NPE downstream
+
+                // not present in this format but keep it as example
                 String na = attributes.getValue("numerical_aperture");
                 String ri = attributes.getValue("refractive_index");
-                objectiveNA = na == null ? null : DataTools.parseDouble(na);
-                refractive = ri == null ? null : DataTools.parseDouble(ri);
+                objectiveNA = DataTools.parseDouble(na);
+                refractive = DataTools.parseDouble(ri);
             }
-            else if (qName.equals("EmissionFilter") && inWavelength) {
+            else if (qName.equals("EmissionFilter") && this.inWavelength) {
                 // header-level EmissionFilter, nested directly under Wavelength
                 String name = attributes.getValue("name");
                 String wavelength = attributes.getValue("wavelength");
-                if (headerSizeC >= 0) {
-                    emWaves.put(name, wavelength == null ? null : DataTools.parseDouble(wavelength));
+                if (this.headerSizeC >= 0) {
+                    emWaves.put(name, DataTools.parseDouble(wavelength));
                 }
             }
             else if (qName.equals("FocusPosition")) {
-                curPlateZ = DataTools.parseDouble(attributes.getValue("z"));
+                this.curPlateZ = DataTools.parseDouble(attributes.getValue("z"));
             }
             else if (qName.equals("PlatePosition_um")) {
-                curPlateX = DataTools.parseDouble(attributes.getValue("x"));
-                curPlateY = DataTools.parseDouble(attributes.getValue("y"));
+                this.curPlateX = DataTools.parseDouble(attributes.getValue("x"));
+                this.curPlateY = DataTools.parseDouble(attributes.getValue("y"));
             }
             else if (qName.equals("Exposure")) {
-                curExposureTime = DataTools.parseDouble(attributes.getValue("time"));
-                curExposureUnit = attributes.getValue("unit");
+                this.curExposureTime = DataTools.parseDouble(attributes.getValue("time"));
+                this.curExposureUnit = attributes.getValue("unit");
 
                 // treat time.unit as a single fractional millisecond value instead of "time ms"
-                if (curExposureUnit != null && curExposureUnit.startsWith(".")) {
-                    curExposureTime = DataTools.parseDouble(curExposureTime + curExposureUnit);
-                    curExposureUnit = "ms";
+                if (this.curExposureUnit != null && this.curExposureUnit.startsWith(".")) {
+                    this.curExposureTime = DataTools.parseDouble(this.curExposureTime + this.curExposureUnit);
+                    this.curExposureUnit = "ms";
                 }
             }
             else if (qName.equals("ImageStack")) {
@@ -537,111 +528,103 @@ public class MetaXpressXCDEReader extends FormatReader {
                 String rows = attributes.getValue("rows");
                 String cols = attributes.getValue("columns");
                 plateType = attributes.getValue("name");
-                if (rows != null) headerRows = DataTools.parseInteger(rows);
-                if (cols != null) headerCols = DataTools.parseInteger(cols);
+                if (rows != null) this.headerRows = DataTools.parseInteger(rows);
+                if (cols != null) this.headerCols = DataTools.parseInteger(cols);
             }
             else if (qName.equals("Wavelength")) {
-                inWavelength = true;
-                headerSizeC++;
+                this.inWavelength = true;
+                this.headerSizeC++;
             }
             else if (qName.equals("ZDimensionParameters")) {
                 String enabled = attributes.getValue("enabled");
                 String slices = attributes.getValue("number_of_slices");
-                zEnabled = enabled == null || Boolean.parseBoolean(enabled);
+                this.zEnabled = enabled == null || Boolean.parseBoolean(enabled);
                 if (slices != null) {
-                    headerSizeZ = zEnabled ? DataTools.parseInteger(slices) : 1;
+                    this.headerSizeZ = this.zEnabled ? DataTools.parseInteger(slices) : 1;
                 }
-                if(zEnabled){
+                if(this.zEnabled){
                     pixelSizeZ = DataTools.parseDouble(attributes.getValue("step"));
                 }
             }
             else if (qName.equals("TimePoint")) {
-                headerSizeT++;
+                this.headerSizeT++;
             }
             else if (qName.equals("Image") && attributes.getValue("filename") != null) {
-                currentFilename = attributes.getValue("filename");
-                curRow = curCol = curField = curTimeIndex = -1;
-                curExposureTime = curPlateZ = curPlateX = curPlateY = curTimestampSec = null;
-                curExposureUnit = curEmFilterName = curExFilterName = null;
+                this.currentFilename = attributes.getValue("filename");
+                this.curRow = this.curCol = this.curField = this.curTimeIndex = -1;
+                this.curExposureTime = this.curPlateZ = this.curPlateX = this.curPlateY = this.curTimestampSec = null;
+                this.curExposureUnit = this.curEmFilterName = this.curExFilterName = null;
                 String ts = attributes.getValue("timestamp_sec");
-                if (ts != null) curTimestampSec = DataTools.parseDouble(ts);
+                if (ts != null) this.curTimestampSec = DataTools.parseDouble(ts);
             }
-            else if (qName.equals("Row") && currentFilename != null) {
-                curRow = DataTools.parseInteger(attributes.getValue("number")) - 1;
+            else if (qName.equals("Row") && this.currentFilename != null) {
+                this.curRow = DataTools.parseInteger(attributes.getValue("number")) - 1;
             }
-            else if (qName.equals("Column") && currentFilename != null) {
-                curCol = DataTools.parseInteger(attributes.getValue("number")) - 1;
+            else if (qName.equals("Column") && this.currentFilename != null) {
+                this.curCol = DataTools.parseInteger(attributes.getValue("number")) - 1;
             }
-            else if (qName.equals("Identifier") && currentFilename != null) {
-                curField = DataTools.parseInteger(attributes.getValue("field_index"));
-                curTimeIndex = DataTools.parseInteger(attributes.getValue("time_index"));
-                curWave = DataTools.parseInteger(attributes.getValue("wave_index"));
-                curZ = DataTools.parseInteger(attributes.getValue("z_index"));
+            else if (qName.equals("Identifier") && this.currentFilename != null) {
+                this.curField = DataTools.parseInteger(attributes.getValue("field_index"));
+                this.curTimeIndex = DataTools.parseInteger(attributes.getValue("time_index"));
+                this.curWave = DataTools.parseInteger(attributes.getValue("wave_index"));
+                this.curZ = DataTools.parseInteger(attributes.getValue("z_index"));
             }
-            else if (qName.equals("MinMaxMean") && currentFilename != null) {
-                String min = attributes.getValue("min");
-                String max = attributes.getValue("max");
-                if (min != null) curMin = DataTools.parseDouble(min);
-                if (max != null) curMax = DataTools.parseDouble(max);
+            else if (qName.equals("ExcitationFilter") && this.currentFilename != null) {
+                this.curExFilterName = attributes.getValue("name");
             }
-            else if (qName.equals("ExcitationFilter") && currentFilename != null) {
-                curExFilterName = attributes.getValue("name");
-            }
-            else if (qName.equals("EmissionFilter") && !inWavelength) {
-                curEmFilterName = attributes.getValue("name");
+            else if (qName.equals("EmissionFilter") && !this.inWavelength) {
+                this.curEmFilterName = attributes.getValue("name");
             }
         }
 
         @Override
         public void endElement(String uri, String localName, String qName) {
             if (qName.equals("Wavelength")) {
-                inWavelength = false;
+                this.inWavelength = false;
             }
-            else if (qName.equals("Image") && currentFilename != null) {
-                if (curRow >= 0 && curCol >= 0 && curField >= 0) {
+            else if (qName.equals("Image") && this.currentFilename != null) {
+                if (this.curRow != null && this.curRow >= 0 && this.curCol != null &&
+                        this.curCol >= 0 && this.curField != null && this.curField >= 0) {
                     XdceImageRecord rec = new XdceImageRecord();
-                    rec.filename = currentFilename;
-                    rec.row = curRow;
-                    rec.col = curCol;
-                    rec.field = curField;
-                    rec.timeIndex = curTimeIndex == null ? 0 : Math.max(curTimeIndex, 0);
-                    rec.wave = curWave == null ? 0 : Math.max(curWave, 0);
-                    rec.z = curZ == null ? 0 : Math.max(curZ, 0);
-                    rec.min = curMin;
-                    rec.max = curMax;
-                    rec.ex = curExFilterName;
-                    rec.em = curEmFilterName;
-                    rec.exposureUnit = curExposureUnit;
-                    rec.exposure = curExposureTime;
-                    rec.plateX = curPlateX;
-                    rec.plateY = curPlateY;
-                    rec.plateZ = curPlateZ;
-                    rec.timestampSec = curTimestampSec;
-                    records.add(rec);
+                    rec.filename = this.currentFilename;
+                    rec.row = this.curRow;
+                    rec.col = this.curCol;
+                    rec.field = this.curField;
+                    rec.timeIndex = this.curTimeIndex == null ? 0 : Math.max(this.curTimeIndex, 0);
+                    rec.wave = this.curWave == null ? 0 : Math.max(this.curWave, 0);
+                    rec.z = this.curZ == null ? 0 : Math.max(this.curZ, 0);
+                    rec.ex = this.curExFilterName;
+                    rec.em = this.curEmFilterName;
+                    rec.exposureUnit = this.curExposureUnit;
+                    rec.exposure = this.curExposureTime;
+                    rec.plateX = this.curPlateX;
+                    rec.plateY = this.curPlateY;
+                    rec.plateZ = this.curPlateZ;
+                    rec.timestampSec = this.curTimestampSec;
+                    this.records.add(rec);
 
-                    if (rec.field > maxField) maxField = rec.field;
-                    if (rec.wave > maxWave) maxWave = rec.wave;
-                    if (rec.z > maxZIndex) maxZIndex = rec.z;
-                    if (rec.timeIndex > maxTimeIndex) maxTimeIndex = rec.timeIndex;
+                    if (rec.field > this.maxField) this.maxField = rec.field;
+                    if (rec.wave > this.maxWave) this.maxWave = rec.wave;
+                    if (rec.z > this.maxZIndex) this.maxZIndex = rec.z;
+                    if (rec.timeIndex > this.maxTimeIndex) this.maxTimeIndex = rec.timeIndex;
 
-                    seenWellIndices.add(rec.row * headerCols + rec.col);
+                    this.seenWellIndices.add(rec.row * this.headerCols + rec.col);
                 }
-                currentFilename = null;
+                this.currentFilename = null;
             }
             else if (qName.equals("ImageStack")) {
-                wellRows = headerRows;
-                wellCols = headerCols;
+                wellRows = this.headerRows;
+                wellCols = this.headerCols;
 
-                fieldCount = maxField + 1;
-                totalChannels = headerSizeC > 0 ? headerSizeC : (maxWave + 1);
-                int sizeZ = zEnabled ? Math.max(headerSizeZ, maxZIndex + 1) : 1;
-                int sizeT = headerSizeT > 0 ? headerSizeT : (maxTimeIndex + 1);
-
+                fieldCount = this.maxField + 1;
+                totalChannels = this.headerSizeC > 0 ? this.headerSizeC : (this.maxWave + 1);
+                int sizeZ = this.zEnabled ? Math.max(this.headerSizeZ, this.maxZIndex + 1) : 1;
+                int sizeT = this.headerSizeT > 0 ? this.headerSizeT : (this.maxTimeIndex + 1);
 
                 int nWells = wellRows * wellCols;
                 plateMap = new boolean[wellRows][wellCols];
                 exclude = new boolean[wellRows][wellCols];
-                for (int w : seenWellIndices) {
+                for (int w : this.seenWellIndices) {
                     plateMap[w / wellCols][w % wellCols] = true;
                 }
                 // every well that was never referenced by any <Image> is implicitly
@@ -654,16 +637,12 @@ public class MetaXpressXCDEReader extends FormatReader {
 
                 imageFiles = new Image[nWells][fieldCount][sizeT][sizeZ * totalChannels];
 
-                for (XdceImageRecord rec : records) {
+                for (XdceImageRecord rec : this.records) {
                     int well = rec.row * wellCols + rec.col;
                     int index = FormatTools.getIndex("XYZCT", sizeZ, totalChannels, 1,
                             sizeZ * totalChannels, rec.z, rec.wave, 0);
                     Image img = new Image();
                     img.filename = rec.filename;
-                    img.isTiff = rec.filename.toLowerCase().endsWith(".tif") ||
-                            rec.filename.toLowerCase().endsWith(".tiff");
-                    img.min = rec.min;
-                    img.max = rec.max;
                     img.ex =  rec.ex;
                     img.em =  rec.em;
                     img.z = rec.z;
@@ -684,19 +663,14 @@ public class MetaXpressXCDEReader extends FormatReader {
         class XdceImageRecord {
             String filename;
             int row, col, field, timeIndex, wave, z;
-            Double min, max, exposure, plateX, plateY, plateZ, timestampSec;
+            Double exposure, plateX, plateY, plateZ, timestampSec;
             String em, ex, exposureUnit;
         }
     }
 
     class Image {
         public String filename;
-        public String thumbnailFile;
-        public boolean isTiff;
-        public Double deltaT, exposure, plateX, plateY, plateZ, timestampSec;;
-        public Length zPosition;
-        public Double min;
-        public Double max;
+        public Double exposure, plateX, plateY, plateZ, timestampSec;
         public String em;
         public String ex;
         public String exposureUnit;
