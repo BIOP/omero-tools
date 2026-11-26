@@ -23,17 +23,15 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ch.epfl.biop.IJLogger;
-import loci.formats.FormatTools;
+import ch.epfl.biop.Utils;
 import loci.formats.MetadataTools;
 import ome.units.quantity.Length;
 import ome.units.quantity.Time;
 import ome.xml.model.Channel;
-import ome.xml.model.DetectorSettings;
 import ome.xml.model.Image;
 import ome.xml.model.ImagingEnvironment;
 import ome.xml.model.Instrument;
 import ome.xml.model.MapAnnotation;
-import ome.xml.model.MapPair;
 import ome.xml.model.ObjectiveSettings;
 import ome.xml.model.Pixels;
 import ome.xml.model.Plane;
@@ -50,6 +48,7 @@ import ome.xml.model.primitives.Timestamp;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -379,23 +378,7 @@ public class ImageCompanion {
      * @return
      */
     protected List<MapAnnotation> createMapAnnotations(){
-        // Create <MapAnnotations/> for key-values
-        List<MapAnnotation> mapAnnotationList = new ArrayList<>();
-        int i = 0;
-        for(String namespace : this.kvpsMapByNS.keySet()) {
-            List<MapPair> kvp = new ArrayList<>();
-            Map<String, String> kvpByNS = this.kvpsMapByNS.get(namespace);
-            for(String kvpKey: kvpByNS.keySet()){
-                kvp.add(new MapPair(kvpKey, kvpByNS.get(kvpKey)));
-            }
-            MapAnnotation mapAnnotation = new MapAnnotation();
-            mapAnnotation.setID("MapAnnotation:" + i++);
-            mapAnnotation.setNamespace(namespace);
-            mapAnnotation.setValue(kvp);
-            mapAnnotationList.add(mapAnnotation);
-        }
-
-        return mapAnnotationList;
+        return Utils.createMapAnnotations(this.kvpsMapByNS);
     }
 
 
@@ -449,9 +432,9 @@ public class ImageCompanion {
         private Length pixelSizeZ = null;
         private Time timeIncrement = null;
         private int samplesPerPixel = 1;
-        private Map<String, String> globalMetadata = new HashMap<>();
+        private Map<String, String> globalMetadata = new LinkedHashMap<>();
         private List<String> tags = new ArrayList<>();
-        private Map<String, Map<String, String>> kvpsMapByNS = new HashMap<>();
+        private Map<String, Map<String, String>> kvpsMapByNS = new LinkedHashMap<>();
         private int id = -1;
         private List<PlaneCompanion> planeList = new ArrayList<>();
         private boolean fromImage = false;
@@ -800,16 +783,7 @@ public class ImageCompanion {
          * @param namespace
          */
         public void addKVPs(Map<String, String> kvps, String namespace) {
-            if(namespace == null) {
-                namespace = "openmicroscopy.org/omero/client/mapAnnotation";
-            }
-            if (this.kvpsMapByNS.containsKey(namespace)) {
-                Map<String, String> kvp = this.kvpsMapByNS.get(namespace);
-                kvp.putAll(kvps);
-                this.kvpsMapByNS.put(namespace, kvp);
-            }else{
-                this.kvpsMapByNS.put(namespace, kvps);
-            }
+            Utils.populateKVPMap(this.kvpsMapByNS, kvps, namespace);
         }
 
         /**
@@ -821,17 +795,9 @@ public class ImageCompanion {
          * @param namespace
          */
         public void addKVP(String key, String value, String namespace) {
-            Map<String, String> kvp;
-            if(namespace == null) {
-                namespace = "openmicroscopy.org/omero/client/mapAnnotation";
-            }
-            if (this.kvpsMapByNS.containsKey(namespace)) {
-                kvp = this.kvpsMapByNS.get(namespace);
-            }else{
-                kvp = new HashMap<>();
-            }
-            kvp.put(key, value);
-            this.kvpsMapByNS.put(namespace, kvp);
+            Map<String, String> kvps = new HashMap<>();
+            kvps.put(key, value);
+            Utils.populateKVPMap(this.kvpsMapByNS, kvps, namespace);
         }
 
         /**

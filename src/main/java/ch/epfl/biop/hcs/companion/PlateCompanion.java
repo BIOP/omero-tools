@@ -23,9 +23,16 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ch.epfl.biop.IJLogger;
+import ch.epfl.biop.Utils;
+import ome.xml.model.MapAnnotation;
 import ome.xml.model.Plate;
 import ome.xml.model.enums.NamingConvention;
 import ome.xml.model.primitives.PositiveInteger;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Friendly class to handle the creation of an ome.model.Plate,
@@ -39,7 +46,7 @@ public class PlateCompanion {
     private final int columns;
     private final String description;
     private final Plate plate;
-
+    private final Map<String, Map<String, String>> kvpsMapByNS;
 
     /**
      * PlateCompanion Constructor. This constructor is private as you need to use the Builder class
@@ -52,6 +59,7 @@ public class PlateCompanion {
      * @param rows number of rows in the plate
      * @param columns number of columns in the plate
      * @param description plate description that will appear on omero
+     * @param kvpsMapByNS           Map of metadata to add on OMERO, in the specified namespace
      */
     private PlateCompanion(Plate plate,
                            String name,
@@ -59,7 +67,8 @@ public class PlateCompanion {
                            NamingConvention rowNamingConvention,
                            int rows,
                            int columns,
-                           String description){
+                           String description,
+                           Map<String, Map<String, String>> kvpsMapByNS){
 
         this.plate= plate;
         this.name = name;
@@ -68,6 +77,7 @@ public class PlateCompanion {
         this.rows = rows;
         this.columns = columns;
         this.description = description;
+        this.kvpsMapByNS = kvpsMapByNS;
     }
 
     /**
@@ -110,6 +120,17 @@ public class PlateCompanion {
     }
 
     /**
+     * Transform the key-values into a list of MapAnnotation objects,
+     * compatible with a companion.ome file
+     *
+     * @return
+     */
+    protected List<MapAnnotation> createMapAnnotations(){
+        return Utils.createMapAnnotations(this.kvpsMapByNS);
+    }
+
+
+    /**
      * This Builder class handles creating {@link PlateCompanion} objects for you
      * <p>
      * If you're curious about the Builder Pattern, you can read Joshua Bloch's excellent <a href="https://www.pearson.com/us/higher-education/program/Bloch-Effective-Java-3rd-Edition/PGM1763855.html">Effective Java Book</a>
@@ -150,6 +171,7 @@ public class PlateCompanion {
         private int columns = 0;
         private String description = "";
         private Plate plate = null;
+        private Map<String, Map<String, String>> kvpsMapByNS = new LinkedHashMap<>();
 
         /**
          * Name of the plate.
@@ -232,6 +254,33 @@ public class PlateCompanion {
         }
 
         /**
+         * Link key-value pairs to the plate on OMERO, in a specific namespace.
+         * Default namespace if null: openmicroscopy.org/omero/client/mapAnnotation
+         *
+         * @param kvps
+         * @param namespace
+         */
+        public Builder addKVPs(Map<String, String> kvps, String namespace) {
+            Utils.populateKVPMap(this.kvpsMapByNS, kvps, namespace);
+            return this;
+        }
+
+        /**
+         * Link one key-value pair to the plate on OMERO, in a specific namespace.
+         * Default namespace if null: openmicroscopy.org/omero/client/mapAnnotation
+         *
+         * @param key
+         * @param value
+         * @param namespace
+         */
+        public Builder addKVP(String key, String value, String namespace) {
+            Map<String, String> kvps = new HashMap<>();
+            kvps.put(key, value);
+            Utils.populateKVPMap(this.kvpsMapByNS, kvps, namespace);
+            return this;
+        }
+
+        /**
          * build the PlateCompanion object based on user inputs
          *
          * @return
@@ -267,7 +316,8 @@ public class PlateCompanion {
                     this.rowNamingConvention,
                     this.rows,
                     this.columns,
-                    this.description);
+                    this.description,
+                    this.kvpsMapByNS);
         }
 
         private void checkIntegrity(){

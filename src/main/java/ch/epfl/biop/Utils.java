@@ -14,6 +14,8 @@ import loci.formats.meta.IMetadata;
 import net.imagej.omero.OMEROSession;
 import ome.xml.meta.OMEXMLMetadataRoot;
 import ome.xml.model.Image;
+import ome.xml.model.MapAnnotation;
+import ome.xml.model.MapPair;
 import omero.gateway.Gateway;
 import omero.gateway.LoginCredentials;
 import omero.gateway.exception.DSAccessException;
@@ -258,6 +260,52 @@ public class Utils {
                 ));
     }
 
+
+    /**
+     * Add new key-value pairs to the given map, in the given namespace
+     * Default namespace if null: openmicroscopy.org/omero/client/mapAnnotation
+     *
+     * @param kvps
+     * @param namespace
+     */
+    public static void populateKVPMap(Map<String, Map<String, String>> kvpsMapByNS, Map<String, String> kvps, String namespace) {
+        if(namespace == null) {
+            namespace = "openmicroscopy.org/omero/client/mapAnnotation";
+        }
+        if (kvpsMapByNS.containsKey(namespace)) {
+            Map<String, String> kvp = kvpsMapByNS.get(namespace);
+            kvp.putAll(kvps);
+            kvpsMapByNS.put(namespace, kvp);
+        }else{
+            kvpsMapByNS.put(namespace, kvps);
+        }
+    }
+
+    /**
+     * Transform the key-values into a list of MapAnnotation objects,
+     * compatible with a companion.ome file
+     * Create <MapAnnotations/> tag
+     *
+     * @return
+     */
+    public static List<MapAnnotation> createMapAnnotations(Map<String, Map<String, String>> kvpsMapByNS){
+        List<MapAnnotation> mapAnnotationList = new ArrayList<>();
+        int i = 0;
+        for(String namespace : kvpsMapByNS.keySet()) {
+            List<MapPair> kvp = new ArrayList<>();
+            Map<String, String> kvpByNS = kvpsMapByNS.get(namespace);
+            for(String kvpKey: kvpByNS.keySet()){
+                kvp.add(new MapPair(kvpKey, kvpByNS.get(kvpKey)));
+            }
+            MapAnnotation mapAnnotation = new MapAnnotation();
+            mapAnnotation.setID("MapAnnotation:" + i++);
+            mapAnnotation.setNamespace(namespace);
+            mapAnnotation.setValue(kvp);
+            mapAnnotationList.add(mapAnnotation);
+        }
+
+        return mapAnnotationList;
+    }
 
     /**
      * Initializes the reader for this series and makes sure to use Memoization

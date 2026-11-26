@@ -65,8 +65,6 @@ package ch.epfl.biop.hcs.companion;
 
 
 import ch.epfl.biop.IJLogger;
-import ome.units.UNITS;
-import ome.units.quantity.Length;
 import ome.xml.model.Image;
 import ome.xml.model.Instrument;
 import ome.xml.model.MapAnnotation;
@@ -135,6 +133,7 @@ class CompanionFileGenerator {
     Map<String, String> imagePlateAcquisitionMap = new LinkedHashMap<>();
     Map<String, String> imageWellMap = new LinkedHashMap<>();
     Map<String, List<MapAnnotation>> imageKVPsMap = new LinkedHashMap<>();
+    Map<String, List<MapAnnotation>> plateKVPsMap = new LinkedHashMap<>();
     Map<String, List<TagAnnotation>> imageTagsMap = new LinkedHashMap<>();
     Map<String, List<String>> plateWellMap = new LinkedHashMap<>();
     Map<String, Integer> plateWellIdsMap = new HashMap<>();
@@ -162,6 +161,13 @@ class CompanionFileGenerator {
         plate.setID(id);
         plateMap.put(id, plate);
         plateWellIdsMap.put(String.valueOf(plateIndex++), 0);
+
+        // create key-value pairs
+        List<MapAnnotation> keyValues = plateCompanion.createMapAnnotations();
+        if(keyValues != null && !keyValues.isEmpty()) {
+            plateKVPsMap.put(id, keyValues);
+        }
+
         return id;
     }
 
@@ -326,7 +332,13 @@ class CompanionFileGenerator {
             throw new RuntimeException("You first need to set the plate by calling setPlate() method");
         }
         plateMap.forEach((plateId, plate)->{
-            ome.addPlate(makePlate(plate, plateId));
+
+            List<MapAnnotation> kvps = new ArrayList<>();
+            if(plateKVPsMap.containsKey(plateId)) {
+                kvps = plateKVPsMap.get(plateId);
+            }
+
+            ome.addPlate(makePlate(plate, plateId, kvps));
             IJLogger.info(plateId+" added to the companion.ome file...");
         });
 
@@ -391,7 +403,7 @@ class CompanionFileGenerator {
      * @param plateId the plate id
      * @return Plate xml-element
      */
-    private Plate makePlate(Plate plate, String plateId) {
+    private Plate makePlate(Plate plate, String plateId, List<MapAnnotation> keyValues) {
         List<String> plateAcquisitionIds = platePlateAcquisitionMap.get(plateId);
 
         // for each image (one image per well)
@@ -447,6 +459,14 @@ class CompanionFileGenerator {
                 well.addWellSample(sample);
             }
         }
+
+        int currentSize = annotations.sizeOfMapAnnotationList();
+        for(MapAnnotation mapAnnotation: keyValues) {
+            mapAnnotation.setID("MapAnnotation:"+currentSize++);
+            annotations.addMapAnnotation(mapAnnotation); // add the KeyValues to the general structured annotation element
+            plate.linkAnnotation(mapAnnotation);
+        }
+
         return plate;
     }
 

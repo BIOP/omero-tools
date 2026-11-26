@@ -93,6 +93,9 @@ public class MetaXpressXCDEReader extends FormatReader {
     private String pixelSizeUnit;
     private Double magnification;
     private String objectiveName;
+    private String instrumentName;
+    private String plateType;
+    private String softwareVersion;
 
     // -- Constructor --
 
@@ -117,7 +120,7 @@ public class MetaXpressXCDEReader extends FormatReader {
 
     /* @see loci.formats.IFormatReader#isSingleFile(String) */
     @Override
-    public boolean isSingleFile(String id) throws FormatException, IOException {
+    public boolean isSingleFile(String id) {
         return false;
     }
 
@@ -162,7 +165,7 @@ public class MetaXpressXCDEReader extends FormatReader {
 
     /* @see loci.formats.IFormatReader#reopenFile() */
     @Override
-    public void reopenFile() throws IOException {
+    public void reopenFile()  {
     }
 
     /* @see loci.formats.IFormatReader#close(boolean) */
@@ -277,6 +280,9 @@ public class MetaXpressXCDEReader extends FormatReader {
                 .setNColumns(wellCols)
                 .setColumnNamingConvention(colNaming)
                 .setRowNamingConvention(rowNaming)
+                .addKVP("Software", instrumentName, null)
+                .addKVP("Software version", softwareVersion, null)
+                .addKVP("Plate type", plateType, null)
                 .build();
         String screen = plateName;
         String screenPath = new File(id).getParent();
@@ -441,9 +447,8 @@ public class MetaXpressXCDEReader extends FormatReader {
         // fieldCount/sizeC/sizeZ/sizeT for certain until the whole
         // <Images> block has been scanned, since there is no 'number'
         // attribute to pre-size arrays with)
-        private final List<XdceImageRecord> records = new ArrayList<XdceImageRecord>();
-
-        private final Set<Integer> seenWellIndices = new HashSet<Integer>();
+        private final List<XdceImageRecord> records = new ArrayList<>();
+        private final Set<Integer> seenWellIndices = new HashSet<>();
 
         @Override
         public void startElement(String uri, String localName, String qName,
@@ -455,6 +460,12 @@ public class MetaXpressXCDEReader extends FormatReader {
                 if (date != null && time != null) {
                     creationDate = date + "T" + time;
                 }
+            }
+            else  if (qName.equals("Application")) {
+                instrumentName = attributes.getValue("name");
+                String softwareLabel = attributes.getValue("software_label");
+                String softwarePatch = attributes.getValue("software_version");
+                softwareVersion = softwareLabel+"."+softwarePatch;
             }
             else if (qName.equals("Binning")) {
                 String binning = attributes.getValue("value");
@@ -529,6 +540,7 @@ public class MetaXpressXCDEReader extends FormatReader {
                 // a bare attribute check is sufficient since this is the only <Plate> in the doc
                 String rows = attributes.getValue("rows");
                 String cols = attributes.getValue("columns");
+                plateType = attributes.getValue("name");
                 if (rows != null) headerRows = Integer.parseInt(rows);
                 if (cols != null) headerCols = Integer.parseInt(cols);
             }
