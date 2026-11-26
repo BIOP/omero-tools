@@ -43,7 +43,6 @@ import loci.formats.FormatException;
 import loci.formats.FormatReader;
 import loci.formats.FormatTools;
 import loci.formats.MetadataTools;
-import loci.formats.in.MinimalTiffReader;
 
 import ome.xml.model.Channel;
 import ome.xml.model.Detector;
@@ -71,36 +70,21 @@ public class MetaXpressXCDEReader extends FormatReader {
 
 
     // -- Fields --
-
     private boolean[][] plateMap;
     private String plateName;
     private Image[][][][] imageFiles;
-    private MinimalTiffReader tiffReader;
     private Map<String, Double> emWaves;
-    private List<String> channelNames;
-    private transient int imagesNumber;
     private int imageWidth, imageHeight;
     private String creationDate;
-    private int creationDateOffset;
     private String rowName = "A", colName = "1";
     private int fieldCount = 1;
 
     private int wellRows, wellCols;
-    private Map<Integer, int[]> wellCoordinates;
-    private Map<Integer, Length> posX, posY;
-    private int offsetPointCounter;
-
     private boolean[][] exclude;
-
-    private List<Integer> channelsPerTimepoint;
-    private boolean oneTimepointPerSeries;
     private int totalChannels;
-
-    private List<String> metadataFiles;
 
     private Binning bin;
     private Double gain;
-    private Double temperature;
     private Double refractive;
     private Double objectiveNA;
     private Double pixelSizeX;
@@ -109,10 +93,6 @@ public class MetaXpressXCDEReader extends FormatReader {
     private String pixelSizeUnit;
     private Double magnification;
     private String objectiveName;
-
-
-    private transient boolean variableZ = false;
-    private boolean isXdce = false;
 
     // -- Constructor --
 
@@ -192,31 +172,19 @@ public class MetaXpressXCDEReader extends FormatReader {
 
         if (!fileOnly) {
             imageFiles = null;
-            tiffReader = null;
-            imagesNumber = 0;
             emWaves = null;
-            channelNames = null;
-            wellCoordinates = null;
-            posX = null;
-            posY = null;
-            offsetPointCounter = 0;
             creationDate = null;
             wellRows = wellCols = 0;
             fieldCount = 1;
             exclude = null;
-            metadataFiles = null;
             imageWidth = imageHeight = 0;
             rowName = "A";
             colName = "1";
-            channelsPerTimepoint = null;
-            oneTimepointPerSeries = false;
             totalChannels = 0;
             plateMap = null;
             bin = null;
             gain = null;
-            temperature = null;
             refractive = null;
-            variableZ = false;
         }
     }
 
@@ -247,18 +215,9 @@ public class MetaXpressXCDEReader extends FormatReader {
         super.initFile(id);
         in = new RandomAccessInputStream(id);
 
-        channelNames = new ArrayList<>();
         emWaves = new HashMap<>();
-        channelsPerTimepoint = new ArrayList<>();
-        metadataFiles = new ArrayList<>();
 
         // parse metadata from the .xdce or .xml file
-
-        wellCoordinates = new HashMap<>();
-        posX = new HashMap<>();
-        posY = new HashMap<>();
-        offsetPointCounter = 0;
-
         byte[] b = new byte[(int) in.length()];
         in.read(b);
 
@@ -414,167 +373,6 @@ public class MetaXpressXCDEReader extends FormatReader {
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-
-//
-//            String plateAcqID = MetadataTools.createLSID("PlateAcquisition", 0, 0);
-//            store.setPlateAcquisitionID(plateAcqID, 0, 0);
-//
-//            PositiveInteger maxFieldCount = FormatTools.getMaxFieldCount(fieldCount);
-//            if (maxFieldCount != null) {
-//                store.setPlateAcquisitionMaximumFieldCount(maxFieldCount, 0, 0);
-//            }
-//
-//            // populate Image data
-//
-//            String instrumentID = MetadataTools.createLSID("Instrument", 0);
-//            String experimentID = MetadataTools.createLSID("Experiment", 0);
-//            store.setInstrumentID(instrumentID, 0);
-//            store.setExperimentID(experimentID, 0);
-//
-//            String objectiveID = MetadataTools.createLSID("Objective", 0, 0);
-//            store.setObjectiveID(objectiveID, 0, 0);
-//
-//            String detectorID = MetadataTools.createLSID("Detector", 0, 0);
-//            store.setDetectorID(detectorID, 0, 0);
-//
-//            int prevWell = -1;
-//            for (int i = 0; i < seriesCount; i++) {
-//                store.setObjectiveSettingsID(objectiveID, i);
-//
-//                if (refractive != null) {
-//                    store.setObjectiveSettingsRefractiveIndex(refractive, i);
-//                }
-//
-//
-//                int well = getWellFromSeries(i);
-//                int field = getFieldFromSeries(i);
-//                int totalTimepoints =
-//                        oneTimepointPerSeries ? channelsPerTimepoint.size() : 1;
-//                int timepoint = oneTimepointPerSeries ? (i % totalTimepoints) + 1 : -1;
-//
-//                String imageID = MetadataTools.createLSID("Image", i);
-//                store.setImageID(imageID, i);
-//                store.setImageInstrumentRef(instrumentID, i);
-//                store.setImageExperimentRef(experimentID, i);
-//
-//
-//                int wellIndex = i / (fieldCount * totalTimepoints);
-//
-//                if (well != prevWell) {
-//                    String wellID = MetadataTools.createLSID("Well", 0, wellIndex);
-//                    store.setWellID(wellID, 0, wellIndex);
-//                    store.setWellRow(new NonNegativeInteger(wellRow), 0, wellIndex);
-//                    store.setWellColumn(new NonNegativeInteger(wellCol), 0, wellIndex);
-//                    prevWell = well;
-//                }
-//
-//
-//                // store.setImageName(imageName, i);
-//                if (creationDate != null) {
-//                    store.setImageAcquisitionDate(new Timestamp(creationDate), i);
-//                }
-//
-//                timepoint--;
-//                if (timepoint < 0) timepoint = 0;
-//                int sampleIndex = field * totalTimepoints + timepoint;
-//
-//                String wellSampleID =
-//                        MetadataTools.createLSID("WellSample", 0, wellIndex, sampleIndex);
-//                store.setWellSampleID(wellSampleID, 0, wellIndex, sampleIndex);
-//                store.setWellSampleIndex(new NonNegativeInteger(i), 0, wellIndex, sampleIndex);
-//                store.setWellSampleImageRef(imageID, 0, wellIndex, sampleIndex);
-//                if (posX.containsKey(field)) {
-//                    store.setWellSamplePositionX(posX.get(field), 0, wellIndex, sampleIndex);
-//                }
-//                if (posY.containsKey(field)) {
-//                    store.setWellSamplePositionY(posY.get(field), 0, wellIndex, sampleIndex);
-//                }
-//
-//                store.setPlateAcquisitionWellSampleRef(wellSampleID, 0, 0, i);
-//            }
-//
-//            if (getMetadataOptions().getMetadataLevel() != MetadataLevel.MINIMUM) {
-//                // populate PlaneTiming data
-//
-//                for (int i = 0; i < seriesCount; i++) {
-//                    setSeries(i);
-//
-//                    int well = getWellFromSeries(i);
-//                    int field = getFieldFromSeries(i);
-//                    int timepoint = oneTimepointPerSeries ?
-//                            i % channelsPerTimepoint.size() : 0;
-//                    Double[][] minMax = new Double[getEffectiveSizeC()][2];
-//                    for (int time = 0; time < getSizeT(); time++) {
-//                        if (!oneTimepointPerSeries) timepoint = time;
-//                        int c = channelsPerTimepoint.get(timepoint).intValue();
-//                        for (int q = 0; q < getSizeZ() * c; q++) {
-//                            Image img = imageFiles[well][field][timepoint][q];
-//                            if (img == null) continue;
-//                            int plane = time * getSizeZ() * c + q;
-//                            if (img.deltaT != null) {
-//                                store.setPlaneDeltaT(new Time(img.deltaT, UNITS.SECOND), i, plane);
-//                            }
-//                            if (img.exposure != null) {
-//                                store.setPlaneExposureTime(new Time(img.exposure, UNITS.SECOND), i, plane);
-//                            }
-//
-//                            store.setPlanePositionX(posX.get(field), i, plane);
-//                            store.setPlanePositionY(posY.get(field), i, plane);
-//                            store.setPlanePositionZ(img.zPosition, i, plane);
-//
-//                            int channel = getZCTCoords(plane)[1];
-//                            if (img.min != null && (minMax[channel][0] == null ||
-//                                    img.min < minMax[channel][0])) {
-//                                minMax[channel][0] = img.min;
-//                            }
-//                            if (img.max != null && (minMax[channel][1] == null ||
-//                                    img.max > minMax[channel][1])) {
-//                                minMax[channel][1] = img.max;
-//                            }
-//                        }
-//                    }
-//
-//                    // populate LogicalChannel data
-//                    for (int q = 0; q < getEffectiveSizeC(); q++) {
-//                        if (q < channelNames.size()) {
-//                            store.setChannelName(channelNames.get(q), i, q);
-//                        }
-//                       /* if (q < emWaves.size()) {
-//                            Double wave = emWaves.get(q);
-//                            Length emission = FormatTools.getEmissionWavelength(wave);
-//                            if (emission != null) {
-//                                store.setChannelEmissionWavelength(emission, i, q);
-//                            }
-//                        }*/
-//
-//
-//                        if (detectorID != null) {
-//                            store.setDetectorSettingsID(detectorID, i, q);
-//                            if (bin != null) {
-//                                store.setDetectorSettingsBinning(bin, i, q);
-//                            }
-//                            if (gain != null) {
-//                                store.setDetectorSettingsGain(gain, i, q);
-//                            }
-//                        }
-//                        LOGGER.trace("series {} channel {}: min = {}, max = {}", i, q, minMax[q][0], minMax[q][1]);
-//                        if (store instanceof IMinMaxStore) {
-//                            IMinMaxStore minMaxStore = (IMinMaxStore) store;
-//                            minMaxStore.setChannelGlobalMinMax(q, minMax[q][0], minMax[q][1], i);
-//                        }
-//                    }
-//                    if (temperature != null) {
-//                        store.setImagingEnvironmentTemperature(
-//                                new Temperature(temperature, UNITS.CELSIUS), i);
-//                    }
-//                }
-//                setSeries(0);
-//
-//                // populate Plate data
-//
-//                store.setPlateWellOriginX(new Length(0.5, UNITS.MICROMETER), 0);
-//                store.setPlateWellOriginY(new Length(0.5, UNITS.MICROMETER), 0);
-//            }
         }
     }
 
@@ -635,10 +433,6 @@ public class MetaXpressXCDEReader extends FormatReader {
         private String curExposureUnit, curFocusZUnit;
         private String curEmFilterName, curExFilterName;
 
-        // indexed [well][field] -- absolute stage position in microns, xdce format only
-        private Double[][] xdcePosX;
-        private Double[][] xdcePosY;
-
         // plate/ or image-level creation date fallback for xdce format
 
 
@@ -658,12 +452,8 @@ public class MetaXpressXCDEReader extends FormatReader {
             if (qName.equals("Creation")) {
                 String date = attributes.getValue("date");
                 String time = attributes.getValue("time");
-                String timeZoneOffset = attributes.getValue("timezoneoffset");
                 if (date != null && time != null) {
                     creationDate = date + "T" + time;
-                }
-                if(timeZoneOffset != null){
-                    creationDateOffset = DataTools.parseInteger(timeZoneOffset);
                 }
             }
             else if (qName.equals("Binning")) {
@@ -688,9 +478,6 @@ public class MetaXpressXCDEReader extends FormatReader {
             else if (qName.equals("Size")) {
                 imageWidth = DataTools.parseInteger(attributes.getValue("width"));
                 imageHeight = DataTools.parseInteger(attributes.getValue("height"));
-            }
-            else if (qName.equals("PlateTemperature")) {
-                temperature = DataTools.parseDouble(attributes.getValue("value"));
             }
             else if (qName.equals("ObjectiveCalibration")) {
                 pixelSizeX = DataTools.parseDouble(attributes.getValue("pixel_width"));
@@ -840,12 +627,6 @@ public class MetaXpressXCDEReader extends FormatReader {
                 int sizeZ = zEnabled ? Math.max(headerSizeZ, maxZIndex + 1) : 1;
                 int sizeT = headerSizeT > 0 ? headerSizeT : (maxTimeIndex + 1);
 
-                // the new format has no notion of a variable channel count per
-                // timepoint and always has exactly one series per well/field, so:
-                oneTimepointPerSeries = false;
-                variableZ = false;
-                channelsPerTimepoint = new ArrayList<>();
-                // Arrays.fill(channelsPerTimepoint, totalChannels);
 
                 int nWells = wellRows * wellCols;
                 plateMap = new boolean[wellRows][wellCols];
