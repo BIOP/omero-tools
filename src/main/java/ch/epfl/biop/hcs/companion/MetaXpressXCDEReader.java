@@ -551,7 +551,9 @@ public class MetaXpressXCDEReader extends FormatReader {
                 if (slices != null) {
                     headerSizeZ = zEnabled ? DataTools.parseInteger(slices) : 1;
                 }
-                pixelSizeZ = DataTools.parseDouble(attributes.getValue("step"));
+                if(zEnabled){
+                    pixelSizeZ = DataTools.parseDouble(attributes.getValue("step"));
+                }
             }
             else if (qName.equals("TimePoint")) {
                 headerSizeT++;
